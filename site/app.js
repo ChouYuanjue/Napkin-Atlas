@@ -47,6 +47,9 @@ $("theme").onclick = () => {
   } catch {}
 };
 const partShort = {
+  0: "Front matter",
+  7: "Quantum algorithms",
+  23: "Appendix",
   1: "Starting out",
   2: "Abstract algebra",
   3: "Basic topology",
@@ -70,6 +73,9 @@ const partShort = {
   22: "Set theory II",
 };
 const pos = {
+  0: [0, 60],
+  7: [960, 70],
+  23: [1185, 550],
   1: [0, 200],
   2: [245, 36],
   3: [245, 262],
@@ -93,6 +99,8 @@ const pos = {
   22: [240, 535],
 };
 const edges = [
+  [0,1],
+  [4,7],
   [1, 2],
   [1, 3],
   [1, 4],
@@ -129,6 +137,9 @@ const edges = [
   [17, 20],
   [21, 22],
 ];
+function chapterLabel(c){ return c.kind === "chapter" ? "Chapter "+c.n : c.kind==="opening" ? "Part opening" : c.kind==="appendix" ? "Appendix" : "Front matter"; }
+function chapterNum(c){return c.kind==="chapter"?String(c.n).padStart(2,"0"):"–";}
+const partLabel = p => p.n===0 ? "Preliminaries" : "Part "+p.roman;
 const desc = {
   1: "Begin with two examples of mathematical structure: groups describe symmetries; metric spaces describe distance.",
   2: "Study what a map preserves, and what happens when we identify elements that behave alike.",
@@ -250,7 +261,7 @@ function graph() {
     e.style.top = b + "px";
     e.dataset.part = p.n;
     e.append(
-      elt("small", "", "Part " + p.roman),
+      elt("small", "", partLabel(p)),
       elt("span", "", partShort[p.n]),
     );
     world.append(e);
@@ -299,7 +310,7 @@ function chaptersOnMap(n) {
     e.style.left = xx + "px";
     e.style.top = yy + "px";
     e.append(
-      elt("small", "", "Chapter " + k + " · " + c.pages + " pp."),
+      elt("small", "", chapterLabel(c) + " · " + c.pages + " pp."),
       elt("span", "", c.title),
     );
     $("nodes").append(e);
@@ -330,13 +341,13 @@ function selectPart(n, recenter = false) {
   const p = parts.get(n),
     panel = $("partPanel");
   panel.replaceChildren(
-    elt("div", "overline", "Part " + p.roman),
+    elt("div", "overline", partLabel(p)),
     elt("h2", "", partShort[n]),
     elt(
       "span",
       "meta",
       p.chapters.length +
-        " chapters · " +
+        " sections of the book · " +
         p.chapters.reduce((s, k) => s + chs.get(k).pages, 0) +
         " pages",
     ),
@@ -359,7 +370,7 @@ function selectPart(n, recenter = false) {
   for (let k of p.chapters) {
     let c = chs.get(k);
     panel.append(
-      item(String(k).padStart(2, "0"), c.title, () => openChapter(k)),
+      item(chapterNum(c), c.title, () => openChapter(k)),
     );
   }
   let near = edges
@@ -500,7 +511,7 @@ function renderIndex() {
   for (let p of parts.values()) {
     let g = elt("div", "group"),
       any = false;
-    g.append(elt("div", "overline", "Part " + p.roman), elt("h3", "", p.title));
+    g.append(elt("div", "overline", partLabel(p)), elt("h3", "", p.title));
     for (let k of p.chapters) {
       let c = chs.get(k),
         sec = c.sections.find((s) => s.title.toLowerCase().includes(q)),
@@ -508,7 +519,7 @@ function renderIndex() {
       if (match || sec) {
         any = true;
         g.append(
-          item(k, match ? c.title : c.title + " › " + sec.title, () =>
+          item(chapterNum(c), match ? c.title : c.title + " › " + sec.title, () =>
             openChapter(k, match ? undefined : sec.page),
           ),
         );
@@ -552,7 +563,7 @@ function search() {
     .slice(0, 50);
   for (let [r] of rows)
     out.append(
-      item(String(r[0]), r[1] + " · " + r[3], () => {
+      item(chapterNum(chs.get(r[0])), r[1] + " · " + r[3], () => {
         $("finder").close();
         openChapter(r[0], r[2]);
       }),
@@ -599,7 +610,7 @@ function noteList() {
       elt(
         "div",
         "overline",
-        (st.marks.includes(n) ? "Bookmarked · " : "") + "Chapter " + n,
+        (st.marks.includes(n) ? "Bookmarked · " : "") + chapterLabel(c),
       ),
       item("", c.title, () => openChapter(n), "↗"),
       elt(
@@ -695,7 +706,7 @@ function syncNote() {
   if (!current) return;
   let key = current.n + ":" + pg;
   $("note").value = st.notes[key] || "";
-  $("noteNum").textContent = pg;
+  $("noteNum").textContent = current.pageLabels[pg-1];
   $("writeState").textContent = "";
 }
 $("note").oninput = () => {
@@ -738,7 +749,7 @@ $("cache").onclick = async () => {
   try {
     if (!sw || !(await sw)) throw Error();
     await navigator.serviceWorker.ready;
-    let ca = await caches.open("napkin-saved-v1");
+    let ca = await caches.open("napkin-saved-complete-v2");
     if (await ca.match(c.file)) {
       await ca.delete(c.file);
       toast("Offline copy removed");
@@ -761,7 +772,7 @@ async function cacheLabel() {
   }
   el.disabled = false;
   try {
-    let hit = await (await caches.open("napkin-saved-v1")).match(c.file);
+    let hit = await (await caches.open("napkin-saved-complete-v2")).match(c.file);
     if (c === current && hit) el.textContent = "Remove offline";
   } catch {
     el.disabled = true;
@@ -853,10 +864,10 @@ async function read(c, p) {
   activate("reader");
   $("rTitle").textContent = c.title;
   $("rPart").textContent =
-    "Part " + parts.get(c.part).roman + " / Chapter " + c.n;
+    partLabel(parts.get(c.part)) + " / " + chapterLabel(c);
   $("pageInput").value = p;
   $("pageInput").max = c.pages;
-  $("pageCount").textContent = "/ " + c.pages;
+  $("pageCount").textContent = "/ " + c.pages + " · Book p. " + c.pageLabels[p-1];
   $("prev").disabled = p === 1;
   $("next").disabled = p >= c.pages;
   $("pdf").href = c.file + "#page=" + p;

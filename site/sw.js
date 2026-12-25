@@ -1,5 +1,5 @@
-const SHELL = "napkin-shell-1",
-  SAVED = "napkin-saved-v1";
+const SHELL = "napkin-shell-complete-v2",
+  SAVED = "napkin-saved-complete-v2";
 const FILES = [
   "./",
   "index.html",

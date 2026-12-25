@@ -17,9 +17,9 @@ def main():
         ctx=browser.new_context(viewport=size,has_touch=mobile,device_scale_factor=1,accept_downloads=True)
         pg=ctx.new_page();pg.set_default_timeout(20000);errs=[];pg.on('pageerror',lambda exc: errs.append(str(exc)))
         pg.goto(base+'/');pg.locator('#nodes button').first.wait_for()
-        assert pg.locator('.node').count()==21
+        assert pg.locator('.node').count()==24
         assert pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth+1')
-        pg.locator('#fit').click();pg.locator('#homePos').click();pg.locator('.detailBtn').click();assert pg.locator('.chapterNode').count()==3;pg.locator('.backNode').click()
+        pg.locator('#fit').click();pg.locator('#homePos').click();pg.locator('.detailBtn').click();assert pg.locator('.chapterNode').count()==4;pg.locator('.backNode').click()
         pg.locator('#listTab').click();pg.locator('#filter').fill('compactness');assert pg.locator('#indexItems .item').count()>0
         pg.locator('#search').click();pg.locator('#q').fill('Orders of groups');pg.locator('#results button').first.click()
         pg.wait_for_function('document.querySelectorAll("#textLayer span").length>10 && document.getElementById("status").textContent===""',timeout=60000)
