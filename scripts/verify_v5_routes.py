@@ -15,6 +15,7 @@ for u in routes:
 assert len(routes)==166,(len(routes),routes)
 spec=importlib.util.spec_from_file_location('serve',ROOT/'serve.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 class H(m.Handler):
+ request_queue_size=128  # Permit Chromium's parallel asset sockets on the local test server.
  def log_message(self,*a):pass
  def copyfile(self,s,d):
   try:super().copyfile(s,d)
