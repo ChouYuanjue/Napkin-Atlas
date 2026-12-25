@@ -305,8 +305,11 @@ def update(args):
  dump(stage/'update-diff.json',out)
  lines=['# Napkin upstream update — dry run','',f'Candidate source: {manifest["sourceTreeSha256"]}',f'Build verification passed: {out["candidateBuildVerified"]}',f'Existing site unchanged: {out["publishedSiteUnchanged"]}','', '## Changed source files']
  for k,v in changes.items():lines.append(f'- {k}: {", ".join(v) if isinstance(v,list) else v}')
- lines += ['','## Output differences']
+ lines += ['','## Output differences against existing working site']
  for k,v in out['outputDiff'].items():lines.append(f'- {k}: {len(v)} entries' if isinstance(v,list) and len(v)>25 else f'- {k}: {v}')
+ if 'baselineBuildDiff' in out:
+  lines+=['','## Output differences against explicitly selected baseline build']
+  for k,v in out['baselineBuildDiff'].items():lines.append(f'- {k}: {len(v)} entries' if isinstance(v,list) and len(v)>25 else f'- {k}: {v}')
  if out['failure']:lines+=['','## Blocker',str(out['failure'])]
  (stage/'update-diff-report.md').write_text('\n'.join(lines)+'\n',encoding='utf8');print(stage/'update-diff-report.md');return stage
 def verify(args):
