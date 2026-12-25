@@ -1,0 +1,111 @@
+[
+  {
+    "id": "affine-schemes-in-action",
+    "title": "Affine Schemes in Action (§86.9 Spec Z/60Z)",
+    "subtitle": "Explicit source references: localizing Z/60Z, prime quotients, and Evan’s Vakil citation.",
+    "type": "explicit",
+    "autoConcept": false,
+    "seedNodeId": "sec:example_spec_Zc60",
+    "preUnfoldedNodeIds": [
+      "ch-83-stmt-9",
+      "prop:prime_quotient",
+      "prob:prime_preimage",
+      "ch-84-stmt-4",
+      "sec:parabola"
+    ],
+    "preUnfoldedSourceIds": [
+      "ref:vakil"
+    ],
+    "sourceEvidence": [
+      {
+        "path": "tex/alg-geom/spec-zariski.tex",
+        "scope": "Proposition and affine examples"
+      },
+      {
+        "path": "references.bib",
+        "scope": "ref:vakil"
+      }
+    ]
+  },
+  {
+    "id": "akizuki-across-chapters",
+    "title": "Akizuki’s Theorem Across 80 Chapters",
+    "subtitle": "Explicit source references: Problem 4H ↔ Problem 84C ★, with Problem 5I’s direct recall.",
+    "type": "explicit",
+    "autoConcept": false,
+    "seedNodeId": "prob:akizuki",
+    "preUnfoldedNodeIds": [
+      "prob:artinian",
+      "ch-5-stmt-63"
+    ],
+    "sourceEvidence": [
+      {
+        "path": "tex/H113/ring-intro.tex",
+        "scope": "Problem 4H"
+      },
+      {
+        "path": "tex/H113/ring-flavors.tex",
+        "scope": "Problem 5I"
+      },
+      {
+        "path": "tex/alg-geom/spec-zariski.tex",
+        "scope": "Problem 84C"
+      }
+    ]
+  },
+  {
+    "id": "frobenius-artin",
+    "title": "Frobenius and the Artin Symbol",
+    "subtitle": "Explicit source references across quadratic reciprocity, cyclotomic Frobenius, and Artin reciprocity.",
+    "type": "explicit",
+    "autoConcept": false,
+    "seedNodeId": "lem:order_frob",
+    "preUnfoldedNodeIds": [
+      "frobenius-element-and-artin-symbol",
+      "lem:cyclo_frob",
+      "subsec:quadratic_reciprocity_frobenius",
+      "ex:frob_gaussian_integers",
+      "ex:cubic_legendre_artin",
+      "frobenius-elements"
+    ],
+    "sourceEvidence": [
+      {
+        "path": "tex/alg-NT/frobenius.tex",
+        "scope": "Lemmas 62.1.3 and 62.4.1"
+      },
+      {
+        "path": "tex/alg-NT/artin.tex",
+        "scope": "Artin symbol"
+      }
+    ]
+  },
+  {
+    "id": "evans-lunchtime-napkin",
+    "title": "Evan’s Lunchtime Napkin: Categories → Groups",
+    "subtitle": "Preface waypoints · Uses Concept Bridges (Auto). Homomorphisms are a narrated waypoint, not a fabricated reference.",
+    "type": "concept",
+    "autoConcept": true,
+    "seedNodeId": "ch-67-stmt-0",
+    "preUnfoldedNodeIds": [
+      "ch-3-stmt-9",
+      "def:group",
+      "ch-68-stmt-1",
+      "ch-67-stmt-20"
+    ],
+    "waypointNodeIds": [
+      "ch-67-stmt-0",
+      "ch-3-stmt-9",
+      "def:group"
+    ],
+    "narratedWaypointIds": [
+      "ch-3-stmt-9"
+    ],
+    "sourceEvidence": [
+      {
+        "path": "tex/frontmatter/preface.tex",
+        "scope": "The author’s narrative about Grp, homomorphisms, and group axioms",
+        "excerpt": "but then I'll remember that they haven't learned what a group is."
+      }
+    ]
+  }
+]
