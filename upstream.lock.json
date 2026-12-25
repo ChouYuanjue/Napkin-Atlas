@@ -1,0 +1,36 @@
+{
+  "repository": "https://github.com/vEnhance/napkin.git",
+  "commit": "905d550127c20da701c079abf5a248a77bfa6235",
+  "bookVersion": "v1.6.20261225",
+  "sourceDate": "2026-12-25",
+  "sourceTree": {
+    "files": 180,
+    "sha256": "09ec6e6aa258c749d4abf1b82e0449871d600c4495be6b50332673c59e894d67",
+    "algorithm": "sha256(sorted relative POSIX path + NUL + hex file SHA256 + LF, encoded UTF-8) from pinned source archive"
+  },
+  "authorPdf": {
+    "sha256": "1c163cd1bacc1f32cb2b64645ba3de48e70864b2ada85870421f938e6fa85966",
+    "lastModified": "Fri, 25 Dec 2026 04:27:18 GMT",
+    "bytes": 8958615
+  },
+  "licenses": {
+    "text": "CC-BY-SA-4.0",
+    "source": "GPL-3.0",
+    "app": "MIT"
+  },
+  "expected": {
+    "physicalPages": 1056,
+    "numberedChapters": 95,
+    "modules": 129,
+    "primaryStatements": 2705,
+    "attachedBlocks": 650,
+    "resolvedLinkOccurrences": 1218,
+    "authorReferences": 32,
+    "imageAttributions": 18,
+    "communityCompanions": 2
+  },
+  "toolchain": {
+    "pythonMin": "3.11",
+    "pandocMin": "3.1"
+  }
+}

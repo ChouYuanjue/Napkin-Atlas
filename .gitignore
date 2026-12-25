@@ -3,3 +3,5 @@ __pycache__/
 site/downloads/
 *.tar.gz
 .test-tmp/
+.build-cache/
+.upstream/
