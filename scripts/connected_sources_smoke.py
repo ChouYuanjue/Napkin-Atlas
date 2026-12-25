@@ -23,6 +23,11 @@ with sync_playwright() as pw:
   p.get_by_role('button',name='Course Notes',exact=True).click();assert p.locator('.src-card').count()==4
   assert all('Notes edited by Evan Chen' in x for x in p.locator('.src-card').all_inner_texts())
   p.get_by_role('button',name='Author Cited (32)').click();assert p.locator('.src-card').count()==32
+  assert not __import__('re').search(r'\[ref:|Ch\. (?:10[0-3]|30[0-4])\b',p.locator('.src-list').inner_text())
+  if proof and width==1280:
+   first=p.locator('.src-card').first;first.evaluate("n=>scrollTo(0,n.getBoundingClientRect().top+scrollY-100)")
+   first.locator('.src-ref-pills').evaluate("n=>n.scrollTop=n.scrollHeight")
+   p.screenshot(path=str(proof/'v2-fix-sources-1280-paper.png'))
   p.get_by_role('button',name='+ Add Personal External Resource').click();dialog=p.locator('#edition-dialog');dialog.get_by_label('URL (http or https)').fill('https://example.org/napkin-resource');dialog.get_by_label('Title',exact=True).fill('Personal reading fixture');dialog.get_by_label('Private note').fill('A private note for the workspace test only.');dialog.get_by_label('Link to a Napkin chapter or statement').fill('1.4.9')
   choices=dialog.locator('.src-match button');choices.first.wait_for();choices.first.click();dialog.get_by_role('button',name='Save private bookmark').click();p.wait_for_function("!document.querySelector('#edition-dialog').open")
   p.get_by_role('button',name='My Bookmarks',exact=True).click();p.locator('.src-card').first.wait_for();assert p.locator('.src-card').count()==1;assert p.locator('.src-card').inner_text().find('Personal reading fixture')>=0
