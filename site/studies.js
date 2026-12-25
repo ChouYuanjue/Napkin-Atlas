@@ -238,7 +238,7 @@ function setup(id, title, desc, ch) {
   $("tag").textContent = id;
   $("title").textContent = title;
   $("desc").textContent = desc;
-  $("continue").href = "./#c=" + ch + "&p=1";
+  $("continue").href = "/reader.html#c=" + ch + "&p=1";
 }
 addEventListener("hashchange", () => choose(location.hash.slice(1)));
 choose(location.hash.slice(1));

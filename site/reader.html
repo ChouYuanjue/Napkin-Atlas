@@ -11,6 +11,7 @@
     <title>Napkin Atlas · A mathematical reading room</title>
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css" />
+    <style>.edition-return{white-space:nowrap;font-size:13px;text-decoration:none}.readerHead{flex-wrap:wrap}.readerHead>div{min-width:0}@media(max-width:720px){header{height:auto;min-height:70px;flex-wrap:wrap;gap:5px;padding-block:8px}header .actions{flex-wrap:wrap}header nav{min-height:32px}.readerHead{gap:8px}.readerHead .edition-return{font-size:12px}}</style>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -25,6 +26,7 @@
         ><button id="deskTab">Notebook <span id="savedN"></span></button>
       </nav>
       <div class="actions">
+        <a class="likebutton edition-return" href="/">Interactive edition →</a>
         <button id="search" title="Search chapters and sections (/)">
           ⌕ <span>Search</span> <kbd>/</kbd></button
         ><button id="theme" aria-label="Switch color theme">◐</button>
@@ -128,6 +130,7 @@
             <div class="overline" id="rPart"></div>
             <h2 id="rTitle"></h2>
           </div>
+          <a id="fluidReader" class="likebutton edition-return" href="/">Fluid Reader →</a>
           <button id="mark" aria-label="Toggle chapter bookmark"></button
           ><button id="toggleNotes" aria-expanded="false">Notes</button>
         </div>

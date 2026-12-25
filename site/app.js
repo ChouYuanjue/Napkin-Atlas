@@ -8,6 +8,14 @@ const $ = (id) => document.getElementById(id),
 const catalog = await fetch("catalog.json?v=complete-2").then((r) => r.json()),
   parts = new Map(catalog.parts.map((x) => [x.n, x])),
   chs = new Map(catalog.chapters.map((x) => [x.n, x]));
+// Match the canonical interactive Reader route without mounting the SPA on the print desk.
+const normReaderSlug = s => String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function fluidReaderURL(c) {
+  const slug = c.n === 0 ? "ch-00-sales-pitches" :
+    c.n >= 0 && c.n < 95 ? "ch-" + String(c.n).padStart(2, "0") + "-" + normReaderSlug(c.title) :
+    /notation/i.test(c.title) ? "app-d-notation" : normReaderSlug(c.title);
+  return "/read/" + slug;
+}
 const storage = "napkin-atlas-notebook-v1",
   blank = () => ({ v: 1, marks: [], progress: {}, notes: {} });
 let st = blank(),
@@ -864,6 +872,7 @@ async function read(c, p) {
   pg = p;
   activate("reader");
   $("rTitle").textContent = c.title;
+  $("fluidReader").href = fluidReaderURL(c);
   $("rPart").textContent =
     partLabel(parts.get(c.part)) + " / " + chapterLabel(c);
   $("pageInput").value = p;
