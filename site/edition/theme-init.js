@@ -1,1 +1,3 @@
 try {document.documentElement.dataset.theme=localStorage.getItem('napkin-edition-theme')||(localStorage.getItem('napkin-theme')==='true'?'ink':'paper')} catch {}
+// Preserve the first real button activation while a cold network connection is loading modules.
+(()=>{let pending=null;const capture=ev=>{if(window.napkinReady)return;let b=ev.target.closest?.('#edition-header button');if(!b)return;ev.preventDefault();ev.stopImmediatePropagation();pending=b.id};document.addEventListener('click',capture,true);window.addEventListener('napkin:ready',()=>{document.removeEventListener('click',capture,true);const id=pending;pending=null;if(id)document.getElementById(id)?.click()},{once:true})})();
