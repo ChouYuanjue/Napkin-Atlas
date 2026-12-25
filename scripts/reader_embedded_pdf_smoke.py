@@ -116,6 +116,10 @@ try:
        im=p.locator('.nr-reading img[data-source-pdf="media/earth.pdf"]');im.click();p.locator('.nr-lightbox').wait_for()
        d=dimensions(p.locator('.nr-lightbox img[data-source-pdf="media/earth.pdf"]'))
        assert d['filter']=='none' and d['background']=='rgb(255, 255, 255)' and d['naturalWidth']>0 and d['naturalHeight']>0
+       surface=p.locator('.nr-image-space').bounding_box();box=p.locator('.nr-lightbox img[data-source-pdf="media/earth.pdf"]').bounding_box()
+       assert math.isclose(box['width']/box['height'],figmap['figures']['media/earth.pdf']['widthPt']/figmap['figures']['media/earth.pdf']['heightPt'],rel_tol=.01),(surface,box)
+       assert box['x']>=surface['x']-1 and box['y']>=surface['y']-1 and box['x']+box['width']<=surface['x']+surface['width']+1 and box['y']+box['height']<=surface['y']+surface['height']+1,(surface,box)
+       d.update(surface=surface,box=box)
        d['capture']=screenshot(p,f'{theme}/lightbox-earth');report['lightbox'].append(d)
        p.get_by_role('button',name='Close figure').click();no_errors(ev);save()
      finally:c.close()
