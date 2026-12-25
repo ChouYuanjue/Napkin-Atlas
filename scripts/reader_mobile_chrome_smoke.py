@@ -45,7 +45,7 @@ def run():
     maximum=q.evaluate("""async()=>{let mx=0;for(let y=0;y<document.documentElement.scrollHeight;y+=innerHeight-70){scrollTo(0,y);await new Promise(requestAnimationFrame);mx=Math.max(mx,document.documentElement.scrollWidth);let a=document.querySelector('.nr-sticky-nav').getBoundingClientRect(),b=document.querySelector('.nr-jump-trail').getBoundingClientRect();if(scrollY>500&&!(a.bottom<=b.top+1&&a.top>=55))throw Error('Toolbar overlap') }return mx}""")
     assert maximum==width,(width,theme,maximum)
     assert q.get_by_role('button',name='Toggle outline').is_visible()
-    q.get_by_role('button',name='Toggle outline').click();q.get_by_role('button',name='This Chapter',exact=True).click();expect(q.locator('.nr-toc').first).to_be_visible();q.get_by_role('button',name='Close outline').click()
+    q.get_by_role('button',name='Toggle outline').click();q.get_by_role('button',name='Chapter sections, theorem graph & references',exact=True).click();expect(q.locator('.nr-toc').first).to_be_visible();q.get_by_role('button',name='Close outline').click()
   assert not errs,errs;browser.close();print('Neon mobile toolbar checks PASS at 375 and 820px in all three themes, no clipped trail or Split controls.')
  server.shutdown()
 if __name__=='__main__':run()
