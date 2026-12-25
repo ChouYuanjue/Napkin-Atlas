@@ -135,3 +135,8 @@
 
 /* Original single-page PDF figures retain the paper, raster and colour of the author source. */
 :is(.nr-reader,.nr-lightbox) img[data-source-pdf]{background:#fff;filter:none!important}
+
+/* Neon V5-FIX-6: note excerpt and explicit save/delete hierarchy. */
+.nr-drawer .nr-excerpt{margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--nr-accent);background:var(--nr-subtle);border-radius:0 6px 6px 0;font-style:italic}
+.nr-reader .nr-drawer .nr-btn[aria-label="Save margin note"]{background:var(--nr-accent);border-color:var(--nr-accent);color:var(--nr-surface);font-weight:600}
+.nr-reader .nr-drawer .nr-btn[aria-label="Delete"]{color:var(--accent-prototype);border-color:color-mix(in srgb,var(--accent-prototype) 35%,var(--nr-line));margin-left:auto}

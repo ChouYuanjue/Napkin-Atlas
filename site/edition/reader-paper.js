@@ -1,4 +1,5 @@
 // Local editorial study tools; all user prose is inserted as text.
+import {plainMathText} from './math-text.js';
 const NS='http://www.w3.org/2000/svg';
 export function el(t,c,txt){const n=document.createElement(t);if(c)n.className=c;if(txt!=null)n.textContent=txt;return n}
 export function action(title,fn,label=title){const a=el('button','nr-btn',label);a.type='button';a.title=title;a.setAttribute('aria-label',title);a.onclick=fn;return a}
@@ -18,7 +19,7 @@ export function sketchBox(st,onChange,ctx,{compact=false}={}){
  g.onpointerdown=ev=>{if(ev.button!==0)return;ev.preventDefault();g.setPointerCapture(ev.pointerId);const p=point(ev);redo=[];drag={id:ev.pointerId,p};if(tool==='erase')erase(p);else{drag.stroke={tool,points:[p,[p[0]+.1,p[1]+.1]]};st.inkStrokes.push(drag.stroke);draw()}};
  g.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;const p=point(e);if(tool==='erase'){erase(p);return}drag.stroke.points.push(p);g.lastElementChild?.setAttribute('points',pts(drag.stroke))};
  g.onpointerup=g.onpointercancel=e=>{if(drag?.id===e.pointerId){drag=null;onChange(st)}};
- if(!compact){paper.onscroll=()=>{if(paper.scrollTop+paper.clientHeight>height-60){height+=640;st.paperHeight=height;draw();onChange(st)}};tools.append(action('Export SVG',()=>{let c=g.cloneNode(true);c.setAttribute('width',String(Math.max(320,g.clientWidth)));c.setAttribute('height',String(height));c.setAttribute('xmlns',NS);c.querySelectorAll('[stroke="currentColor"]').forEach(x=>x.setAttribute('stroke','#24262c'));let blob=new Blob([new XMLSerializer().serializeToString(c)],{type:'image/svg+xml'}),u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download='napkin-sketch.svg';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}))}
+ if(!compact){paper.onscroll=()=>{if(paper.scrollTop+paper.clientHeight>height-60){height+=640;st.paperHeight=height;draw();onChange(st)}};tools.append(action('Export SVG',async()=>{const {inkSVG}=await import('./settings-tools.js');const drawing=inkSVG(st.inkStrokes)||'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40"/>';let blob=new Blob([drawing],{type:'image/svg+xml'}),u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download='napkin-sketch.svg';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}))}
  draw();return box
 }
 export async function paperPane(container,ctx,{number,title,current,anchor}){
@@ -27,6 +28,6 @@ export async function paperPane(container,ctx,{number,title,current,anchor}){
  let st=await ctx.db.get('chapterScratchpads',key)||{chapterId:key,title:key==='global'?'Global scratchpad':((ctx.catalog.chapters.find(c=>String(c.n)===key)||{}).title||title),markdown:'',inkStrokes:[],paperStyle:'dot'};if(token!==generation)return;
  const save=()=>{st.updatedAt=Date.now();ctx.db.set('chapterScratchpads',key,structuredClone(st)).catch(()=>ctx.toast('Unable to save on this browser.'))};
  for(const [k,v] of [['notes','Notes'],['ink','Paper']]){let b=action(v,()=>{mode=k;render()});b.setAttribute('aria-pressed',String(k===mode));tabs.append(b)}if(mode==='ink'){body.append(sketchBox(st,save,ctx));return}
- let t=el('textarea','nr-note-editor'),v=el('div','nr-md-preview');t.setAttribute('aria-label','Scratchpad notes');t.placeholder='Write your notes… Markdown and $LaTeX$ are welcome.';t.value=st.markdown||'';const commit=()=>{st.markdown=t.value;save();renderMarkdown(v,t.value,ctx)};t.oninput=commit;renderMarkdown(v,t.value,ctx);body.append(t,action('Cite current section',()=>{const here=current(),url=ctx.chapterURL(number,here?.id||anchor||'');t.value+=(t.value?'\n\n':'')+(here?.textContent||title)+' · '+url;commit();t.focus()}),v)}
+ let t=el('textarea','nr-note-editor'),v=el('div','nr-md-preview');t.setAttribute('aria-label','Scratchpad notes');t.placeholder='Write your notes… Markdown and $LaTeX$ are welcome.';t.value=st.markdown||'';const commit=()=>{st.markdown=t.value;save();renderMarkdown(v,t.value,ctx)};t.oninput=commit;renderMarkdown(v,t.value,ctx);body.append(t,action('Cite current section',()=>{const here=current(),url=ctx.chapterURL(number,here?.id||anchor||'');t.value+=(t.value?'\n\n':'')+(plainMathText(here)||title)+' · '+url;commit();t.focus()}),v)}
  scope.onchange=render;await render()
 }
