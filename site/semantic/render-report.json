@@ -1,5 +1,10 @@
 {
-  "total": 178,
-  "rendered": 178,
-  "failed": []
+  "total": 163,
+  "rendered": 163,
+  "failed": [],
+  "uniqueSvgAssets": 162,
+  "renderer": "pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian)",
+  "uniqueJobs": 162,
+  "cacheHits": 162,
+  "seconds": 2.197
 }
