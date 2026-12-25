@@ -8,5 +8,6 @@ with tempfile.NamedTemporaryFile(dir=dest, prefix='.napkin-',suffix='.tmp',delet
     staging=Path(placeholder.name)
 with ZipFile(staging,'w',ZIP_DEFLATED,compresslevel=5) as z:
     for f in sorted(files):z.write(f,'NapkinAtlas/'+f.relative_to(root).as_posix())
+os.chmod(staging,0o644)
 os.replace(staging,dest/'napkin-atlas.zip')
 print('Portable ZIP ready:',dest/'napkin-atlas.zip')
