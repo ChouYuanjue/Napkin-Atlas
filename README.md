@@ -34,8 +34,8 @@ Open <http://127.0.0.1:8000>. On Windows, `py serve.py` also works. Python’s s
 
 ## Reading and private work
 
-- Desktop opens at the atlas. On a phone, continue reading or pick a part from the home screen; **Open Infinite Napkin Atlas** enters the spatial view explicitly.
-- Search with **Ctrl/Cmd+K**. The **?** menu includes tools, theme controls, the [problem bank](https://napkin.runnelzhang.com/problems), the [glossary](https://napkin.runnelzhang.com/glossary), and workspace export/import.
+- Desktop opens at the **Topic Map**, with a dismissible orientation strip for first-time readers and a resume action for returning readers. The map explains its prerequisite arrows and exposes drawing tools only when **Sketch & Pin** is selected. On a phone, the home and Contents drawer offer directly reachable reading, theorem web, labs, sources and problems.
+- Tap a definition or internal reference on a touch screen to peek at it before jumping. In the desktop reader, hover to preview; click to follow. Expand a **Play Lab Here** card to interact with mathematics directly alongside the text. Search with **Ctrl/Cmd+K**, switch Map/Reader with **G**, open Scratchpad with **P**, or fold proofs with **B**. The **?** menu includes tools, theme controls, the [problem bank](https://napkin.runnelzhang.com/problems), the [glossary](https://napkin.runnelzhang.com/glossary), and workspace export/import.
 - Boards, ink, progress, statement mastery, jump trails, private external bookmarks and notes live in IndexedDB in this browser. Existing v1 notebooks and backups remain compatible. Export a **.napkin.json** backup before clearing website data; you can import it on another device. No account or note-sync service is involved. Browser storage is specific to the origin: localhost and the public site do not share it.
 - The service worker caches visited material. To carry the **entire** book offline from the start, download the ZIP. Old print-edition notebooks are kept separately and are never erased by a new-edition reset.
 
