@@ -51,3 +51,5 @@
 .dw-provenance p{margin:6px 0}.dw-legend-line{margin:5px 0;padding-left:7px}.dw-provenance b{font-size:13px}
 .dw-lens-menu .at-board-dropdown>summary{min-width:110px}
 @media(max-width:767px){.dw-lens-menu .at-board-dropdown>summary{min-width:64px;font-size:11px;padding:5px 7px}.dw-provenance{bottom:65px}}
+
+.dw-panorama-entry{display:block;margin-top:12px;font-size:12px;text-align:center;color:var(--ink-secondary,#555c6e)!important}
