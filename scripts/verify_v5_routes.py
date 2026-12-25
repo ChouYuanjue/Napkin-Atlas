@@ -38,8 +38,11 @@ with sync_playwright() as pw:
    pg.evaluate("Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1000))])");pg.wait_for_timeout(180)
   except Exception as e:error=str(e)
   overflow=pg.evaluate("document.documentElement.scrollWidth>innerWidth") if error is None else None
-  rec={'route':u,'status':status,'url':pg.url,'error':error,'pageErrors':errs,'consoleErrors':console,'httpErrors':http,'offsite':off,'requestFailed':failed,'overflow':overflow}
-  bad=bool(error or status!=200 or errs or console or http or off or overflow)
+  ui={}
+  if error is None:
+   ui=pg.evaluate(r"""()=>{const text=document.body.innerText||'';const internal=text.match(/\bCh\. (?:10[0-9]|2[0-9]{2}|3[0-9]{2})\b/g)||[];const citations=text.match(/\[(?:img|ref):[^\]\s]+\]/g)||[];const rawDoubleArrows=text.match(/\u2197\s*\u2197/g)||[];const duplicateArrowLinks=[...document.querySelectorAll('a.nr-external')].filter(a=>a.getClientRects().length>0 && /\u2197\s*$/.test(a.textContent.trim())).map(a=>a.getAttribute('href'));return {internalModuleNumberLabels:internal,literalBibTokens:citations,doubleArrows:rawDoubleArrows,duplicateExternalArrowLinks:duplicateArrowLinks}}""")
+  rec={'route':u,'status':status,'url':pg.url,'error':error,'pageErrors':errs,'consoleErrors':console,'httpErrors':http,'offsite':off,'requestFailed':failed,'overflow':overflow,'visibleTextViolations':ui}
+  bad=bool(error or status!=200 or errs or console or http or off or failed or overflow or any(ui.values()))
   # Legacy print desk has its own intentionally fixed desktop layout; the actual
   # legacy mobile PDF/return is in its dedicated real-browser regression.
   if bad:
