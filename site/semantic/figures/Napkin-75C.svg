@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="85.04" height="85.04" viewBox="0 0 85.04 85.04">
+<defs>
+<path id="font_1_1" d="M.2939911 .64004519C.2939911 .66400149 .2939911 .6660156 .2709961 .6660156 .20899964 .60227969 .12098694 .60227969 .08898926 .60227969V.57128909C.10899353 .57128909 .16799927 .57128909 .21998596 .5972748V.07902527C.21998596 .042999269 .21699524 .0309906 .1269989 .0309906H.09498596V0C.12998963 .0029907227 .21699524 .0029907227 .25698854 .0029907227 .29699708 .0029907227 .38398744 .0029907227 .4189911 0V.0309906H.3869934C.29699708 .0309906 .2939911 .041992189 .2939911 .07902527V.64004519Z"/>
+</defs>
+<path transform="matrix(.1,0,0,-.1,0,85.04)" d="M2.5 2.5H847.5V847.5H2.5V2.5" fill="#ffff00" fill-opacity=".1"/>
+<path transform="matrix(.1,0,0,-.1,0,85.04)" stroke-width="4.99768" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M2.5 2.5H847.5V847.5H2.5V2.5Z"/>
+<path transform="matrix(.1,0,0,-.1,0,85.04)" stroke-width="29.9861" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#000000" d="M319.375 425V425"/>
+<use data-text="1" xlink:href="#font_1_1" transform="matrix(10.9091,0,0,-10.9091,35.2801,46.04)"/>
+</svg>

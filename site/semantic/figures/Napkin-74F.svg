@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="56.69" height="56.69" viewBox="0 0 56.69 56.69">
+<path transform="matrix(.1,0,0,-.1,0,56.69)" d="M22.5977 22.5977H544.332V544.332H22.5977V22.5977" fill="#ffff00" fill-opacity=".2"/>
+<path transform="matrix(.1,0,0,-.1,0,56.69)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#ff0000" d="M544.332 544.332V22.5977"/>
+<path transform="matrix(.1,0,0,-.1,0,56.69)" d="M544.332 245.965 564.43 320.965H524.238L544.332 245.965Z" fill="#ff0000"/>
+<path transform="matrix(.1,0,0,-.1,0,56.69)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#ff0000" d="M544.332 245.965 564.43 320.965H524.238L544.332 245.965Z"/>
+<path transform="matrix(.1,0,0,-.1,0,56.69)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#0000ff" d="M22.5977 22.5977H544.332"/>
+<path transform="matrix(.1,0,0,-.1,0,56.69)" d="M320.965 22.5977 245.965 42.6914V2.5L320.965 22.5977Z" fill="#0000ff"/>
+<path transform="matrix(.1,0,0,-.1,0,56.69)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#0000ff" d="M320.965 22.5977 245.965 42.6914V2.5L320.965 22.5977Z"/>
+<path transform="matrix(.1,0,0,-.1,0,56.69)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#ff0000" d="M22.5977 544.332V22.5977"/>
+<path transform="matrix(.1,0,0,-.1,0,56.69)" d="M22.5977 245.965 42.6914 320.965H2.5L22.5977 245.965Z" fill="#ff0000"/>
+<path transform="matrix(.1,0,0,-.1,0,56.69)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#ff0000" d="M22.5977 245.965 42.6914 320.965H2.5L22.5977 245.965Z"/>
+<path transform="matrix(.1,0,0,-.1,0,56.69)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#0000ff" d="M544.332 544.332H22.5977"/>
+<path transform="matrix(.1,0,0,-.1,0,56.69)" d="M245.965 544.332 320.965 524.238V564.43L245.965 544.332Z" fill="#0000ff"/>
+<path transform="matrix(.1,0,0,-.1,0,56.69)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#0000ff" d="M245.965 544.332 320.965 524.238V564.43L245.965 544.332Z"/>
+</svg>
