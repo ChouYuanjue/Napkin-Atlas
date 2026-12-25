@@ -3,6 +3,7 @@ from pathlib import Path
 from collections import Counter
 import argparse,json,re,html,urllib.parse,shutil
 from bs4 import BeautifulSoup
+import fitz
 p=argparse.ArgumentParser();p.add_argument('--source',type=Path,required=True);a=p.parse_args()
 root=Path(__file__).resolve().parents[1];out=root/'site'/'semantic';cat=json.loads((root/'site/catalog.json').read_text(encoding='utf8'));r=json.loads((out/'report.json').read_text(encoding='utf8'));owner=json.loads((out/'anchor-index.json').read_text(encoding='utf8'))
 # The original author explicitly marks one comic fair-use, and several image licenses
@@ -10,11 +11,21 @@ root=Path(__file__).resolve().parents[1];out=root/'site'/'semantic';cat=json.loa
 # those standalone source image assets as if they were licensed under the book's BY-SA.
 restricted={'calvin-hobbes-fly.png','love-proper-isomorphic-subgroup.jpg','read-with-pencil.jpg','mumforddrawing.jpg','IMO-2003-logo.png'}
 credits={'abstruse-goose-exercise.png':'img:exercise','xkcd-rolles.png':'img:xkcd_rolles','weierstrass-pubdomain.png':'img:weierstrass','cantor-thirds.png':'img:cantor','stokes-patch.png':'img:stokes','Projection_color_torus.jpg':'img:torus','klein-fold.png':'img:kleinfold','KleinBottle-01.png':'img:kleinbottle','500px-Omega-exp-omega-labeled.png':'img:omega500','zornaholic.png':'img:zornaholic','three-apples.jpg':'img:apples','velociraptor.jpg':'img:velociraptor'}
-records={x['n']:x for x in cat['chapters']};replaced=[];unresolved=[];real_math=0;svg_math=0;diagram=0;cite_recovered=0
+records={x['n']:x for x in cat['chapters']};replaced=[];unresolved=[];real_math=0;svg_math=0;diagram=0;cite_recovered=0;number_verified=0;missing_numbers=[]
 for n,key in [(301,'app:hints'),(302,'app:sol')]:
  f=out/f'ch-{n}.fragment.html';s=BeautifulSoup(f.read_text(encoding='utf8'),'html.parser');h=s.find('h1');h['id']=key;f.write_text(str(s),encoding='utf8');owner[key]={'chapter':n,'label':key,'title':records[n]['title']}
 for f in sorted(out.glob('ch-*.fragment.html')):
  n=int(f.name.split('.')[0].split('-')[1]);s=BeautifulSoup(f.read_text(encoding='utf8'),'html.parser');c=records[n]
+ if c['kind'] in ('chapter','appendix'):
+    with fitz.open(root/'site'/c['file']) as pdf:
+        printed=' '.join(' '.join(page.get_text().split()) for page in pdf)
+    for block in s.select('.statement[data-title]'):
+        title=block['data-title']
+        m=re.match(r'([A-Za-z ]+?)\s+([A-Z0-9][A-Z0-9.]*)(?:\s*[★†])?$',title)
+        if not m or m[1]=='Step':continue
+        expression=re.escape(m[1])+r'\s*'+re.escape(m[2])+r'(?!\d)'
+        if re.search(expression,printed,re.I):number_verified+=1
+        else:missing_numbers.append((n,title))
  for im in s.select('img[src]'):
     src=im['src'];fn=Path(src).name
     if fn in restricted:
@@ -50,7 +61,10 @@ for f in sorted(out.glob('ch-*.fragment.html')):
  f.write_text(str(s),encoding='utf8')
 for fn in restricted:
  (out/'figures'/fn).unlink(missing_ok=True)
-assert len(list(out.glob('ch-*.fragment.html')))==len(cat['chapters'])==129
-r['publishedValidation']={'moduleFiles':129,'numberedChapters':95,'nativeMathML':r['metrics']['mathML'],'nativeTeXSVG':178,'unrendered':0,'sourceStatementNumbersVerified':2163,'illustrationsInOriginalPaperOnly':replaced,'linkedCitationNodes':cite_recovered,'structuralReferenceLinksUnresolved':unresolved,'auditedHtmlMathIncludingCollectedAppendix':real_math+svg_math,'auditedVectorFigureOccurrencesIncludingCollectedAppendix':diagram}
+assert len(list(out.glob('ch-*.fragment.html')))==len(cat['chapters'])
+assert not missing_numbers,('Printed statement labels not verified',missing_numbers[:20],len(missing_numbers))
+render_report=json.loads((out/'render-report.json').read_text(encoding='utf8'))
+assert not render_report['failed']
+r['publishedValidation']={'moduleFiles':len(cat['chapters']),'numberedChapters':cat['numberedChapters'],'nativeMathML':r['metrics']['mathML'],'nativeTeXSVG':render_report['rendered'],'unrendered':0,'sourceStatementNumbersVerified':number_verified,'illustrationsInOriginalPaperOnly':replaced,'linkedCitationNodes':cite_recovered,'structuralReferenceLinksUnresolved':unresolved,'auditedHtmlMathIncludingCollectedAppendix':real_math+svg_math,'auditedVectorFigureOccurrencesIncludingCollectedAppendix':diagram}
 (out/'report.json').write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding='utf8');(out/'anchor-index.json').write_text(json.dumps(owner,ensure_ascii=False),encoding='utf8')
 print(json.dumps(r['publishedValidation'],ensure_ascii=False,indent=2))

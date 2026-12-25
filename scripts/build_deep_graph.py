@@ -22,7 +22,7 @@ def kind(x):
 def slug(c):
     t=re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFKD',c['title']).encode('ascii','ignore').decode().lower()).strip('-')
     if c['n']==0:return 'ch-00-sales-pitches'
-    if 0<c['n']<95:return f"ch-{c['n']:02d}-{t}"
+    if 0<c['n']<100:return f"ch-{c['n']:02d}-{t}"
     return 'app-d-notation' if 'notation' in c['title'].lower() else t
 def safe_url(u):
     try:
@@ -127,9 +127,45 @@ def add_source(typ,key,d,provenance='explicit_source'):
     for k,v in [('year',d.get('year')),('publisherOrInstitution',d.get('institution') or d.get('publisher')),('isbnOrDoi',d.get('doi') or d.get('isbn')),('url',d.get('url')),('licenseOrNote',d.get('note'))]:
         if v and (k!='url' or safe_url(v)):s[k]=v
     return s
+def printed_bibliography_labels(bibliography,pdf,bbl=None):
+    labels={};keys={s['id'] for s in bibliography}
+    if bbl:
+        data=read(bbl)
+        for m in re.finditer(r'\\entry\{([^{}]+)\}.*?(?=\\endentry)',data,re.S):
+            key=m[1]
+            if key not in keys:continue
+            block=m[0];lab=re.search(r'\\field\{labelalpha\}\{([^{}]+)\}',block)
+            if not lab:raise RuntimeError('Compiled Biber entry missing alphabetic label '+key)
+            extra=re.search(r'\\field\{extraalpha\}\{(\d+)\}',block);label=lab[1]
+            if extra and int(extra[1])>0:
+                n=int(extra[1]);suffix=''
+                while n:n,a=divmod(n-1,26);suffix=chr(97+a)+suffix
+                label+=suffix
+            labels[key]='['+label+']'
+        provenance='local_compiled_biber_bbl'
+        source_sha=hashlib.sha256(bbl.read_bytes()).hexdigest()
+    else:
+        import fitz
+        with fitz.open(pdf) as doc:printed='\n'.join(page.get_text() for page in doc)
+        def matchnorm(s):return ''.join(c.lower() for c in unicodedata.normalize('NFKD',s or '') if c.isalnum())
+        matches=list(re.finditer(r'(?m)^\[([A-Za-z][A-Za-z0-9]*)\]\s*$',printed))
+        if not matches:raise RuntimeError('No printed bibliography labels found in the pinned PDF')
+        for i,m in enumerate(matches):
+            chunk=matchnorm(printed[m.end():matches[i+1].start() if i+1<len(matches) else len(printed)])
+            candidates=[]
+            for s in bibliography:
+                title=matchnorm(s.get('title'));author=matchnorm((s.get('authors') or '').split(' and ')[0])
+                if title and title in chunk and (not author or author in chunk):candidates.append(s['id'])
+            if len(candidates)!=1:raise RuntimeError(f'Printed citation [{m[1]}] could not be matched uniquely to source bibliography: {candidates}')
+            if candidates[0] in labels:raise RuntimeError('Duplicate printed label for bibliography key '+candidates[0])
+            labels[candidates[0]]='['+m[1]+']'
+        provenance='matching_pinned_pdf_printed_bibliography'
+        source_sha=hashlib.sha256(pdf.read_bytes()).hexdigest()
+    if len(set(labels.values()))!=len(labels):raise RuntimeError('Printed citation labels are not unique')
+    return {'labels':labels,'provenance':provenance,'sha256':source_sha}
 def main():
     ap=argparse.ArgumentParser()
-    ap.add_argument('--upstream',type=Path,default=ROOT.parent/'NapkinSourceBrief/original-book')
+    ap.add_argument('--upstream',type=Path,default=ROOT.parent/'NapkinSourceBrief/original-book');ap.add_argument('--bbl',type=Path);ap.add_argument('--bibliography-pdf',type=Path,default=SITE/'books/ch-391.pdf')
     args=ap.parse_args(); upstream=args.upstream
     catalog=load(SITE/'catalog.json'); chapters={c['n']:c for c in catalog['chapters']}; order={n:i for i,n in enumerate(chapters)}
     atlas=load(SITE/'edition/atlas/graph.json')
@@ -245,8 +281,7 @@ def main():
         if k in ('hint','sol'):return attached(st),'cites_in_hint_sol'
         return by_elem[st],'cites_in_statement'
     bibliography=[add_source(t,k,d) for t,k,d in parse_bib(upstream/'references.bib')]
-    printed=load(ROOT/'scripts/deep_bibliography_keys.json')
-    if hashlib.sha256((ROOT/printed['source']).read_bytes()).hexdigest()!=printed['sha256']:raise RuntimeError('Printed bibliography edition changed: verify citation labels again')
+    printed=printed_bibliography_labels(bibliography,args.bibliography_pdf,args.bbl)
     if not set(printed['labels']).issubset({s['id'] for s in bibliography}):raise RuntimeError('Printed labels do not match original bibliography')
     for s in bibliography:
         s['bibtexKey']=s['id']
@@ -465,11 +500,11 @@ def main():
     audit['deduplicatedRepeatedOccurrences']=sum(e['sourceOccurrenceCount']-1 for e in source_edges)
     audit['selfOrContainedLinksOmitted']=sum(x['rawChapterLink'] for x in discarded)
     audit['conservationTotal']=sum(audit[k] for k in ('uniqueInternalStatementEdges','uniqueInternalStructuralEdges','uniqueBibliographyAndImageCitationEdges','deduplicatedRepeatedOccurrences','selfOrContainedLinksOmitted'))
-    audit['printedBibliographyLabels']=len(printed['labels'])
+    audit['printedBibliographyLabels']=len(printed['labels']);audit['printedBibliographyProvenance']=printed['provenance'];audit['printedBibliographySourceSha256']=printed['sha256']
     audit['attachmentOwnershipCounts']=dict(Counter(b['ownershipEvidence'] for a in all_nodes.values() for b in a.get('attachedBlocks',[])))
     audit['sourceLiteralUrlsNotIndexed']=[dict(url=url,sourcePaths=sorted(paths)) for url,paths in sorted(raw_url_paths.items()) if not any(s.get('url')==url for s in src.values())]
     audit['danglingEdges']=sum(e['from'] not in all_nodes or e['to'] not in all_nodes and e['to'] not in src for e in edges)
-    if not (audit['primaryStatementNodes']+audit['attachedProofAndAnswerBlocks']==3355 and audit['totalResolvedLinkOccurrences']==audit['conservationTotal']==1218 and audit['sumInExplicit']==audit['sumOutExplicit']==len(internal) and not unres and not audit['danglingEdges'] and len(bibliography)==32 and len(images)==18 and len(community)==2):
+    if not (audit['primaryStatementNodes']+audit['attachedProofAndAnswerBlocks']==sum(counts.values()) and audit['totalResolvedLinkOccurrences']==audit['conservationTotal'] and audit['sumInExplicit']==audit['sumOutExplicit']==len(internal) and not unres and not audit['danglingEdges'] and len(community)==2):
         raise RuntimeError('Source conservation failed: '+str(audit))
     audit['invalidMathML']=0
     for node in all_nodes.values():

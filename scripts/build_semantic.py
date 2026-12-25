@@ -10,13 +10,15 @@ Requires PyMuPDF and BeautifulSoup. This is a prototype, not the release builder
 from pathlib import Path
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-import argparse, hashlib, html, json, re, shutil, subprocess, urllib.request, urllib.parse
+import argparse, hashlib, html, json, os, re, shutil, subprocess, urllib.parse
 import fitz
 from bs4 import BeautifulSoup
 
 P=argparse.ArgumentParser()
 P.add_argument('--source',type=Path,required=True)
 P.add_argument('--pandoc',required=True)
+P.add_argument('--figures',type=Path,required=True,help='Local prepared Asymptote PDF/SVG directory; no remote fetching.')
+P.add_argument('--cache',type=Path,help='Reusable Pandoc AST/HTML and source figure conversion cache.')
 P.add_argument('--workers',type=int,default=1)
 P.add_argument('--limit',nargs='*',type=int)
 P.add_argument('--no-images',action='store_true')
@@ -93,11 +95,16 @@ prelude=extract_macros(uncomment(text(source/'tex/macros.tex')))+r'''
 texmain=uncomment(text(source/'Napkin.tex'))
 main=texmain[texmain.index(r'\include{tex/frontmatter/salespitch}'):texmain.index(r'\part{Appendix}')]
 includes=re.findall(r'\\include\{([^}]+)\}',main)
-assert len(includes)==95
+assert len(includes)==cat['numberedChapters'],(len(includes),cat['numberedChapters'])
 include_map=dict(enumerate(includes));include_map.update(additional)
 types={'example':'Example','definition':'Definition','theorem':'Theorem','lemma':'Lemma','proposition':'Proposition','corollary':'Corollary','ques':'Question','exercise':'Exercise','remark':'Remark','remark*':'Remark','abuse':'Abuse of notation','fact':'Fact','claim':'Claim','problem':'Problem','dproblem':'Problem','sproblem':'Problem','step':'Step','proof':'Proof','subproof':'Proof','hint':'Hint','sol':'Solution','moral':'Takeaway'}
 numbered=set(types)-{'problem','dproblem','sproblem','proof','subproof','hint','sol','moral','step'}
-sourceBase='https://venhance.github.io/napkin/figures/'
+cache_root=a.cache.resolve() if a.cache else None
+if cache_root:cache_root.mkdir(parents=True,exist_ok=True)
+pandoc_version=subprocess.run([a.pandoc,'--version'],capture_output=True,encoding='utf8',check=True).stdout.splitlines()[0]
+compiler_hash=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+def atomic_write(path,data):
+    tmp=path.with_name(path.name+'.'+str(os.getpid())+'.'+str(__import__('threading').get_ident())+'.tmp');tmp.write_bytes(data);os.replace(tmp,path)
 def letters(i):
     # LaTeX \Alph uses A..Z; no chapter in the selected release exceeds 26 such figures.
     assert 0<=i<26
@@ -105,13 +112,23 @@ def letters(i):
 def asy_asset(n,i):
     name=f'Napkin-{n}{letters(i)}'
     f=out/'figures'/(name+'.svg')
-    if not f.exists():
-        if a.no_images:return None
-        req=urllib.request.Request(sourceBase+name+'.pdf',headers={'User-Agent':'NapkinAtlas semantic compiler'})
-        with urllib.request.urlopen(req,timeout=30) as r:b=r.read()
-        with fitz.open(stream=b,filetype='pdf') as d:
-            if len(d)!=1:raise RuntimeError(name+' not one page')
-            f.write_text(d[0].get_svg_image(text_as_path=True),encoding='utf8')
+    if a.no_images:return None
+    source_pdf=a.figures/(name+'.pdf');source_svg=a.figures/(name+'.svg')
+    if source_pdf.is_file():
+        b=source_pdf.read_bytes();key=hashlib.sha256(b+fitz.__version__.encode()).hexdigest();cached=cache_root/('asy-'+key+'.svg') if cache_root else None
+        if cached and cached.is_file():svg=cached.read_bytes()
+        else:
+            with fitz.open(stream=b,filetype='pdf') as d:
+                if len(d)!=1:raise RuntimeError(name+' not one page')
+                svg=d[0].get_svg_image(text_as_path=True).encode('utf8')
+                if b'<path' not in svg and b'<image' not in svg:raise RuntimeError(name+' empty')
+            if cached:atomic_write(cached,svg)
+        atomic_write(f,svg)
+    elif source_svg.is_file():
+        svg=source_svg.read_bytes()
+        if b'<svg' not in svg or (b'<path' not in svg and b'<image' not in svg):raise RuntimeError(name+' invalid staged SVG')
+        atomic_write(f,svg)
+    else:raise RuntimeError('Missing local prepared Asymptote asset '+name)
     return 'figures/'+f.name
 def tex_pdf_url(n):return '../#c='+str(n)+'&p=1'
 def preprocess(n,s):
@@ -165,8 +182,14 @@ def build(n):
     raw=text(source/rel);s,stm,asy,diag=preprocess(n,raw)
     info=dict(n=n,source=rel,sourceSha=hashlib.sha256(raw.encode()).hexdigest(),statements=len(stm),asyExpected=len(asy),diagramExpected=len(diag))
     try:
-        ast,_=run_pandoc(['-f','latex-raw_tex','-t','json'],prelude+'\n'+s)
-        ast=json.loads(ast)
+        cache_key=hashlib.sha256((raw+'\n'+prelude+'\n'+compiler_hash+'\n'+pandoc_version).encode('utf8')).hexdigest()
+        saved=cache_root/(cache_key+'.json') if cache_root else None
+        hit=bool(saved and saved.is_file());record=json.loads(saved.read_text(encoding='utf8')) if hit else None
+        info['pandocCacheKey']=cache_key;info['pandocCacheHit']=hit
+        if hit:ast=record['ast']
+        else:
+            ast,_=run_pandoc(['-f','latex-raw_tex','-t','json'],prelude+'\n'+s)
+            ast=json.loads(ast)
         vals=list(walk(ast));info['mathExpressions']=sum(v['t']=='Math' for v in vals)
         for v in vals:
             if v['t']!='Math':continue
@@ -179,7 +202,10 @@ def build(n):
             v['c'][1]=x
         
         info['rawNodes']=sum(v['t'] in ('RawInline','RawBlock') for v in vals)
-        h,w=run_pandoc(['-f','json','-t','html5','--mathml','--wrap=none'],json.dumps(ast,ensure_ascii=False))
+        if hit:h,w=record['html'],record['warnings']
+        else:
+            h,w=run_pandoc(['-f','json','-t','html5','--mathml','--wrap=none'],json.dumps(ast,ensure_ascii=False))
+            if saved:atomic_write(saved,json.dumps({'ast':ast,'html':h,'warnings':w},ensure_ascii=False,separators=(',',':')).encode('utf8'))
         soup=BeautifulSoup(h,'html.parser')
         info['mathML']=len(soup.select('math'))
         info['mathFallback']=len(soup.select('span.math'))
@@ -233,6 +259,7 @@ def build(n):
                         f.append(img);assets+=1
                     else:raise RuntimeError('Asset build skipped')
                 except Exception as e:
+                    if not a.no_images:raise RuntimeError('Local Asymptote preparation failed: '+str(e)) from e
                     f['class'].append('unrendered');f.string='Original Asymptote image unavailable: '+str(e)[:100]
             else:
                 f['class'].append('unrendered')
@@ -247,7 +274,7 @@ def build(n):
             src=img['src'];p=source/src
             if p.is_file() and p.suffix.lower() in {'.png','.jpg','.jpeg','.svg','.gif'}:
                 dst=out/'figures'/p.name
-                if not dst.exists():shutil.copyfile(p,dst)
+                if not dst.exists() or hashlib.sha256(dst.read_bytes()).digest()!=hashlib.sha256(p.read_bytes()).digest():atomic_write(dst,p.read_bytes())
                 img['src']='figures/'+dst.name
                 if 'style' in img.attrs:del img['style']
         info['asyRendered']=assets;info['diagramsPending']=len(diag)
@@ -294,7 +321,9 @@ for r in results:
         el.extract()
     else:unresolved.extend(k for k in labels if k not in owners);el['href']=tex_pdf_url(r['n']);el['title']='Reference not yet resolved in the HTML prototype'
  r['unresolvedReferences']=sorted(set(unresolved));f.write_text(str(soup),encoding='utf8')
-summary={'sourceCommit':cat['upstreamCommit'],'edition':cat['edition'],'chaptersRequested':sum(r['n']<100 for r in results),'chaptersParsed':sum(r['status']=='parsed' and r['n']<100 for r in results),'sourceModulesRequested':len(results),'sourceModulesParsed':sum(r['status']=='parsed' for r in results),'metrics':{key:sum(r.get(key,0) for r in results) for key in ['statements','statementsRetained','mathExpressions','mathML','mathFallback','asyExpected','asyRendered','diagramExpected','rawNodes','unresolvedRawMarkers']},'anchors':len(owners),'chapters':results}
+summary={'pandocVersion':pandoc_version,'pandocCache':{'hits':sum(bool(r.get('pandocCacheHit')) for r in results if r['n'] in ns),'misses':sum(not bool(r.get('pandocCacheHit')) for r in results if r['n'] in ns)},'sourceCommit':cat['upstreamCommit'],'edition':cat['edition'],'chaptersRequested':sum(r['n']<100 for r in results),'chaptersParsed':sum(r['status']=='parsed' and r['n']<100 for r in results),'sourceModulesRequested':len(results),'sourceModulesParsed':sum(r['status']=='parsed' for r in results),'metrics':{key:sum(r.get(key,0) for r in results) for key in ['statements','statementsRetained','mathExpressions','mathML','mathFallback','asyExpected','asyRendered','diagramExpected','rawNodes','unresolvedRawMarkers']},'anchors':len(owners),'chapters':results}
 (out/'report.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf8')
 (out/'anchor-index.json').write_text(json.dumps(owners,ensure_ascii=False),encoding='utf8')
 print(json.dumps({k:v for k,v in summary.items() if k!='chapters'},indent=2))
+failed=[(r['n'],r.get('error')) for r in results if r['status']!='parsed']
+if failed:raise SystemExit('Semantic compilation failed: '+repr(failed[:20]))

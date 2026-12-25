@@ -12,5 +12,5 @@ assert all_pages==list(range(1,d['physicalPages']+1)), "Physical-page coverage h
 assert set(k for p in d['parts'] for k in p['chapters'])==ns
 assert [c['n'] for c in d['chapters'] if c['kind']=='chapter']==list(range(d['numberedChapters']))
 assert hashlib.sha256((root/d['sourcePdf']).read_bytes()).hexdigest()==d['sourceHash']
-assert len([p for p in d['parts'] if p['n']])==23
+assert len([p for p in d['parts'] if p['n']])==len(d['parts'])-1
 print(f"{d['edition']}: {d['numberedChapters']} numbered chapters, {len(d['parts'])-1} numbered parts, {len(ns)} modules, {d['physicalPages']} physical pages, {sum(len(c['sections']) for c in d['chapters'])} outline destinations verified.")

@@ -1,7 +1,5 @@
-"""Build every page from the official complete Napkin PDF, preserving chapter IDs.
-Usage: python scripts/build_catalog.py --pdf PATH --upstream-commit SHA
-With no --pdf, download the current official complete PDF.
-All old chapter-local page addresses remain valid when their page content and label agree.
+"""Build local PDF page partitions, preserving verified chapter and page addresses.
+Only a matching compiled or explicitly supplied prebuilt PDF is accepted. Never fetch TOC or PDF.
 """
 from pathlib import Path
 import argparse, html, urllib.request, re, json, hashlib, time, shutil, tempfile
@@ -11,37 +9,42 @@ ROOT=Path(__file__).resolve().parents[1]
 SITE=ROOT/'site'
 BASE='https://venhance.github.io/napkin/'
 arg=argparse.ArgumentParser()
-arg.add_argument('--pdf',type=Path);arg.add_argument('--upstream-commit',default=None)
-arg.add_argument('--official-last-modified',default=None)
-args=arg.parse_args()
-def fetch(url):
-    for i in range(4):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'NapkinAtlas (complete edition)'}),timeout=65) as r:return r.read(),r.headers.get('Last-Modified')
-        except Exception:
-            if i==3:raise
-            time.sleep(2**i)
+arg.add_argument('--pdf',type=Path,required=True);arg.add_argument('--source',type=Path,required=True);arg.add_argument('--toc',type=Path);arg.add_argument('--upstream-commit',required=True)
+arg.add_argument('--official-last-modified',default=None);arg.add_argument('--allow-page-migration',action='store_true')
+args=arg.parse_args();(SITE/'books').mkdir(parents=True,exist_ok=True)
 def tidy(s):return html.unescape(s).replace(r"B\'ezout","Bézout").strip()
-if args.pdf: original=args.pdf.read_bytes();last_modified=args.official_last_modified
-else: original,last_modified=fetch(BASE+'Napkin.pdf')
-toc=fetch(BASE+'toc.txt')[0].decode()
+def roman(n):
+    out=''
+    for v,r in [(1000,'M'),(900,'CM'),(500,'D'),(400,'CD'),(100,'C'),(90,'XC'),(50,'L'),(40,'XL'),(10,'X'),(9,'IX'),(5,'V'),(4,'IV'),(1,'I')]:
+        k,n=divmod(n,v);out+=r*k
+    return out
+original=args.pdf.read_bytes();last_modified=args.official_last_modified
+main=re.sub(r'(?<!\\)%[^\n]*','',(args.source/'Napkin.tex').read_text(encoding='utf8'))
+body=main[main.index(r'\include{tex/frontmatter/salespitch}'):main.index(r'\part{Appendix}')]
+includes=re.findall(r'\\include\{([^}]+)\}',body)
+assert all((args.source/(x+'.tex')).is_file() for x in includes)
+# Source structure declares chapter order; PDF outline supplies exact typeset titles and physical pages.
+# A compiled .toc, if supplied, must independently contain the same numbered chapters.
+if args.toc:
+    toc=args.toc.read_text(encoding='utf8',errors='strict')
+    toc_numbers=[int(x) for x in re.findall(r'\\contentsline\s*\{chapter\}\s*\{\\numberline\s*\{(\d+)\}',toc)]
+    assert toc_numbers==list(range(len(includes))),('Compiled TOC / source chapter mismatch',toc_numbers,len(includes))
 doc=fitz.open(stream=original,filetype='pdf')
 version=re.search(r'v\d+\.\d+\.\d{8}',doc[0].get_text()).group()
 source_hash=hashlib.sha256(original).hexdigest()
 outline=doc.get_toc()
-parts=[]; numbered=[]
-for line in toc.splitlines():
-    a=re.match(r'^\s*([IVXLCDM]+)\.\s+(.+?)\s*$',line)
-    b=re.match(r'^\s*(\d+)\.\s+(.+?)\.{2,}(\d+)\s*$',line)
-    if a:parts.append(dict(n=len(parts)+1,roman=a[1],title=tidy(a[2]),chapters=[]))
-    if b:numbered.append(dict(n=int(b[1]),title=tidy(b[2]),start=int(b[3]),part=parts[-1]['n'],kind='chapter'))
-assert [c['n'] for c in numbered]==list(range(len(numbered)))
+parts=[];numbered=[];current=None
 anchors={title:page for level,title,page in outline if level==1}
-pages_by_label={page.get_label():page.number+1 for page in doc}
-for c in numbered:
-    c['start']=pages_by_label[str(c['start'])]
-    matches=[title for level,title,page in outline if level==2 and page==c['start']]
-    assert c['title'] in matches, (c,matches)
+for level,title,page in outline:
+    if level==1:
+        if title=='Starting Out' or current is not None:
+            current=dict(n=len(parts)+1,roman=roman(len(parts)+1),title=tidy(title),chapters=[])
+            parts.append(current)
+        if title=='Appendix':break
+    elif level==2 and current is not None:
+        numbered.append(dict(n=len(numbered),title=tidy(title),start=page,part=current['n'],kind='chapter'))
+assert len(numbered)==len(includes),('PDF outline / upstream source chapter mismatch',len(numbered),len(includes))
+assert len(parts)==len(re.findall(r'\\part\{',main[main.index(r'\part{Starting Out}'):main.index(r'\part{Appendix}')]))+1,('Source/PDF part count mismatch',len(parts))
 parts.insert(0,dict(n=0,roman='',title='Front matter',chapters=[]))
 modules=[]
 def add(n,title,start,part,kind):
@@ -110,7 +113,7 @@ with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
         c['size']=f.stat().st_size;c['sha256']=hashlib.sha256(f.read_bytes()).hexdigest()
         next(p for p in parts if p['n']==c['part'])['chapters'].append(c['n'])
     # Refuse an update that would attach existing notebook pages to different content.
-    assert not legacy_changes, ('Existing page addresses changed; migration required',legacy_changes[:20])
+    if legacy_changes and not args.allow_page_migration:raise RuntimeError(f'Existing page addresses changed; --allow-page-migration required: {legacy_changes[:20]} ({len(legacy_changes)} changed)')
     for c in modules:shutil.copyfile(build/Path(c['file']).name,resolve(c))
 all_pages=[p for c in modules for p in range(c['start'],c['end']+1)]
 assert all_pages==list(range(1,len(doc)+1))
@@ -119,6 +122,6 @@ assert all_pages==list(range(1,len(doc)+1))
 catalog=dict(edition=version,source=BASE,sourcePdf='books/Napkin.pdf',sourceHash=source_hash,
 sourceBytes=len(original),officialLastModified=last_modified,sourceMetadata=doc.metadata,
 upstreamCommit=args.upstream_commit,physicalPages=len(doc),numberedChapters=len(numbered),
-legacyPagesVerified=legacy_count,parts=parts,chapters=modules)
+legacyPagesVerified=legacy_count,legacyPageChanges=legacy_changes, tocProvenance='compiled_local_toc_and_pdf_outline' if args.toc else 'local_source_include_order_and_pdf_outline',parts=parts,chapters=modules)
 (SITE/'catalog.json').write_text(json.dumps(catalog,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
 print(f"{version}: {len(doc)} physical pages, {len(numbered)} chapters, {len(modules)} modules, {sum(len(c['sections']) for c in modules)} outline destinations, {legacy_count} existing pages text-identical; every page render verified against full official PDF.")

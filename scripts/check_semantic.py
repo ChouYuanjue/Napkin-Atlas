@@ -31,5 +31,5 @@ for n,scan in parsed.items():
             broken.append((n,href))
         else:refs+=1
 assert not broken,broken[:20]
-assert len(modules)==r['publishedValidation']['moduleFiles']==129
+assert len(modules)==r['publishedValidation']['moduleFiles']
 print(f'{len(modules)} complete HTML modules, {refs} resolvable internal hyperlinks, {sum(p.math for p in parsed.values())} native MathML occurrences (including collected appendix); all image assets exist.')

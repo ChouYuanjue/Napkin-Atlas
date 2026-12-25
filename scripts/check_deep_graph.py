@@ -8,26 +8,32 @@ ROOT=Path(__file__).resolve().parents[1];SITE=ROOT/'site';DATA=SITE/'edition/dat
 def read(p):return p.read_text(encoding='utf8')
 def load(p):return json.loads(read(p))
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--rebuild',action='store_true');ap.add_argument('--upstream',type=Path,default=ROOT.parent/'NapkinSourceBrief/original-book');args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--rebuild',action='store_true');ap.add_argument('--upstream',type=Path,default=ROOT.parent/'NapkinSourceBrief/original-book');ap.add_argument('--bbl',type=Path);args=ap.parse_args()
     artifacts=[DATA/n for n in ('graph-deep.json','graph-deep.json.gz','graph-deep-audit.json','sources.json')]
     if args.rebuild:
         before=[hashlib.sha256(p.read_bytes()).hexdigest() for p in artifacts]
-        subprocess.run([sys.executable,str(ROOT/'scripts/build_deep_graph.py'),'--upstream',str(args.upstream)],cwd=ROOT,check=True)
+        command=[sys.executable,str(ROOT/'scripts/build_deep_graph.py'),'--upstream',str(args.upstream)]
+        if args.bbl:command+=['--bbl',str(args.bbl)]
+        subprocess.run(command,cwd=ROOT,check=True)
         assert before==[hashlib.sha256(p.read_bytes()).hexdigest() for p in artifacts], 'Build artifacts not deterministic'
     g=load(artifacts[0]);a=load(artifacts[2]);sources=load(artifacts[3]);assert gzip.decompress(artifacts[1].read_bytes())==artifacts[0].read_bytes()
     S=g['statements'];C=g['contexts'];N=S|C;assert not S.keys()&C.keys()
     source_entries=[s for group in sources.values() for s in group]
     X={s['id']:s for s in source_entries};assert len(X)==len(source_entries)
     E={e['id']:e for e in g['edges']};assert len(E)==len(g['edges'])
-    assert len(S)==a['primaryStatementNodes']==2705
-    assert sum(len(n.get('attachedBlocks',[])) for n in N.values())==a['attachedProofAndAnswerBlocks']==650
-    assert len(S)+a['attachedProofAndAnswerBlocks']==3355
+    pinned=g['sourceCommit']=='905d550127c20da701c079abf5a248a77bfa6235'
+    assert len(S)==a['primaryStatementNodes']
+    assert sum(len(n.get('attachedBlocks',[])) for n in N.values())==a['attachedProofAndAnswerBlocks']
+    if pinned:assert len(S)==2705 and a['attachedProofAndAnswerBlocks']==650
     assert not any(v['kind'] in ('proof','subproof','hint','sol') for v in S.values())
-    assert len(sources['authorReferences'])==32 and len(sources['imageAttributions'])==18 and len(sources['communityCompanions'])==2
-    classes=Counter(x['accessKind'] for x in sources['authorReferences']);assert classes['course_notes']==4
-    assert all(x.get('editor')=='Evan Chen' for x in sources['authorReferences'] if x['accessKind']=='course_notes')
-    assert X['ref:vakil']['bibKey']=='[Va17]' and X['ref:gowers']['bibKey']=='[Go11]' and X['img:snsd']['accessKind']=='dead_in_source'
-    assert sum(bool(x.get('printedBibliographyLabel')) for x in sources['authorReferences'])==29
+    assert len(sources['authorReferences'])==a['authorReferences'] and len(sources['imageAttributions'])==a['imageAttributions'] and len(sources['communityCompanions'])==a['communityCompanions']
+    classes=Counter(x['accessKind'] for x in sources['authorReferences'])
+    assert sum(bool(x.get('printedBibliographyLabel')) for x in sources['authorReferences'])==a['printedBibliographyLabels']
+    if pinned:
+        assert len(sources['authorReferences'])==32 and len(sources['imageAttributions'])==18 and len(sources['communityCompanions'])==2 and classes['course_notes']==4
+        assert all(x.get('editor')=='Evan Chen' for x in sources['authorReferences'] if x['accessKind']=='course_notes')
+        assert X['ref:vakil']['bibKey']=='[Va17]' and X['ref:gowers']['bibKey']=='[Go11]' and X['img:snsd']['accessKind']=='dead_in_source'
+        assert a['printedBibliographyLabels']==29
     for u in X.values():
         if 'url' in u:assert urlsplit(u['url']).scheme in ('https','http') and urlsplit(u['url']).netloc
         for e in u['citationEdgeIds']:assert E[e]['to']==u['id']
@@ -38,7 +44,8 @@ def main():
         doc_ids[str(c)]=set(doc.xpath('.//*[@id]/@id'))
         typed+=sum(len(x.get('class','').split())>1 for x in doc.xpath('.//*[contains(concat(" ",@class," ")," statement ")]'))
         raw_refs+=len(doc.xpath('.//a[starts-with(@href,"?chapter=")]'))
-    assert typed==3355 and raw_refs==1218
+    assert typed==len(S)+a['attachedProofAndAnswerBlocks']
+    if pinned:assert typed==3355 and raw_refs==1218
     assert a['conservationTotal']==a['totalResolvedLinkOccurrences']==raw_refs
     assert sum(a[k] for k in ('uniqueInternalStatementEdges','uniqueInternalStructuralEdges','uniqueBibliographyAndImageCitationEdges','deduplicatedRepeatedOccurrences','selfOrContainedLinksOmitted'))==raw_refs
     assert sum(e['sourceOccurrenceCount'] for e in E.values())+a['selfOrContainedLinksOmitted']==raw_refs
@@ -84,11 +91,13 @@ def main():
             connected=plus
         assert pool-connected==set(t['unlinkedWaypoints'])
         if t['type']=='explicit':assert not t['unlinkedWaypoints'] and not t['autoConcept']
-        else:assert t['unlinkedWaypoints']==['ch-3-stmt-9'] and t['autoConcept'] and t['waypointNodeIds'][1]=='ch-3-stmt-9'
-    assert any(e['from']=='prob:akizuki' and e['to']=='prob:artinian' for e in I)
-    assert any(e['from']=='prob:artinian' and e['to']=='prob:akizuki' for e in I)
-    assert any(e['from']=='sec:example_spec_Zc60' and e['to']=='ref:vakil' for e in E.values())
-    for k in ('prop:prime_quotient','sec:example_spec_Zc60','ch-83-stmt-9'):
+        else:
+            assert t['autoConcept'] and set(t['unlinkedWaypoints']).issubset(t.get('narratedWaypointIds',[]))
+            if pinned:assert t['unlinkedWaypoints']==['ch-3-stmt-9'] and t['waypointNodeIds'][1]=='ch-3-stmt-9'
+    if pinned:assert any(e['from']=='prob:akizuki' and e['to']=='prob:artinian' for e in I)
+    if pinned:assert any(e['from']=='prob:artinian' and e['to']=='prob:akizuki' for e in I)
+    if pinned:assert any(e['from']=='sec:example_spec_Zc60' and e['to']=='ref:vakil' for e in E.values())
+    for k in (('prop:prime_quotient','sec:example_spec_Zc60','ch-83-stmt-9') if pinned else ()):
         text=' '.join(etree.fromstring(('<root>'+N[k]['mathmlSnippetHtml']+'</root>').encode()).xpath('.//text()[not(ancestor::*[local-name()="annotation"])]'))
         assert 'is a ring and is a ring and' not in text and 'a scheme with three points , a scheme with three points' not in text and 'away from away' not in text,(k,text)
     print(json.dumps(dict(primary=len(S),attached=a['attachedProofAndAnswerBlocks'],resolved_occurrences=raw_refs,internal_pairs=len(I),vocab=g['stats']['vocabEdges'],external=g['stats']['externalCitationEdges'],sources=len(X),starter_trails=len(trails),gzip_bytes=artifacts[1].stat().st_size,deterministic_rebuild=args.rebuild),ensure_ascii=True))

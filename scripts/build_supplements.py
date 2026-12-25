@@ -24,7 +24,7 @@ for c in d['chapters']:
 # Construct the collected hints and solutions from the author's actual inline sources.
 for n,kind in [(301,'hint'),(302,'sol')]:
     entries=[];counts=collections.Counter()
-    for ch in range(95):
+    for ch in range(d['numberedChapters']):
         soup=BeautifulSoup((out/f'ch-{ch}.fragment.html').read_text(encoding='utf8'),'html.parser')
         for k,el in enumerate(soup.select('details.'+kind)):
             parent=el.find_parent(['div','section','article'],class_='statement');title=parent.get('data-title') if parent else f'Chapter {ch}'
