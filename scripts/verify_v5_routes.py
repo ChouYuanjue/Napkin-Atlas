@@ -15,12 +15,13 @@ for u in routes:
 assert len(routes)==166,(len(routes),routes)
 spec=importlib.util.spec_from_file_location('serve',ROOT/'serve.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 class H(m.Handler):
- request_queue_size=128  # Permit Chromium's parallel asset sockets on the local test server.
  def log_message(self,*a):pass
  def copyfile(self,s,d):
   try:super().copyfile(s,d)
   except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError):pass
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=str(site)));threading.Thread(target=srv.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{srv.server_port}'
+class TestHTTPServer(http.server.ThreadingHTTPServer):
+ request_queue_size=128  # Permit Chromium's parallel asset sockets on the local test server.
+srv=TestHTTPServer(('127.0.0.1',0),functools.partial(H,directory=str(site)));threading.Thread(target=srv.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{srv.server_port}'
 records=[];failures=[]
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
