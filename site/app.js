@@ -742,7 +742,7 @@ function bookmark() {
 const pdfUrl = c => c.file + "?v=" + c.sha256.slice(0,16);
 const sw =
   "serviceWorker" in navigator && isSecureContext
-    ? navigator.serviceWorker.register("sw.js?v=complete-2").catch(() => null)
+    ? navigator.serviceWorker.register("sw.js?v=semantic-1").catch(() => null)
     : null;
 $("cache").onclick = async () => {
   if (!current) return;

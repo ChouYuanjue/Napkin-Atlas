@@ -1,10 +1,17 @@
-const SHELL = "napkin-shell-complete-v3",
+const SHELL = "napkin-shell-semantic-v1",
   SAVED = "napkin-saved-complete-v2";
 const FILES = [
   "./",
   "index.html",
+  "reader.html",
+  "canvas.html",
+  "canvas.js?v=semantic-1",
+  "canvas.css?v=semantic-1",
+  "catalog.json?v=semantic-1",
+  "semantic/report.json?v=semantic-1",
+  "semantic/anchor-index.json?v=semantic-1",
   "style.css",
-  "app.js?v=complete-2",
+  "app.js?v=semantic-1",
   "catalog.json?v=complete-2",
   "mark.svg",
   "about.html",
@@ -39,6 +46,17 @@ self.addEventListener("activate", (e) =>
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
+  if (
+    u.pathname.includes("/semantic/") &&
+    (u.pathname.includes("/figures/") || u.pathname.endsWith(".fragment.html"))
+  ) {
+    e.respondWith(
+      caches
+        .open("napkin-semantic-v1")
+        .then(async (c) => (await c.match(e.request)) || fetch(e.request)),
+    );
+    return;
+  }
   if (u.pathname.includes("/books/")) {
     e.respondWith(
       caches
@@ -62,6 +80,10 @@ self.addEventListener("fetch", (e) => {
         }
         return r;
       })
-      .catch(() => caches.match(e.request).then((r) => r || Response.error())),
+      .catch(() =>
+        caches
+          .match(e.request, { ignoreSearch: u.pathname.endsWith(".html") })
+          .then((r) => r || Response.error()),
+      ),
   );
 });

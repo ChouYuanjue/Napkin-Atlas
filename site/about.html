@@ -32,11 +32,11 @@
   </head>
   <body>
     <header>
-      <a class="brand" href="./#map"
+      <a class="brand" href="canvas.html"
         ><img src="mark.svg" width="38" height="38" alt="" /><span
           >Napkin <i>Atlas</i></span
         ></a
-      >
+      ><a href="reader.html">Print desk</a>
     </header>
     <main>
       <div class="intro">
@@ -47,80 +47,90 @@
       </div>
       <article>
         <p>
-          Napkin Atlas is an independent reading companion to Evan Chen’s
-          <cite>An Infinitely Large Napkin</cite>. Its subject map opens into a
-          chapter reader, with a private notebook and a handful of mathematical
-          experiments.
+          Napkin Atlas is a spatial, interactive edition of Evan Chen’s
+          <cite>An Infinitely Large Napkin</cite>. The mathematics itself lives
+          on a continuously zoomable canvas: real prose, formulas, definitions,
+          theorems and proofs, connected by the book's source references.
         </p>
         <h2>Read it locally</h2>
         <p>
           <a href="https://github.com/ChouYuanjue/Napkin-Atlas"
-            >View the standalone GitHub repository ↗</a
+            >GitHub repository</a
           >
-        </p>
-        <p>
+          ·
           <a
-            href="https://napkin.runnelzhang.com/downloads/napkin-atlas.zip?v=complete-2"
+            href="https://napkin.runnelzhang.com/downloads/napkin-atlas.zip?v=semantic-1"
             download
-            >Download the complete portable edition (ZIP)</a
-          >, extract it, and run this command inside the extracted folder. All
-          included chapters and the viewer are bundled; no account, API key,
-          package installation or internet connection is needed.
+            >Complete portable edition (ZIP)</a
+          >. Extract the archive and run this command inside the extracted
+          folder. All page and browser assets are included.
         </p>
         <pre>python serve.py</pre>
         <p>
           Open <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>. On
-          Windows, <code>py serve.py</code> also works. To choose a different
-          port, add <code>--port 8100</code>. For another static host, serve the
-          <code>site/</code> directory.
+          Windows, <code>py serve.py</code> also works. Choose a different port
+          using <code>--port 8100</code>, or serve <code>site/</code> using
+          another static web server.
         </p>
-        <h2>Beyond the printed page</h2>
+        <h2>A reading desk</h2>
         <p>
-          <a href="compactness.html">Read §8.1 on sequential compactness</a> as
-          reflowable HTML and native MathML, including an adjustable version of
-          the Hawaiian earring. The full reading desk preserves the book’s
-          printed typography. Three additional
-          <a href="studies.html">working plates</a> explore group symmetry,
-          distance and determinants.
+          Drag between modules or zoom into a definition. Search a source label
+          to find it directly. Click references to move to another mathematical
+          module; open proofs, hints and solutions whenever you want to read
+          them. Save a chapter offline to keep its text and figures on your
+          device. Page notes in the canvas and the
+          <a href="reader.html#desk">print notebook</a> use the same browser
+          storage. Export your notes to transfer them elsewhere.
         </p>
-        <h2>Keep a notebook</h2>
+        <h2>The complete original book</h2>
         <p>
-          The reader remembers your page. Use <b>Notes</b> to write beside a
-          page, or <b>Save offline</b> to store the chapter PDF on this device.
-          Bookmarks, notes and reading positions can be exported or merged back
-          in from the Notebook. Browser storage is specific to the device and
-          site; a JSON export is your backup.
+          This edition corresponds to the official
+          <strong>v1.6.20261225</strong> release. Read all 95 numbered chapters,
+          all 23 parts and the complete front matter and appendices. The
+          <a href="reader.html">print desk</a> preserves all 1,056 physical
+          pages and their original labels. The
+          <a href="books/Napkin.pdf?v=semantic-1">authoritative complete PDF</a>
+          is also included.
         </p>
         <h2>Sources &amp; credits</h2>
         <p>
-          The mathematical text, figures, typography and PDF pages are by Evan
-          Chen and Napkin contributors. This complete edition reproduces all pages from
-          the
+          The book's text and original mathematical illustrations are by Evan
+          Chen and Napkin contributors. The
           <a href="https://web.evanchen.cc/napkin.html"
             >author’s official edition</a
           >
-          under
+          and its adapted chapter pages are licensed under
           <a
             rel="license"
             href="https://creativecommons.org/licenses/by-sa/4.0/"
             >Creative Commons Attribution–ShareAlike 4.0</a
-          >. Chapters were split, internal outlines rebuilt, and section
-          metadata extracted. The reproduced and adapted book material retains
-          that license. The atlas contains all 1,056 physical pages of the official v1.6.20261225 edition: 95 numbered chapters (0–94), all 23 parts, complete front matter, part openers, appendix, image attributions and bibliography. The original page labels and chapter-local notebook offsets are preserved.
+          >. We convert the actual LaTeX to semantic HTML and native MathML,
+          reusing the author's original Asymptote diagrams and typesetting
+          remaining graphics using standard LaTeX; page extracts retain the
+          original typesetting. See the
+          <a href="canvas.html?chapter=390">book's image attributions</a> for
+          individual illustration rights. The original printed edition remains
+          available for illustrations with restricted separate distribution.
         </p>
         <p>
-          The complete original <a href="books/Napkin.pdf?v=complete-2">PDF</a> is also available. The atlas connections are reading suggestions, informed by the
-          author’s dependency chart, not prerequisites asserted for every
-          chapter. The new interface and interactive plates are separate from
-          the book. PDF rendering uses
+          The independent application code is MIT; the print renderer is
           <a href="https://mozilla.github.io/pdf.js/">Mozilla PDF.js</a> (Apache
-          2.0).
+          2.0). The project is inspired by the
           <a href="https://github.com/vEnhance/napkin/issues/276"
-            >The original canvas discussion</a
+            >original infinite canvas discussion</a
           >
-          inspired the project.
+          and the accompanying HTML edition discussion.
         </p>
       </article>
     </main>
+    <script>
+      try {
+        document.documentElement.dataset.dark =
+          localStorage.getItem("napkin-theme") ||
+          (matchMedia("(prefers-color-scheme:dark)").matches
+            ? "true"
+            : "false");
+      } catch {}
+    </script>
   </body>
 </html>

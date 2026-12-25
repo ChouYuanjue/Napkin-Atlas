@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f7f5ee" />
+    <meta
+      name="description"
+      content="A mathematical atlas and private reading desk for Evan Chen’s An Infinitely Large Napkin."
+    />
+    <title>Napkin Atlas · A mathematical reading room</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <a class="brand" href="#map"
+        ><img src="mark.svg" width="42" height="42" alt="" /><span
+          >Napkin <i>Atlas</i></span
+        ></a
+      >
+      <nav aria-label="Workspace">
+        <button id="mapTab">Atlas</button><button id="listTab">Index</button
+        ><button id="deskTab">Notebook <span id="savedN"></span></button>
+      </nav>
+      <div class="actions">
+        <button id="search" title="Search chapters and sections (/)">
+          ⌕ <span>Search</span> <kbd>/</kbd></button
+        ><button id="theme" aria-label="Switch color theme">◐</button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <section id="home">
+        <div class="intro">
+          <div>
+            <div class="overline">
+              <span></span> A reading companion to Evan Chen’s Napkin
+            </div>
+            <h1>The mathematical <em>atlas.</em></h1>
+          </div>
+          <p>
+            Pick a thread and follow it. Explore the connections between
+            subjects, read a chapter, and keep your notes beside the
+            mathematics.
+          </p>
+        </div>
+        <div class="workspace">
+          <section class="mapCard" aria-label="Mathematical map">
+            <div class="mapHead">
+              <strong>Subject map</strong
+              ><span>Drag to explore · select a subject</span>
+            </div>
+            <div
+              id="view"
+              tabindex="0"
+              aria-label="Pan with arrow keys. Zoom with plus and minus. All subjects are also in the Index."
+            >
+              <div id="world">
+                <svg id="edges" aria-hidden="true"></svg>
+                <div id="nodes"></div>
+              </div>
+            </div>
+            <div class="mapControls">
+              <button id="less" aria-label="Zoom out">−</button
+              ><span id="scale">100%</span
+              ><button id="more" aria-label="Zoom in">+</button><i></i
+              ><button id="fit">Fit</button
+              ><button
+                id="homePos"
+                title="Center on selected subject"
+                aria-label="Center on selected subject"
+              >
+                ◎
+              </button>
+            </div>
+          </section>
+          <aside
+            id="partPanel"
+            class="partPanel"
+            aria-label="Selected subject"
+          ></aside>
+        </div>
+        <div class="footline">
+          <span><b class="keydot"></b> Selected subject</span
+          ><span><b class="keyline"></b> Suggested reading connection</span
+          ><button id="overview">About this edition ↗</button>
+        </div>
+      </section>
+      <section id="indexView" hidden>
+        <div class="intro">
+          <div>
+            <div class="overline"><span></span> Contents</div>
+            <h1>The chapter <em>index.</em></h1>
+          </div>
+          <p>Browse in book order, or filter by a chapter or section title.</p>
+        </div>
+        <input
+          class="filter"
+          id="filter"
+          aria-label="Filter the chapter index"
+          placeholder="Filter chapters or sections…"
+        />
+        <div id="indexItems"></div>
+      </section>
+      <section id="desk" hidden>
+        <div class="intro">
+          <div>
+            <div class="overline"><span></span> Your reading desk</div>
+            <h1>The <em>notebook.</em></h1>
+          </div>
+          <p>
+            Bookmarks, reading positions and margin notes stay in this browser.
+            Export a copy to move them to another device.
+          </p>
+        </div>
+        <div class="row">
+          <button id="export">Export notebook ↓</button
+          ><label class="likebutton" for="import">Import notebook ↑</label
+          ><input id="import" type="file" accept="application/json" hidden />
+        </div>
+        <div id="deskItems"></div>
+      </section>
+      <section id="reader" hidden>
+        <div class="readerHead">
+          <button id="back">← <span>Atlas</span></button>
+          <div>
+            <div class="overline" id="rPart"></div>
+            <h2 id="rTitle"></h2>
+          </div>
+          <button id="mark" aria-label="Toggle chapter bookmark"></button
+          ><button id="toggleNotes" aria-expanded="false">Notes</button>
+        </div>
+        <div class="reading">
+          <div class="sheet">
+            <div class="tools">
+              <button id="prev" aria-label="Previous page">←</button
+              ><label
+                >Page
+                <input
+                  id="pageInput"
+                  type="number"
+                  min="1"
+                  aria-label="Go to page" /></label
+              ><span id="pageCount"></span
+              ><button id="next" aria-label="Next page">→</button><i></i
+              ><button id="small" aria-label="Decrease reading zoom">A−</button
+              ><button id="big" aria-label="Increase reading zoom">A+</button
+              ><button id="cache">Save offline</button
+              ><a id="pdf" target="_blank" rel="noopener">PDF ↗</a>
+            </div>
+            <div id="paperScroll">
+              <div id="paper">
+                <canvas id="pageCanvas" aria-label="Typeset book page"></canvas>
+                <div id="textLayer" class="textLayer"></div>
+              </div>
+              <div id="status" role="status"></div>
+            </div>
+          </div>
+          <aside class="notes" id="margin" hidden>
+            <div class="overline">Marginalia</div>
+            <h3>Page notes</h3>
+            <label for="note">On page <b id="noteNum"></b></label
+            ><textarea
+              id="note"
+              rows="7"
+              placeholder="A question, a proof idea, a connection…"
+            ></textarea
+            ><small id="writeState" role="status"></small>
+            <h4>In this chapter</h4>
+            <div id="sections"></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div>Napkin Atlas <span>/</span> An independent reading edition</div>
+      <a href="about.html">Credits &amp; local deployment ↗</a>
+    </footer>
+    <dialog id="finder">
+      <form method="dialog">
+        <b>Search the atlas</b><button aria-label="Close search">×</button>
+      </form>
+      <input
+        id="q"
+        placeholder="A chapter, subject or section…"
+        aria-label="Search the atlas"
+      />
+      <div id="results"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script type="module" src="app.js?v=semantic-1"></script>
+  </body>
+</html>
