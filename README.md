@@ -2,7 +2,7 @@
 
 An interactive reading companion to *An Infinitely Large Napkin* by Evan Chen. Explore the subject map, open a chapter with its typeset mathematics intact, and keep page-level notes that belong to you.
 
-**[Open the atlas](https://napkin.runnelzhang.com/) · [Download a self-contained edition](https://napkin.runnelzhang.com/downloads/napkin-atlas.zip) · [Original book](https://web.evanchen.cc/napkin.html)**
+**[Open the atlas](https://napkin.runnelzhang.com/) · [Download a self-contained edition](https://napkin.runnelzhang.com/downloads/napkin-atlas.zip?v=complete-2) · [Original book](https://web.evanchen.cc/napkin.html)**
 
 ![The Napkin Atlas subject map, with Starting Out selected](docs/atlas-desktop.png)
 

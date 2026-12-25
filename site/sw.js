@@ -1,11 +1,11 @@
-const SHELL = "napkin-shell-complete-v2",
+const SHELL = "napkin-shell-complete-v3",
   SAVED = "napkin-saved-complete-v2";
 const FILES = [
   "./",
   "index.html",
   "style.css",
-  "app.js",
-  "catalog.json",
+  "app.js?v=complete-2",
+  "catalog.json?v=complete-2",
   "mark.svg",
   "about.html",
   "compactness.html",

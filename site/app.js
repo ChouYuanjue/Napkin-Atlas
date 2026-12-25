@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id),
     if (txt !== undefined) e.textContent = txt;
     return e;
   };
-const catalog = await fetch("catalog.json").then((r) => r.json()),
+const catalog = await fetch("catalog.json?v=complete-2").then((r) => r.json()),
   parts = new Map(catalog.parts.map((x) => [x.n, x])),
   chs = new Map(catalog.chapters.map((x) => [x.n, x]));
 const storage = "napkin-atlas-notebook-v1",
@@ -739,9 +739,10 @@ function bookmark() {
   $("mark").textContent = b ? "★ Saved" : "☆ Save";
   $("mark").setAttribute("aria-pressed", String(b));
 }
+const pdfUrl = c => c.file + "?v=" + c.sha256.slice(0,16);
 const sw =
   "serviceWorker" in navigator && isSecureContext
-    ? navigator.serviceWorker.register("sw.js").catch(() => null)
+    ? navigator.serviceWorker.register("sw.js?v=complete-2").catch(() => null)
     : null;
 $("cache").onclick = async () => {
   if (!current) return;
@@ -750,11 +751,11 @@ $("cache").onclick = async () => {
     if (!sw || !(await sw)) throw Error();
     await navigator.serviceWorker.ready;
     let ca = await caches.open("napkin-saved-complete-v2");
-    if (await ca.match(c.file)) {
-      await ca.delete(c.file);
+    if (await ca.match(pdfUrl(c))) {
+      await ca.delete(pdfUrl(c));
       toast("Offline copy removed");
     } else {
-      await ca.add(c.file);
+      await ca.add(pdfUrl(c));
       toast("Chapter available offline");
     }
     if (c === current) await cacheLabel();
@@ -772,7 +773,7 @@ async function cacheLabel() {
   }
   el.disabled = false;
   try {
-    let hit = await (await caches.open("napkin-saved-complete-v2")).match(c.file);
+    let hit = await (await caches.open("napkin-saved-complete-v2")).match(pdfUrl(c));
     if (c === current && hit) el.textContent = "Remove offline";
   } catch {
     el.disabled = true;
@@ -796,7 +797,7 @@ async function paint() {
     }
     if (docN !== c.n) {
       let candidate = await pdfjs.getDocument({
-        url: c.file,
+        url: pdfUrl(c),
         isEvalSupported: false,
         useSystemFonts: true,
       }).promise;
@@ -870,7 +871,7 @@ async function read(c, p) {
   $("pageCount").textContent = "/ " + c.pages + " · Book p. " + c.pageLabels[p-1];
   $("prev").disabled = p === 1;
   $("next").disabled = p >= c.pages;
-  $("pdf").href = c.file + "#page=" + p;
+  $("pdf").href = pdfUrl(c) + "#page=" + p;
   $("paperScroll").scrollTop = 0;
   if (changed) readZoom = 1;
   bookmark();
