@@ -61,3 +61,27 @@
 .nr-reader .nr-statement-title .nr-actions button{min-width:28px;height:28px;min-height:28px;padding:2px;flex:none}
 .nr-reader figure.nr-raster{display:flex;flex-direction:column;align-items:center;gap:8px}.nr-reader figure.nr-raster>figcaption{display:block;width:100%;padding:5px 0 0;text-align:center;line-height:1.45;border-top:1px solid var(--nr-line)}.nr-reader figure.nr-raster img{filter:none!important;height:auto}
 @media(max-width:767px){.nr-reader .nr-statement-title .nr-actions button{min-width:28px;width:28px;height:28px;padding:4px}.nr-reader .nr-statement-title>.nr-actions{flex:none}.nr-reader .nr-statement-title{gap:3px}.nr-reader .nr-statement-title>.statement-heading{font-size:.86rem;min-width:0;overflow-wrap:break-word}.nr-reader .nr-connections-strip .nr-btn{font-size:11.5px;padding:2px}.nr-connection-actions{gap:0 5px}.nr-inline-connections{padding:8px;max-width:100%}.nr-trail-controls .nr-btn[aria-label="Pin trail to Napkin"]{font-size:0}.nr-trail-controls .nr-btn[aria-label="Pin trail to Napkin"]:before{content:'Pin trail';font-size:11px}.nr-trail-step{font-size:11px}}
+
+
+/* Neon launch ruling #1: one opaque, in-flow reader toolbar, above the trail. */
+.nr-reader .nr-reader-chrome{position:sticky;top:56px;z-index:10;min-width:0;background:var(--nr-surface);isolation:isolate}
+.nr-reader .nr-reader-chrome:not(:has(.nr-jump-trail:not([hidden]))):not(:has(.nr-sticky-nav .nr-btn)){display:none}
+.nr-reader[data-outline=true] .nr-reader-chrome:not(:has(.nr-jump-trail:not([hidden]))){display:none}
+.nr-reader .nr-reader-chrome>.nr-sticky-nav{position:static;pointer-events:auto;min-height:39px;margin:0;padding:4px 12px;border-bottom:1px solid var(--nr-line);background:var(--nr-surface)}
+.nr-reader[data-outline=true] .nr-reader-chrome>.nr-sticky-nav{display:none}
+.nr-reader .nr-reader-chrome>.nr-jump-trail:not([hidden]){position:static;min-height:36px;height:36px;padding-inline:12px;max-width:100%;border-bottom:1px solid var(--nr-line);background:var(--nr-surface)}
+.nr-reader .nr-reader-chrome .nr-trail-crumbs{flex:1 1 auto;min-width:0;scroll-behavior:auto;overscroll-behavior-x:contain}
+.nr-reader .nr-reader-chrome .nr-trail-step{flex:none;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.nr-reader .nr-reader-chrome .nr-trail-crumbs,.nr-reader .nr-reader-chrome .nr-trail-controls{padding-inline:0}
+.nr-reader .nr-column .nr-pinned:not(:empty){top:calc(56px + var(--nr-reader-chrome-h,0px))}
+.nr-reader .nr-column .nr-prose [id],.nr-reader .nr-column .nr-title,.nr-reader .nr-column .nr-prose .statement{scroll-margin-top:calc(70px + var(--nr-reader-chrome-h,0px))}
+@media(max-width:1279px){
+ .nr-reader [aria-label^="Split "],.nr-reader [aria-label="Open companion reader"],.nr-reader [aria-label="Reference tab"],.nr-preview [aria-label="Open in split pane"]{display:none!important}
+ .nr-reader .nr-reader-chrome{margin-inline:calc(-1 * clamp(22px,5vw,70px));max-width:none}
+}
+@media(max-width:767px){
+ .nr-reader .nr-reader-chrome{margin-inline:-18px}
+ .nr-reader .nr-reader-chrome>.nr-sticky-nav{padding-inline:12px}
+ .nr-reader .nr-reader-chrome .nr-trail-controls .nr-btn{padding-inline:3px}
+ .nr-reader .nr-reader-chrome .nr-trail-crumbs .nr-kicker{flex:none}
+}
