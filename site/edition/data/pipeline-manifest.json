@@ -1,5 +1,5 @@
 {
-  "appFingerprint": "6ca70b5c55ab57d0998c22a40272e1d903a03b18a356e8e963f58c34653e292a",
+  "appFingerprint": "d8169aa619fba6252a7a8c9e270d8eb5127cc42210ecf4067ce83e885432079d",
   "artifactOrigins": {
     "asymptoteOrigin": "verified_author_matching_pdfs",
     "graphsOrigin": "compiled_locally_from_verified_source_fragments",
@@ -10,6 +10,18 @@
   "authorFiguresSha256": "508df4cf33db142513b34c6849c9aee4cf2a7d513dd8f2615800296a5e9d5463",
   "bookVersion": "v1.6.20261225",
   "buildMode": "hybrid-source",
+  "embeddedPdfFigures": {
+    "byteIdenticalVectorRastersAt2x": 6,
+    "checkOnly": false,
+    "conversionEngine": "1.26.4",
+    "exactRasterFallbackCount": 1,
+    "immutableFragments": true,
+    "mapSha256": "f38b93975b9cc0875dc4fadd996057fa80656c10bd10694493db5bc8e80a8a2f",
+    "maxVectorMeanAbsRGBErrorAt2x": 0.896124,
+    "renderedModules": 8,
+    "sourcePdfEmbeds": 12,
+    "vectorSvgCount": 11
+  },
   "graphAudit": {
     "ambiguousUnscopedAliases": [
       "a-few-harder-problems-to-think-about",
@@ -261,6 +273,29 @@
         "url": "https://ko-fi.com/evanchen/"
       }
     ],
+    "sourceUrlFidelity": {
+      "authorReferenceUrlCount": 28,
+      "authorTildeUrlIds": [
+        "ref:analytic_NT",
+        "ref:dartmouth",
+        "ref:etingof",
+        "ref:gathmann",
+        "ref:manifolds",
+        "ref:maxim752",
+        "ref:miquel",
+        "ref:ullery",
+        "ref:vakil"
+      ],
+      "bibFileSha256": {
+        "images.bib": "c400013ec9bbdd272161c04bae2dd543692833bd446980b37f5a46d58f47cffc",
+        "references.bib": "fcf30a81d7aca295b052786acd7e297c5f9b2f0aa4762e31529941b0dc19145a"
+      },
+      "exactImagesBibUrls": true,
+      "exactReferencesBibUrls": true,
+      "imageAttributionUrlCount": 17,
+      "totalUrlFields": 97,
+      "whitespaceUrlFields": 0
+    },
     "statementNodes": 2705,
     "sumInExplicit": 1043,
     "sumOutExplicit": 1043,
@@ -303,9 +338,9 @@
   "networkEnforcement": "Python child sockets denied; standalone local TeX/Pandoc commands only; builder compose uses network_mode:none",
   "networkUsed": false,
   "outputSha256": {
-    "about.html": "b27be0433266b1e313b6d19028803470664e9e94263989ce2c62071a4a1057f3",
-    "about/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "app.js": "800f8c48dbb231d5320ee5dd812d0266f4b2d3f019a239761bb546cfd9c7617b",
+    "about.html": "401da220025bb80a19dab1ddc304fd09b68848db7de02a85a023c640ca66e9d2",
+    "about/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "app.js": "d0c5903fbbcaf6e3ecbd1998a863f3fe4d444a3a03b3edcb53fe064821684f13",
     "books/Napkin.pdf": "1c163cd1bacc1f32cb2b64645ba3de48e70864b2ada85870421f938e6fa85966",
     "books/ch-00.pdf": "5e609f5ad6eb246df2f92a0801d6494d6488c37512d52e770ddfdfe186da91ef",
     "books/ch-01.pdf": "abfb99d3bd2b1646ffe6668ad0178124c9d5d45c74b9c4c66474dbb2490aa094",
@@ -439,29 +474,31 @@
     "canvas.css": "f8430748a734a695b04cc812e94e27cbf87e16424b5b3223248ffee582971dcb",
     "canvas.html": "a0dad14049f767aff14653f9233296c5ab6959abbd782ebc508cf66a1f73bd10",
     "canvas.js": "23d6b0bd0b9404c71edfe5e3afa7f6b352e3e5a0326d343f65ab9d7c7775e882",
-    "canvas/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "catalog.json": "da03096f92078f270db5ae0361dc52ee591020948e6110145c3207950c8522bc",
-    "compactness.html": "b156efc9eb1fb3a3c9f61ecff6ee181c47405d43935ac27a3823a03a973aba00",
-    "edition/atlas.css": "6c1ab2329e84bcf179f57ec40dfd2fc8cf3c12f069cd8b5533284947f07b5f98",
-    "edition/atlas.js": "79ed2152f2a5cd520e6890fbd13ed83269cac99214ddd332d1ade08e7ef8d695",
+    "canvas/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "catalog.json": "91a1369f6d172e5c98b69909a37abf26e6d0ecc6b079ca36d203624c42bfee50",
+    "compactness.html": "727f747bb853382b6c4f90821286c83773a10cf014139ee6d31683a530b1a3d7",
+    "edition/about-page.js": "1f056189731dcb22fae02f84a5b0dda5c6fad5ecc1695bb59e9f81fbc7153c16",
+    "edition/atlas.css": "4511403d3d8669b90ed9a9f6cfea405269e48dae645c006f8fa706c480d4ce2a",
+    "edition/atlas.js": "6293bb0f17f89f1469e52927b90ed540e3e0c902be4fdf2158f7c915fe1e5672",
     "edition/atlas/board-menu.js": "fc8f13cb6dfbbc86a3b00137e481a4192ed8542b2c0cccbae8e2e538a32eaf82",
-    "edition/atlas/deep-model.js": "eab890774e72b1ba4f507c719630bab7570c579bf0900a986e2c662ac0be4a92",
-    "edition/atlas/graph.json": "3885a2dfc371ace57b8a2fa3027f7ddc9d6852dad05f4458b1ef3b355e01e2bf",
-    "edition/atlas/model.js": "ebc5256e1bf1ca6e6f71340e6b8e1c229b7678a9876b23e8d195e9c1e01db61e",
-    "edition/data/build-audit.json": "d63cd79844df785a256e3bf1b5587e7b0835955a774b33dfda7a027962fc7ee0",
-    "edition/data/glossary.json": "382dbe3ac0ae11a7c4835eb4804214f6e55ee6f2f53ee013631bc9c2ad345aeb",
-    "edition/data/graph-deep-audit.json": "7a03419735f41ed0c6f9d10239237fb43126503728aaba228fc05f5ce6ca6219",
+    "edition/atlas/deep-model.js": "4268fad69f790d4c80cf9bbd40b6909cda052c4556d35c8ab5bd0f15d0e587c3",
+    "edition/atlas/graph.json": "037cc8994341ad1a1d9de20f049b43c7df1d27ac68cb5ae9e3ecf2278e3f5591",
+    "edition/atlas/model.js": "7336d72425ad3f42a837bed188e79a6ef08eaebfad4f9d4f7b658a5ab14397ca",
+    "edition/data/build-audit.json": "25e72af9d2d032c6d2605c1f89d689097f6b70ba38aa9d6ff0e645f975657aa3",
+    "edition/data/embedded-pdf-figures.json": "f38b93975b9cc0875dc4fadd996057fa80656c10bd10694493db5bc8e80a8a2f",
+    "edition/data/glossary.json": "7f9855a5f37fc3dbc31f1e92d0e6b8e0b526835f9a17630fc4da647712ba5462",
+    "edition/data/graph-deep-audit.json": "9f37abe8433efd11a145f69ee29bb91c950aa139e3c9e5731dbac65dec86648a",
     "edition/data/graph-deep.json": "ae0effd2c40dcec9b1bed11fe9d74f82f966aa8a6d65a317a958a4899e70cf69",
     "edition/data/graph-deep.json.gz": "6bc5c01ab61f97c9de285c1e2b57533a727f435cf4718903ae6b9011edeaca9c",
     "edition/data/panorama-audit.json": "59f842167762d68dec91fb9ea2e79bfe6b0f7f852fd0e347f89cf25344ab09ba",
-    "edition/data/panorama-layout.json": "d41a7e09c33cf3d7a78564b00c263f30e0017880637a2c0b9c4ea818c48386f5",
-    "edition/data/panorama-layout.json.gz": "0bcf7f7174c0bf4d3009bd4b0a2c9d31bc5b06cad78afcab97ab6a6c1365584f",
-    "edition/data/problems.json": "041eb512d19ed9bece68e8b391af0d5560a70687e52a70b0833b6e763f484556",
-    "edition/data/search.json": "a24f2bd9850a21ca97417adeda9197ea8be2cea7b349a403f6aa4dc5fd50fdc5",
-    "edition/data/sources.json": "8424a5c11c76dbdcce096ce918416b40a238b698555b639b6e0e654d90e74e8f",
-    "edition/deep-web.css": "2e03e1b0b9ec7ee2b4f3b9d23bbaac82aea4734cccf149f813147f6c1ba36e1e",
-    "edition/deep-web.js": "4fe02a0c843cdb15d4b983fef6a03fd8a65259db209fd0ec2fcce170ebba18df",
-    "edition/edition.css": "536999212f1021131f0352bc1ae90ac7a9f428fd065c5764fe7e7f18f302cc2d",
+    "edition/data/panorama-layout.json": "274bea7681c55a5209ea6c805f097ca05ffe074633e9929248e2796722ca73c4",
+    "edition/data/panorama-layout.json.gz": "4328c31f1b1a7ac22e03f350b63c72ee0dc537c9d406a76cdfe7a86b024b0e06",
+    "edition/data/problems.json": "1c1f92f096051e40efa4dd66029ec678a29fd978a4d2b3731c7049a6b94fa87a",
+    "edition/data/search.json": "eb1167d13e4cfbd0718d689fb89e35da30a2ba7304cbbc5751828b2fb78109d9",
+    "edition/data/sources.json": "65829691ad9680c6180ffab44e3afbc94185a1e554ca1da96e0ad854b20802e7",
+    "edition/deep-web.css": "402a320cd489fe07d377c11bfdb9ccd5eacb008f773bc15fdaf9806b6146f5b7",
+    "edition/deep-web.js": "49a79641b48929dccd0204848d0ce33279734998d00973d91428a756a3f7199d",
+    "edition/edition.css": "ff28ead986d8d7df1701fb0ee18c880f0b9bf62d4580aef16a7496b6d6e78e48",
     "edition/fonts/STIXTwoMath-Regular.woff2": "217d9adaf7aec5aae1938e688f6b80a2c13b804800e640546d0bbbc84b26330f",
     "edition/fonts/ibm-plex-sans-LICENSE": "37784b44044a4ffd9256702b7c0982c37e5c8887ba90c6dca0479aea93dc898d",
     "edition/fonts/ibm-plex-sans-latin-wght-normal.woff2": "1adee081919c650a99221b24b8cffe569a3af9568b0e2771d803d153b6ee6d02",
@@ -471,13 +508,14 @@
     "edition/fonts/source-serif-4-latin-wght-normal.woff2": "382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a",
     "edition/fonts/stix-LICENSE": "0c8b99c034064cbb3c8ad9ba4531b89e179645b93d612da3e8be1cc52b393e58",
     "edition/icon.svg": "f0654534fc72256b34b0008922cce6b0c7d176e99f1fcd5161ff8d98e288eab3",
-    "edition/labs.css": "bfb11cf1bfda9c0953b7be43c1fb39007a84708c7db8d4db0b189025538f6810",
-    "edition/labs.js": "085aeab6eebb747cefbd9530dcc9051b294f5f9187be752d6ffe53651ad216ed",
+    "edition/lab-sketches.js": "be140edfad1956438def6435c9c44c411ca281dc90bbfe80d619c8b0f25646ea",
+    "edition/labs.css": "0f0cc3195a85d090d7f19ce73848e011cd6b746d71e3c738a6f8c8b170f181ac",
+    "edition/labs.js": "a26b312533b9224b56d0550d210217e08f3484c40940f25916b7d17dedc29a8f",
     "edition/labs/commutative-chaser.js": "d12ade14bf747c7ea60eecefd0512583830444676cc7e7c83bbcbab77c605625",
     "edition/labs/complex-contour.js": "f5ff28317c801e999ef24ab4df0e9824cb8dd8b4a31700b770a7448589a7be24",
     "edition/labs/covering-helix.js": "9b72d9bf0b5b1a17139b04f105419cc1e81251b90fa6eb55253167b3cbc6988a",
     "edition/labs/dihedral-cayley.js": "3dc4a31be3fa56296d1e6f6834a3fdfb8b76bd67e1239264203b8d96370cb6db",
-    "edition/labs/discrete-fourier.js": "a3be14e4e2e108e6986e8ea3c19bf90eefe9e4a87bbe55e6009f4cbf556a6717",
+    "edition/labs/discrete-fourier.js": "6a02a2c369573ed33941c3bed5d4a9ecfe283c40949c336a67e117e40f7144fd",
     "edition/labs/epsilon-delta.js": "eb0157d87c790f036910d85e0b2001d84248cb7aec69ef14d7e48e8a7cc2e3ea",
     "edition/labs/group.css": "1d2470d1591c11d44e756628e5b2d287b29d5164c9debef24be9713dbc15d9cb",
     "edition/labs/groups-core.js": "daa545e035c4b293be72342c8c13ae6374c19130037446855430a06bee4a1eac",
@@ -491,13 +529,14 @@
     "edition/labs/spec-explorer.js": "2666f9106a1a9ed1bc1563d8caefe3d532e5edf8bcc68168d4c7f3d63d22cebd",
     "edition/labs/widgets.js": "b4eb3df54f990c15cf24fd45e93ecdc96e529981c4dcd0820b4e71f4bfa33e6b",
     "edition/manifest.webmanifest": "04f1356e4594fdb9679798b630b46aa6aa60cb6e47910b283c1409c87a42aaef",
+    "edition/math-text.js": "7969f2e13e5d3d0bb0f8d13f6b34c5ac1ae4503956cc3f74452b814ce44d5dc5",
     "edition/panorama-model.js": "9f788c06cffa553c615feb8df5bd1ab095da215a2169a8248262ea49e14199af",
-    "edition/panorama.css": "6aa23d70f0192674f4773cf612420683235f009d064493ad0b9b71f468ee895f",
-    "edition/panorama.js": "a9bb98d85d6144e720369761c76c4790bbe895082b71032f22ebb0da5d277df5",
-    "edition/reader-connections.js": "319b85e14430ae19f5f2d62de73a72b18dedd3c561ab7ce449b5e383696871a7",
-    "edition/reader-labs.js": "a8d46230d08127aa2a282887d8903bf39623d84b49e8adf4e9f3611dbb09584f",
-    "edition/reader-normalize.js": "c830b0b03dc889690598d473a9debd2ae14eb870b2e94f875067113ca1f489d0",
-    "edition/reader-paper.js": "d2add50f09d24a523af75426fb3d2e41d487acc5c4c55ab4d96bc2896631f635",
+    "edition/panorama.css": "c690331fa72a845e8cc94507a76c688070a0cf5ad79d63b90fa6cb63db324282",
+    "edition/panorama.js": "53e7c60638ca4a794caa23119bda42af9738c3bf6c5eba0d2d05cfddb9ab1e0c",
+    "edition/reader-connections.js": "0b2381c0f6698f3e10406344e011df289b731519d0f2bd51528167e54b206065",
+    "edition/reader-labs.js": "252889432aa1c557eb678487b9a07df3cf06841bb23fd88e121ba89eb4c4dc58",
+    "edition/reader-normalize.js": "63f77303234fd715267432bb14c88fcf2f67de2b01d324aca97d05b0ab3493e1",
+    "edition/reader-paper.js": "8e37c7c521658e293b3d6682f5d504cebf65a7e9caf8f6eec4b586e8a34d62de",
     "edition/reader-source/LICENSE.md": "7f42b41b83d9b243804c368d533975a3a08417196920eaff247044ee8b4f1f12",
     "edition/reader-source/ch-0.json": "f0eefe47abebfb5f951a28db0758bef8e6d7a1df64db177d0c2d7fafb64edea1",
     "edition/reader-source/ch-1.json": "d446b9bab2d3c4b26292271f4cc7d6f817cdd0d2a36c07356ec294eccfdc2d70",
@@ -630,17 +669,19 @@
     "edition/reader-source/ch-94.json": "550a04c68a26fc737be0eb687c1cf8a25b8682c1736d20b52d393511a12208a6",
     "edition/reader-source/prototype-boundaries.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
     "edition/reader-source/vocabulary.json": "53ba67e142147454a648e3f3b799555217721f1fae32a5d15a2f9a11dc8c39e2",
-    "edition/reader.css": "c23f375f465d01f939bcc153897fdfc49461ec6ac252b5dd9155ded1fa184a9b",
-    "edition/reader.js": "e2d21d87d732c77c661f47f2d480c0a2b87fc00485865be886c6756800d58d16",
-    "edition/shell.js": "3d43e8b0c1670d92fa4909377a8be7d6345ba08c595128aaa42b8af0368d6876",
+    "edition/reader.css": "d82c7255bbca06d2b4a4335349462f72cc2038d1aee2c390ec9d26de6e3c2b39",
+    "edition/reader.js": "11fc4101afb450b2a04813228c5337bdc4138e33bc3eac6dab8342a090670bc8",
+    "edition/settings-tools.js": "364a946318ef14d8df8e9524eef42f7de8a85cb85b64d99e1aa63407f24e1575",
+    "edition/shell.js": "1c135412718011bd8b80e37313e12ed85a8936f4403158ab198d7f2a4c7f579f",
     "edition/source-labels.js": "b027c9ca780350946d244399b847a04decab4f6abd0da259fa731498d051a406",
     "edition/sources.css": "21f1549f9d2b2e9dc4f0c65d300bf1cb5fde93cbf00fdba368f1f3a54a28e27f",
     "edition/sources.js": "bf25cc734247ffe432b555ff9d64a47df1e4105703c7ba36201611d9ba719519",
     "edition/stix.css": "8629c4ab290796f93d1f66a1c267b6420c4692364c64b7fe22d86ad357908f28",
     "edition/storage.js": "e8a9177f3db369872ab40eed2da48ce9aae5afec44a6d91770114130e6e10e64",
+    "edition/study-library.js": "ac807a8b3f45fbfc7c4bc2a1ee3f53bf3ac006b95420ac47f34f75519d08cecd",
     "edition/theme-init.js": "7770cdee7699b06afa959c28ccc6d13bf9bd246b2a9c64e9dba099751892652b",
     "edition/tokens.css": "7c75e0a05a88af150f01c9ec8f9cf3199f4decbf06065283f4375720ea100576",
-    "edition/tools.js": "8550fa49c74ab25cccd46bfe4d248d8d1bfed03e162c1915a4723a8d9120eace",
+    "edition/tools.js": "c30070483b53307415122be547933e8d5abbf167aacb8bc38bd66b1761f6c64c",
     "edition/vendor/fflate-LICENSE": "0a1df3a083d0c010560aa342e87959c8c1070e6fd54545741f083f22d0c8b551",
     "edition/vendor/fflate.mjs": "5b481cfde32ce03ade6f88e8be3561ffacb56962ae4451da4506b0ed3a6c378c",
     "edition/vendor/katex/LICENSE": "766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3",
@@ -706,155 +747,155 @@
     "edition/vendor/katex/fonts/KaTeX_Typewriter-Regular.woff2": "71d517d67827787cfabdf186914cc3358eda539e37931941f2b2fd4a21f68c0b",
     "edition/vendor/katex/katex.min.css": "0c8126645bb983a788b167b1b97abe2505a962ad45e049001463c46012012a9b",
     "edition/vendor/katex/katex.mjs": "e2700298c7874cf44a0fdde6d9127085a705078361e8f47e0c8ed2f87abec118",
-    "glossary/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "labs/commutative-chaser/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "labs/complex-contour/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "labs/covering-helix/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "labs/dihedral-cayley/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "labs/discrete-fourier/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "labs/epsilon-delta/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "labs/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "labs/linear-map-2d/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "labs/metric-balls/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "labs/orbit-stabilizer/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "labs/quantum-circuit/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "labs/quotient-normal/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "labs/spec-explorer/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
+    "glossary/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "labs/commutative-chaser/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "labs/complex-contour/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "labs/covering-helix/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "labs/dihedral-cayley/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "labs/discrete-fourier/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "labs/epsilon-delta/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "labs/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "labs/linear-map-2d/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "labs/metric-balls/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "labs/orbit-stabilizer/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "labs/quantum-circuit/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "labs/quotient-normal/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "labs/spec-explorer/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
     "mark.svg": "184b3de30cf491fd45c9d32ebc1d3479dccc0ae6d8330fe3ee842d0834850336",
-    "panorama/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "problems/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/advice-for-the-reader/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/algebraic-geometry-i-classical-varieties-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/algebraic-geometry-ii-affine-schemes-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/algebraic-nt-i-rings-of-integers-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/algebraic-nt-ii-galois-and-ramification-theory-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/algebraic-topology-i-homotopy-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/algebraic-topology-ii-homology-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/app-d-notation/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/appendix-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/basic-abstract-algebra-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/basic-topology-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/bibliography/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/calculus-101-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/category-theory-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-00-sales-pitches/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-01-groups/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-02-metric-spaces/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-03-homomorphisms-and-quotient-groups/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-04-rings-and-ideals/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-05-flavors-of-rings/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-06-properties-of-metric-spaces/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-07-topological-spaces/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-08-compactness/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-09-vector-spaces/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-10-eigen-things/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-11-dual-space-and-trace/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-12-determinant/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-13-inner-product-spaces/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-14-bonus-fourier-analysis/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-15-duals-adjoint-and-transposes/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-16-group-actions-overkill-aime-problems/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-17-find-all-groups/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-18-the-pid-structure-theorem/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-19-representations-of-algebras/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-20-semisimple-algebras/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-21-characters/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-22-some-applications/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-23-quantum-states-and-measurements/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-24-quantum-circuits/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-25-shor-s-algorithm/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-26-limits-and-series/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-27-bonus-a-hint-of-p-adic-numbers/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-28-differentiation/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-29-power-series-and-taylor-series/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-30-riemann-integrals/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-31-holomorphic-functions/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-32-meromorphic-functions/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-33-holomorphic-square-roots-and-logarithms/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-34-bonus-topological-abel-ruffini-theorem/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-35-measure-spaces/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-36-constructing-the-borel-and-lebesgue-measure/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-37-lebesgue-integration/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-38-swapping-order-with-lebesgue-integrals/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-39-bonus-a-hint-of-pontryagin-duality/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-40-random-variables-to-do/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-41-large-number-laws-to-do/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-42-stopped-martingales-to-do/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-43-multivariable-calculus-done-correctly/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-44-differential-forms/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-45-integrating-differential-forms/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-46-a-bit-of-manifolds/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-47-basic-definitions-of-riemann-surfaces/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-48-morphisms-between-riemann-surfaces/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-49-affine-and-projective-plane-curves/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-50-differential-forms/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-51-the-riemann-roch-theorem/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-52-line-bundles/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-53-algebraic-integers/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-54-the-ring-of-integers/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-55-unique-factorization-finally/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-56-minkowski-bound-and-class-groups/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-57-more-properties-of-the-discriminant/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-58-bonus-let-s-solve-pell-s-equation/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-59-things-galois/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-60-finite-fields/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-61-ramification-theory/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-62-the-frobenius-element/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-63-bonus-a-bit-on-artin-reciprocity/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-64-some-topological-constructions/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-65-fundamental-groups/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-66-covering-projections/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-67-objects-and-morphisms/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-68-functors-and-natural-transformations/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-69-limits-in-categories-to-do/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-70-abelian-categories/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-71-singular-homology/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-72-the-long-exact-sequence/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-73-excision-and-relative-homology/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-74-bonus-cellular-homology/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-75-singular-cohomology/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-76-application-of-cohomology/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-77-affine-varieties/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-78-affine-varieties-as-ringed-spaces/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-79-projective-varieties/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-80-bonus-bezout-s-theorem/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-81-morphisms-of-varieties/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-82-sheaves-and-ringed-spaces/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-83-localization/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-84-affine-schemes-the-zariski-topology/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-85-affine-schemes-the-sheaf/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-86-interlude-eighteen-examples-of-affine-schemes/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-87-morphisms-of-locally-ringed-spaces/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-88-interlude-cauchy-s-functional-equation-and-zorn-s-lemma/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-89-zermelo-fraenkel-with-choice/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-90-ordinals/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-91-cardinals/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-92-inner-model-theory/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-93-forcing/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/ch-94-breaking-the-continuum-hypothesis/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/complex-analysis-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/contents/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/differential-geometry-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/hints-to-selected-problems/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/image-attributions/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/linear-algebra-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/measure-theory-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/more-on-groups-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/pedagogical-comments-and-references/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/preface/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/probability-to-do-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/quantum-algorithms-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/representation-theory-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/riemann-surfaces-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/set-theory-i-zfc-ordinals-and-cardinals-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/set-theory-ii-model-theory-and-forcing-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/sketches-of-selected-solutions/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/starting-out-opening/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/terminology-on-sets-and-functions/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "read/title-pages/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "reader.html": "1a649e7aa74a108282ad95554d326416df2a9c49ea6c1ebf07197d8e83ab7511",
-    "review/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
+    "panorama/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "problems/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/advice-for-the-reader/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/algebraic-geometry-i-classical-varieties-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/algebraic-geometry-ii-affine-schemes-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/algebraic-nt-i-rings-of-integers-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/algebraic-nt-ii-galois-and-ramification-theory-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/algebraic-topology-i-homotopy-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/algebraic-topology-ii-homology-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/app-d-notation/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/appendix-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/basic-abstract-algebra-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/basic-topology-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/bibliography/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/calculus-101-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/category-theory-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-00-sales-pitches/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-01-groups/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-02-metric-spaces/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-03-homomorphisms-and-quotient-groups/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-04-rings-and-ideals/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-05-flavors-of-rings/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-06-properties-of-metric-spaces/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-07-topological-spaces/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-08-compactness/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-09-vector-spaces/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-10-eigen-things/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-11-dual-space-and-trace/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-12-determinant/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-13-inner-product-spaces/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-14-bonus-fourier-analysis/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-15-duals-adjoint-and-transposes/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-16-group-actions-overkill-aime-problems/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-17-find-all-groups/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-18-the-pid-structure-theorem/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-19-representations-of-algebras/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-20-semisimple-algebras/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-21-characters/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-22-some-applications/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-23-quantum-states-and-measurements/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-24-quantum-circuits/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-25-shor-s-algorithm/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-26-limits-and-series/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-27-bonus-a-hint-of-p-adic-numbers/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-28-differentiation/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-29-power-series-and-taylor-series/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-30-riemann-integrals/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-31-holomorphic-functions/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-32-meromorphic-functions/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-33-holomorphic-square-roots-and-logarithms/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-34-bonus-topological-abel-ruffini-theorem/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-35-measure-spaces/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-36-constructing-the-borel-and-lebesgue-measure/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-37-lebesgue-integration/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-38-swapping-order-with-lebesgue-integrals/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-39-bonus-a-hint-of-pontryagin-duality/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-40-random-variables-to-do/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-41-large-number-laws-to-do/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-42-stopped-martingales-to-do/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-43-multivariable-calculus-done-correctly/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-44-differential-forms/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-45-integrating-differential-forms/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-46-a-bit-of-manifolds/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-47-basic-definitions-of-riemann-surfaces/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-48-morphisms-between-riemann-surfaces/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-49-affine-and-projective-plane-curves/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-50-differential-forms/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-51-the-riemann-roch-theorem/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-52-line-bundles/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-53-algebraic-integers/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-54-the-ring-of-integers/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-55-unique-factorization-finally/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-56-minkowski-bound-and-class-groups/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-57-more-properties-of-the-discriminant/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-58-bonus-let-s-solve-pell-s-equation/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-59-things-galois/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-60-finite-fields/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-61-ramification-theory/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-62-the-frobenius-element/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-63-bonus-a-bit-on-artin-reciprocity/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-64-some-topological-constructions/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-65-fundamental-groups/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-66-covering-projections/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-67-objects-and-morphisms/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-68-functors-and-natural-transformations/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-69-limits-in-categories-to-do/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-70-abelian-categories/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-71-singular-homology/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-72-the-long-exact-sequence/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-73-excision-and-relative-homology/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-74-bonus-cellular-homology/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-75-singular-cohomology/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-76-application-of-cohomology/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-77-affine-varieties/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-78-affine-varieties-as-ringed-spaces/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-79-projective-varieties/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-80-bonus-bezout-s-theorem/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-81-morphisms-of-varieties/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-82-sheaves-and-ringed-spaces/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-83-localization/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-84-affine-schemes-the-zariski-topology/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-85-affine-schemes-the-sheaf/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-86-interlude-eighteen-examples-of-affine-schemes/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-87-morphisms-of-locally-ringed-spaces/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-88-interlude-cauchy-s-functional-equation-and-zorn-s-lemma/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-89-zermelo-fraenkel-with-choice/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-90-ordinals/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-91-cardinals/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-92-inner-model-theory/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-93-forcing/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/ch-94-breaking-the-continuum-hypothesis/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/complex-analysis-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/contents/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/differential-geometry-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/hints-to-selected-problems/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/image-attributions/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/linear-algebra-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/measure-theory-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/more-on-groups-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/pedagogical-comments-and-references/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/preface/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/probability-to-do-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/quantum-algorithms-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/representation-theory-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/riemann-surfaces-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/set-theory-i-zfc-ordinals-and-cardinals-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/set-theory-ii-model-theory-and-forcing-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/sketches-of-selected-solutions/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/starting-out-opening/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/terminology-on-sets-and-functions/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "read/title-pages/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "reader.html": "9aa37c6f6e17f9651f81cadba89b109aba5a5d9e7e1eab195c44ce44a0c7495c",
+    "review/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
     "semantic/anchor-index.json": "bbe9958c8935ec818acf9c2f52937bcbf9e3c57d730c55a546387bb85ae7a529",
     "semantic/ch-0.fragment.html": "305fca1a8fc610174b810441da061e3465aab7d46e564bc8d9fb3dd375d46e33",
     "semantic/ch-1.fragment.html": "b69757dd79724c1ee1fb9d6f7c7b33af230f6d6e6669f821af23d9c7559bbca3",
@@ -1211,6 +1252,18 @@
     "semantic/figures/abstruse-goose-exercise.png": "a11468f3a7ee9f7a1d5ab83ffa89f825524cd1e457ff49bf7a3a8272a3fe8880",
     "semantic/figures/cantor-thirds.png": "4880adb9998046101e3f290f6be641cecf1a36919cf53f4c3c50037217c5ce56",
     "semantic/figures/klein-fold.png": "db814dff11dc7f59e817eed77bb0fe5c5bd245dd0fac04d670273c9d3b4f772b",
+    "semantic/figures/source-pdf-0283f7bc7d1ce3a2fd60ce10497b6bc5.svg": "fd6f162da6252a83f87ee28c36412b1fc01537a06adc7452382b77475d6af280",
+    "semantic/figures/source-pdf-12c0249014ff355a2e40e798b0631969.svg": "a6fea97cc5eb59c3bfe89771802f8c361c5eb65efa45b403e2195133aa2df27a",
+    "semantic/figures/source-pdf-30fe4169a3c8dfb0ed07c1678172f1bf.svg": "e037ca6c4b9e1b9bb899f6804c193b61bdc9d3f2dcd5d01efcab67cc47c3e86b",
+    "semantic/figures/source-pdf-351495a6f8a2f73d798b9e8e6a62b889.svg": "830c9d6dc3e63ba9388d962f7600b369ed3f37b2d61ab76f832a99c278e2527f",
+    "semantic/figures/source-pdf-5e83b111bd371b98f23c76b82f5a1ccf.svg": "ba6150b3820e1bc09c0d2a53a46d3379cf27171022122493f1f733e0bcca1add",
+    "semantic/figures/source-pdf-60c1e079aa73091b92b693976578d779.svg": "c3ab68e52566a67e7ef4dfae5a81ea2698a96050ff2cf014a9ed620cb75320cb",
+    "semantic/figures/source-pdf-6c7df30c376baebfa49e73fe426951bf.svg": "59c22ad6e27baf4d04870188190c56312cea0297084b873be8483de29dd7d709",
+    "semantic/figures/source-pdf-aca1fa89ef9e4c3348921ef842232004.svg": "1eab168211693892272e022dd87259323362c5c051ec31a4eb2b51086fe1009f",
+    "semantic/figures/source-pdf-b64e074d2d649731c6ac7e868f166047.svg": "29be33b24b69612bee93d9b2c811e2f7709ca9bfdd430a2a462394ac77b45c59",
+    "semantic/figures/source-pdf-cdffd6222c4748a7a1a712084e1612a0.svg": "8e68288ce4494d31087423fd53d49f0e20bd66b97122e296713fe5f487da7d9f",
+    "semantic/figures/source-pdf-f495846065e6bb19e7518cb470758f8b.svg": "7bcb990d33f901e4a85a4156ed81a9c50bcc0e73fe115f8765adaf26d50be40b",
+    "semantic/figures/source-pdf-fc05f9529423597beaeff0b978246b68.svg": "e545fb2d6162e61fd15c14a8eb1f3e00cd1ee526925ca4b7b652bdf131a98792",
     "semantic/figures/stokes-patch.png": "3de96e2e5928bb0bfe383f225a6cc8bbe9136dd7622eb005113391fdd72ff75b",
     "semantic/figures/tex-018df1bbeca9.svg": "abf06af808d635b608672e338f0708b7bdac0bdeea1287fe4fd5ab7438f3b0b3",
     "semantic/figures/tex-02b724922718.svg": "3fcb5b7ba8caf1a8bc8b371a48db20fd1c3781ff948652f0d386b22692af23e6",
@@ -1379,20 +1432,20 @@
     "semantic/figures/weierstrass-pubdomain.png": "0bf0317157e0c6f651655a8d9ee08045a68e74b674f2edf5e01bf6bd5cec88ae",
     "semantic/figures/xkcd-rolles.png": "fa5f18ba684b8e5ad82381b769b1056e0085c86498ff7beb4df6bf8ea73516b6",
     "semantic/figures/zornaholic.png": "b6c7e89d16ec744b9e34975a3e6f498df16994e8556d1b8cd09c15d24b5f3d31",
-    "semantic/render-report.json": "b503f45477ed985d57f51b0a07f9d5fbafddf1ea6ee597cc6d819023bf095873",
+    "semantic/render-report.json": "2fa9e1486812e89da75b6f000473d2fcc536d94c3299e8ec7eac25bb9a0e094a",
     "semantic/report.json": "f02ba342f7825370b412a23e5e16e04ef4a0217addd8067265ee6cc4277eea4f",
-    "sources/index.html": "99ca37fd55d8e053d25efcf18d99535f06d4533ebf7b8d4f3ce50edb93040b0f",
-    "studies.html": "ae0e8177ab35403922e9b6a18de3350327b6349d1589027b4b01e2e781fd0e8f",
-    "studies.js": "de355ae0f5fc98fe34d25fb6f954c5a3261f8b52bd4e503469313e9804d86d47",
+    "sources/index.html": "9e8b4ed1efe60c3496713b71e8f00048baf9a2d45bbb76da630f4bcedc31ad5b",
+    "studies.html": "c6efbd0b80f902f211414ba0972285f457df2a4e276ae7214d8377584e32d7fa",
+    "studies.js": "6175d1cbb57cee29b696e659b2743d3f98146194c9afac4378d8c5c8acdab4dd",
     "style.css": "db6a8b324203bbbaae0b1c84f5ad8eefc263415650a5e21842fc1100a1822291",
-    "sw.js": "56cb423c5e8dc3d3227c6191a4090bf244358bd6e4c47eda7d149d7c6bb3b43f",
+    "sw.js": "a8877864392924a8d8b7c84f9918215ba31927c46861bf2de932839ba9158212",
     "vendor/LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
     "vendor/pdf.min.mjs": "27fc2a057a00f92a4334ad06e17dbd7259912954e9fb7f76400bcca5fd190a9c",
     "vendor/pdf.worker.min.mjs": "1baa1844c89c80a5b2797c916e75ab29254be46d8e9cb53cb6364d7aad84be36"
   },
   "pageAddressAudit": {
     "baselineValidation": {
-      "catalogSha256": "134612d1ed66cf93a911201286a65327d07acfe68f17d29c262bb716f23e0f3c",
+      "catalogSha256": "acfe35f6097a1aac63a9dad909c5e984f002bd9ffc5873c60bf69786cae42772",
       "compare": "exact text, printed labels and 0.5x raster; module start/end and identity",
       "mode": "explicit_previous_site",
       "modulesChecked": 129,
@@ -1728,10 +1781,10 @@
       9600
     ]
   },
-  "seconds": 218.932,
+  "seconds": 161.668,
   "semanticSourceEquivalence": {
     "baseline": {
-      "catalogSha256": "134612d1ed66cf93a911201286a65327d07acfe68f17d29c262bb716f23e0f3c",
+      "catalogSha256": "acfe35f6097a1aac63a9dad909c5e984f002bd9ffc5873c60bf69786cae42772",
       "chapterCount": 95,
       "edition": "v1.6.20261225",
       "fullPdfSha256": "1c163cd1bacc1f32cb2b64645ba3de48e70864b2ada85870421f938e6fa85966",
@@ -1740,13 +1793,13 @@
       "upstreamCommit": "905d550127c20da701c079abf5a248a77bfa6235"
     },
     "baselineCounts": {
-      "formulaSVG": 60,
+      "formulaSVG": 45,
       "mathExpressions": 31729,
-      "nativeMathML": 31669,
+      "nativeMathML": 31684,
       "vectorDiagrams": 342
     },
     "candidate": {
-      "catalogSha256": "da03096f92078f270db5ae0361dc52ee591020948e6110145c3207950c8522bc",
+      "catalogSha256": "91a1369f6d172e5c98b69909a37abf26e6d0ecc6b079ca36d203624c42bfee50",
       "chapterCount": 95,
       "edition": "v1.6.20261225",
       "fullPdfSha256": "1c163cd1bacc1f32cb2b64645ba3de48e70864b2ada85870421f938e6fa85966",
@@ -1761,65 +1814,13 @@
       "vectorDiagrams": 342
     },
     "mathNormalization": "Only whitespace immediately following exact named TeX angle delimiters langle/rangle; no general TeX whitespace stripping.",
-    "mathRepresentationChanges": {
-      "svg_formula->native_mathml": 15
-    },
+    "mathRepresentationChanges": {},
     "normalizedSemanticTextMismatchModules": [],
     "orderedDiagramMismatchModules": [],
     "orderedMathMismatchModules": [],
     "passed": true,
-    "rawTexAnnotationOrAltChanges": 152,
-    "representationDeltaModules": [
-      {
-        "module": "ch-1.fragment.html",
-        "newFallback": 0,
-        "newNative": 439,
-        "oldFallback": 1,
-        "oldNative": 438
-      },
-      {
-        "module": "ch-13.fragment.html",
-        "newFallback": 1,
-        "newNative": 251,
-        "oldFallback": 4,
-        "oldNative": 248
-      },
-      {
-        "module": "ch-15.fragment.html",
-        "newFallback": 1,
-        "newNative": 374,
-        "oldFallback": 2,
-        "oldNative": 373
-      },
-      {
-        "module": "ch-16.fragment.html",
-        "newFallback": 0,
-        "newNative": 190,
-        "oldFallback": 2,
-        "oldNative": 188
-      },
-      {
-        "module": "ch-3.fragment.html",
-        "newFallback": 0,
-        "newNative": 457,
-        "oldFallback": 6,
-        "oldNative": 451
-      },
-      {
-        "module": "ch-65.fragment.html",
-        "newFallback": 0,
-        "newNative": 395,
-        "oldFallback": 1,
-        "oldNative": 394
-      },
-      {
-        "module": "ch-66.fragment.html",
-        "newFallback": 0,
-        "newNative": 454,
-        "oldFallback": 1,
-        "oldNative": 453
-      }
-    ],
+    "rawTexAnnotationOrAltChanges": 0,
+    "representationDeltaModules": [],
     "textNormalization": "Replace MathML and formula SVGs with the same normalized source TeX token, keep all other visible text and diagram source/alt text, normalize Unicode NFC and layout whitespace.",
     "totalModules": 129,
     "verification": "source_math_and_visible_text_equivalence"
@@ -4465,7 +4466,7 @@
       "path": "Napkin.pdf",
       "sha256": "1c163cd1bacc1f32cb2b64645ba3de48e70864b2ada85870421f938e6fa85966"
     },
-    "seconds": 0.318,
+    "seconds": 0.124,
     "status": "complete",
     "toolVersions": {}
   },
@@ -4679,60 +4680,290 @@
       "equal": true
     }
   },
+  "sourceSectionTitles": {
+    "allNonTitleMetadataAndSectionAddressesPreserved": true,
+    "changedDisplayTitles": 61,
+    "mappedPdfSectionTitles": 654,
+    "moduleCount": 129,
+    "modulesWithoutPdfSectionAddresses": [
+      {
+        "module": 100,
+        "titles": [
+          "An Infinitely Large Napkin",
+          "The original title pages"
+        ]
+      },
+      {
+        "module": 101,
+        "titles": [
+          "About this book",
+          "Source code",
+          "Philosophy behind the Napkin approach",
+          "More pedagogical comments and references",
+          "Historical and personal notes",
+          "Acknowledgements"
+        ]
+      },
+      {
+        "module": 103,
+        "titles": [
+          "Starting Out",
+          "Basic Abstract Algebra",
+          "Basic Topology",
+          "Linear Algebra",
+          "More on Groups",
+          "Representation Theory",
+          "Quantum Algorithms",
+          "Calculus 101",
+          "Complex Analysis",
+          "Measure Theory",
+          "Probability (TO DO)",
+          "Differential Geometry",
+          "Riemann Surfaces",
+          "Algebraic NT I: Rings of Integers",
+          "Algebraic NT II: Galois and Ramification Theory",
+          "Algebraic Topology I: Homotopy",
+          "Category Theory",
+          "Algebraic Topology II: Homology",
+          "Algebraic Geometry I: Classical Varieties",
+          "Algebraic Geometry II: Affine Schemes",
+          "Set Theory I: ZFC, Ordinals, and Cardinals",
+          "Set Theory II: Model Theory and Forcing",
+          "Appendix"
+        ]
+      },
+      {
+        "module": 201,
+        "titles": [
+          "Part I · Starting Out"
+        ]
+      },
+      {
+        "module": 202,
+        "titles": [
+          "Part II · Basic Abstract Algebra"
+        ]
+      },
+      {
+        "module": 203,
+        "titles": [
+          "Part III · Basic Topology"
+        ]
+      },
+      {
+        "module": 204,
+        "titles": [
+          "Part IV · Linear Algebra"
+        ]
+      },
+      {
+        "module": 205,
+        "titles": [
+          "Part V · More on Groups"
+        ]
+      },
+      {
+        "module": 206,
+        "titles": [
+          "Part VI · Representation Theory"
+        ]
+      },
+      {
+        "module": 207,
+        "titles": [
+          "Part VII · Quantum Algorithms"
+        ]
+      },
+      {
+        "module": 208,
+        "titles": [
+          "Part VIII · Calculus 101"
+        ]
+      },
+      {
+        "module": 209,
+        "titles": [
+          "Part IX · Complex Analysis"
+        ]
+      },
+      {
+        "module": 210,
+        "titles": [
+          "Part X · Measure Theory"
+        ]
+      },
+      {
+        "module": 211,
+        "titles": [
+          "Part XI · Probability (TO DO)"
+        ]
+      },
+      {
+        "module": 212,
+        "titles": [
+          "Part XII · Differential Geometry"
+        ]
+      },
+      {
+        "module": 213,
+        "titles": [
+          "Part XIII · Riemann Surfaces"
+        ]
+      },
+      {
+        "module": 214,
+        "titles": [
+          "Part XIV · Algebraic NT I: Rings of Integers"
+        ]
+      },
+      {
+        "module": 215,
+        "titles": [
+          "Part XV · Algebraic NT II: Galois and Ramification Theory"
+        ]
+      },
+      {
+        "module": 216,
+        "titles": [
+          "Part XVI · Algebraic Topology I: Homotopy"
+        ]
+      },
+      {
+        "module": 217,
+        "titles": [
+          "Part XVII · Category Theory"
+        ]
+      },
+      {
+        "module": 218,
+        "titles": [
+          "Part XVIII · Algebraic Topology II: Homology"
+        ]
+      },
+      {
+        "module": 219,
+        "titles": [
+          "Part XIX · Algebraic Geometry I: Classical Varieties"
+        ]
+      },
+      {
+        "module": 220,
+        "titles": [
+          "Part XX · Algebraic Geometry II: Affine Schemes"
+        ]
+      },
+      {
+        "module": 221,
+        "titles": [
+          "Part XXI · Set Theory I: ZFC, Ordinals, and Cardinals"
+        ]
+      },
+      {
+        "module": 222,
+        "titles": [
+          "Part XXII · Set Theory II: Model Theory and Forcing"
+        ]
+      },
+      {
+        "module": 223,
+        "titles": [
+          "Part XXIII · Appendix"
+        ]
+      },
+      {
+        "module": 301,
+        "titles": [
+          "Hints"
+        ]
+      },
+      {
+        "module": 302,
+        "titles": [
+          "Selected solutions"
+        ]
+      },
+      {
+        "module": 390,
+        "titles": [
+          "Image Attributions"
+        ]
+      },
+      {
+        "module": 391,
+        "titles": [
+          "Bibliography"
+        ]
+      }
+    ],
+    "pdfFallbackTitles": 0,
+    "sourceHeadingCount": 712
+  },
   "sourceTreeSha256": "09ec6e6aa258c749d4abf1b82e0449871d600c4495be6b50332673c59e894d67",
   "stages": [
     {
       "log": "logs/S1-compile-pdf-and-asy.log",
       "name": "S1-compile-pdf-and-asy",
-      "seconds": 0.698,
+      "seconds": 0.281,
       "status": "passed"
     },
     {
       "log": "logs/S2-catalog.log",
       "name": "S2-catalog",
-      "seconds": 27.149,
+      "seconds": 26.521,
       "status": "passed"
     },
     {
       "log": "logs/S3-pandoc.log",
       "name": "S3-pandoc",
-      "seconds": 99.488,
+      "seconds": 32.927,
       "status": "passed"
     },
     {
       "log": "logs/S4-source-fragment-vectors.log",
       "name": "S4-source-fragment-vectors",
-      "seconds": 20.57,
+      "seconds": 15.692,
       "status": "passed"
     },
     {
       "log": "logs/S5-supplements-and-reader.log",
       "name": "S5-supplements-and-reader",
-      "seconds": 40.294,
+      "seconds": 34.788,
+      "status": "passed"
+    },
+    {
+      "log": "logs/S5b-source-section-titles.log",
+      "name": "S5b-source-section-titles",
+      "seconds": 5.802,
+      "status": "passed"
+    },
+    {
+      "log": "logs/S5c-embedded-source-figures.log",
+      "name": "S5c-embedded-source-figures",
+      "seconds": 7.25,
       "status": "passed"
     },
     {
       "log": "logs/S6-graphs-and-panorama.log",
       "name": "S6-graphs-and-panorama",
-      "seconds": 11.595,
+      "seconds": 15.746,
       "status": "passed"
     },
     {
       "log": "logs/S7-indexes-and-routes.log",
       "name": "S7-indexes-and-routes",
-      "seconds": 1.11,
+      "seconds": 2.333,
       "status": "passed"
     },
     {
       "log": "logs/S8-audit.log",
       "name": "S8-audit",
-      "seconds": 3.773,
+      "seconds": 3.62,
       "status": "passed"
     },
     {
       "log": "logs/S8b-source-identity-parity.log",
       "name": "S8b-source-identity-parity",
-      "seconds": 6.168,
+      "seconds": 7.271,
       "status": "passed"
     }
   ],
