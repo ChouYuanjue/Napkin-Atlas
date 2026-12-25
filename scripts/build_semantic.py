@@ -116,6 +116,11 @@ def asy_asset(n,i):
 def tex_pdf_url(n):return '../#c='+str(n)+'&p=1'
 def preprocess(n,s):
     s=uncomment(s).split(r'\endinput',1)[0]
+    # The prototype command is a standalone editorial block even when its
+    # next prose paragraph begins on the very next source line.
+    for m in reversed(list(re.finditer(r'\\prototype\s*(?=\{)',s))):
+        _,end=group(s,m.end())
+        s=s[:m.start()]+'\n\n'+s[m.start():end]+'\n\n'+s[end:]
     s=s.replace(r'\section\problemhead',r'\section{A few harder problems to think about}')
     s=s.replace(r'\section{\problemhead}',r'\section{A few harder problems to think about}')
     s=s.replace(r'\listhack','').replace(r'\onechili','').replace(r'\twochili','').replace(r'\threechili','')
