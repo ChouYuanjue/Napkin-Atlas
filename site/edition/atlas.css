@@ -60,3 +60,14 @@
 .at-edges path.route,.at-edges path.near,.at-edges path.at-hover-edge{stroke:var(--accent-plum,#7a288a);opacity:1}
 .at-board-menu{height:36px}.at-board-menu select{font-size:13px}
 [data-theme=ink] .at-marker{mix-blend-mode:screen}
+
+/* The lens switcher replaces the single canonical board label; overview cards are untouched. */
+.at-stage .at-board-menu .at-lenses{margin:0;height:26px}
+.at-stage .at-board-menu .at-lenses button{min-height:0}
+.at-board-menu .at-ch-web{padding:1px 4px}
+.at-chlinks .at-ch-web{display:inline-block;padding:2px;border:0;color:var(--accent-plum,#7a288a);font-size:11px}
+.at-pills .at-web-pill{font-size:9px;padding:1px 3px}
+.at-pills button[data-blue]{max-width:calc(100% - 40px);flex:1 1 auto;text-align:left}
+.at-snippet math{font-family:'STIX Two Math',math,serif}
+.at-personal.at-external_source{border-top:4px double #247e79;background:color-mix(in srgb,var(--bg-elevated,#fdfcf9) 92%,#9cb9ad)}
+@media(max-width:767px){.at-stage .at-board-menu{max-width:calc(100% - 16px)}.at-stage .at-board-menu select{max-width:110px}.at-stage .at-board-menu .at-lenses a,.at-stage .at-board-menu .at-lenses button{font-size:10px!important;padding:4px 6px!important}}
