@@ -2,7 +2,7 @@
 
 This companion follows the pinned upstream Napkin source in `upstream.lock.json`.
 Running the existing edition and compiling a new edition are separate tasks.
-The normal runtime never requires a compiler, Nix, TeX or an Internet connection.
+The normal runtime never requires a compiler, Nix or TeX. Serving the extracted bundle via Python works offline; initial Docker image provisioning may need its small base image.
 
 ## 1. Read the bundled edition
 
@@ -50,18 +50,23 @@ export NAPKIN_UPSTREAM="$(cd .upstream && pwd)"
 export NAPKIN_UID="$(id -u)"
 export NAPKIN_GID="$(id -g)"
 docker compose --profile build build builder
+docker image inspect napkin-atlas-builder:upstream-905d550
 ```
 
 On PowerShell, create the cache directory and specify the source path using
 `New-Item -ItemType Directory -Force .build-cache` and
 `$env:NAPKIN_UPSTREAM = (Resolve-Path .upstream).Path` instead of the
 shell-specific environment commands above. Docker Desktop must have access to
-that host directory.
+that host directory. The builder trusts only the explicitly selected, read-only
+`/upstream` Git mount when Docker assigns a different numeric owner; it does not
+change your host's Git configuration.
 
-Once the image is available, the actual full build requires no network:
+Once the image is available locally, the actual full build requires no network.
+The builder service sets `pull_policy: never`, so it fails if the image is
+missing rather than acquiring it. These commands also work with Compose 2.27:
 
 ```sh
-docker compose --profile build run --rm --no-deps --pull never builder
+docker compose --profile build run --rm --no-deps builder
 ```
 
 The profile binds the source at `/upstream:ro`, your companion at
@@ -77,7 +82,7 @@ For an isolated build that leaves the working website intact, override the
 command:
 
 ```sh
-docker compose --profile build run --rm --no-deps --pull never builder \
+docker compose --profile build run --rm --no-deps builder \
   python scripts/napkin_pipeline.py build --mode full-tex \
   --upstream /upstream --stage .build-cache/full-stage --jobs 1
 ```
@@ -190,7 +195,9 @@ Read `update-diff-report.md` and `update-diff.json` in the review stage
 before updating the lock or promoting any artifact. The report includes source
 changes, output deltas and verification status and checks that the existing
 published site was not changed. For an archive without local Git history, use
-an explicit baseline path for the per-file comparison.
+an explicit baseline path for the per-file comparison. To compare against a
+previously verified staged rebuild in addition to the deployed edition, pass
+`--baseline-stage /path/to/verified-stage`.
 
 Human review remains mandatory for page-address changes, unsupported source
 constructs or failed TeX renderings, changed domain topology/IDs, or changed
