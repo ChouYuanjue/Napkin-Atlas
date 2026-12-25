@@ -108,12 +108,12 @@ def excerpt(element,budget=220):
  if clipped and not ''.join(root.itertext()).rstrip().endswith('…'):
   e=html.Element('span');e.text='…';root.append(e)
  return rich(root,inner=True)
-rows=[];probs=[];glossary=[];math_count=0;figs=set()
+rows=[];probs=[];glossary=[];math_count=0;figs=set();embeds=set()
 for c in cat['chapters']:
  n=c['n'];doc=document(n)
  srcfile=site/'edition/reader-source'/f'ch-{n}.json';src=json.loads(srcfile.read_text(encoding='utf8')).get('blocks',{}) if srcfile.exists() else {}
  rows.append(['Chapters',c['title'],n,'','Chapter '+str(n) if c['kind']=='chapter' else c['kind'],{'tex':''}])
- math_count+=len(doc.xpath('//math'));figs.update(i for i in doc.xpath('//img/@src') if i.startswith('figures/'))
+ math_count+=len(doc.xpath('//math'));figs.update(i for i in doc.xpath('//img/@src') if i.startswith('figures/'));embeds.update(doc.xpath('//embed/@src'))
  for el in doc.xpath('.//*[@id]'):
   tag=el.tag;ident=el.get('id');cls=el.get('class','').split();title=el.get('data-title','');val=''
   if tag in ['h2','h3']:kind='Chapters';title=txt(el)
@@ -152,5 +152,6 @@ if vocab.exists():
   glossary.append(dict(kind='Vocabulary',term=term,meaning='',n=n,a=ident,entryHtml=entry,tex=raw_tex or original))
 for e in glossary:rows.append(['Notation & Vocab',e['term'],e['n'],e['a'],e['meaning'] or ('Vocabulary · '+chapters[e['n']]['title'] if e['kind']=='Vocabulary' else 'Notation'),{'tex':e['tex']}])
 write('search.json',rows);write('problems.json',probs);write('glossary.json',glossary)
-write('build-audit.json',dict(bookEdition=cat['edition'],sourceCommit=cat['upstreamCommit'],modules=len(cat['chapters']),numberedChapters=cat['numberedChapters'],physicalPages=cat['physicalPages'],nativeMathML=math_count,missingFigures=[f for f in sorted(figs) if not (site/'semantic'/f).is_file()],searchEntries=len(rows),problems=len(probs),vocabularyAndNotation=len(glossary)))
+embedmap=json.loads((out/'embedded-pdf-figures.json').read_text(encoding='utf8')).get('figures',{}) if (out/'embedded-pdf-figures.json').is_file() else {}
+write('build-audit.json',dict(embeddedPdfFigures=len(embeds),missingEmbeddedPdfFigures=sorted(embeds-set(embedmap)),bookEdition=cat['edition'],sourceCommit=cat['upstreamCommit'],modules=len(cat['chapters']),numberedChapters=cat['numberedChapters'],physicalPages=cat['physicalPages'],nativeMathML=math_count,missingFigures=[f for f in sorted(figs) if not (site/'semantic'/f).is_file()],searchEntries=len(rows),problems=len(probs),vocabularyAndNotation=len(glossary)))
 print(f'{len(rows)} search records, {len(probs)} problems, {len(glossary)} notation/vocab records')

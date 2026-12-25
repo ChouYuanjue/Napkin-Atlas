@@ -239,6 +239,8 @@ def build(args):
   stage_run('S5-supplements-and-reader',sc('build_supplements.py',*common,'--pandoc',tools['pandoc']),sc('finalize_semantic.py',*common),sc('reader_sources.py',source),sc('reader_prototypes.py',source,tools['pandoc']))
   stage_run('S5b-source-section-titles',sc('catalog_section_titles.py','--site',stage/'site','--audit',stage/'catalog-section-title-audit.json'))
   titles=load(stage/'catalog-section-title-audit.json');metadata['sourceSectionTitles']={k:v for k,v in titles.items() if k!='modules'}
+  stage_run('S5c-embedded-source-figures',sc('build_embedded_pdf_figures.py','--source',source,'--site',stage/'site','--audit',stage/'embedded-pdf-figure-audit.json'))
+  embedded=load(stage/'embedded-pdf-figure-audit.json');metadata['embeddedPdfFigures']={k:v for k,v in embedded.items() if k!='figures'}
   deep_args=['--upstream',source]
   if (compiled/'Napkin.bbl').is_file():deep_args.extend(['--bbl',compiled/'Napkin.bbl'])
   else:deep_args.extend(['--bibliography-pdf',stage/'site/books/ch-391.pdf'])
@@ -319,7 +321,9 @@ def update(args):
 def verify(args):
  stage=Path(args.stage).resolve() if args.stage else ROOT;records=[];env=guard_env(stage);py=sys.executable
  cmds=[[py,stage/'scripts/check.py'],[py,stage/'scripts/check_semantic.py'],[py,stage/'scripts/catalog_section_titles.py','--site',stage/'site','--check'],[py,stage/'scripts/check_deep_graph.py']]
- if args.upstream:cmds[-1]+=['--upstream',Path(args.upstream).resolve()]
+ if args.upstream:
+  source=Path(args.upstream).resolve();cmds[-1]+=['--upstream',source]
+  cmds.append([py,stage/'scripts/build_embedded_pdf_figures.py','--source',source,'--site',stage/'site','--check'])
  run_stage(stage,'verify-core',cmds,env,records)
  pan=load(stage/'site/edition/data/panorama-audit.json')
  for k in ('chapterPlateOverlaps','statementNodeOverlaps','domainCorridorConflicts','territoryOverlaps','territoryLabelOverlaps'):
