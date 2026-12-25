@@ -14,6 +14,36 @@ W,H=14400,9600
 CENTERS={'set-theory':(130,75),'abs-alg':(410,75),'lin-alg':(690,75),'quantum':(970,115),'topology':(1250,75),'grp-act':(130,255),'rep-th':(690,255),'calc':(1530,235),'grp-classif':(130,435),'cat-th':(410,435),'diff-geo':(1110,435),'cmplx-ana':(1530,435),'measure-pr':(1350,615),'alg-geo-1':(130,795),'alg-top-1':(530,795),'alg-nt-1':(950,795),'alg-geo-2-3':(130,975),'alg-top-2':(530,975),'alg-nt-2':(950,975)}
 KINDS=['theorem','lemma','proposition','corollary','definition','example','remark','moral','problem','sproblem','dproblem','ques','exercise','fact','claim','abuse','step','remark*']
 PITCH=58; VPITCH=49; PLATE_GAP=36; DOMAIN_PAD=44; PLATE_PAD=22; PLATE_HEAD=66
+# Ceiling of actual bundled IBM Plex Sans 600 11px Canvas2D title-pill widths,
+# measured including 10px padding. Conservative screen-space fit audit (no font dependency).
+OVERVIEW_TITLE_WIDTHS={'set-theory':65,'abs-alg':96,'lin-alg':85,'quantum':96,'topology':56,'grp-act':83,'rep-th':71,'calc':54,'grp-classif':113,'cat-th':94,'diff-geo':94,'cmplx-ana':101,'measure-pr':94,'alg-geo-1':89,'alg-top-1':86,'alg-nt-1':83,'alg-geo-2-3':90,'alg-top-2':91,'alg-nt-2':88}
+LABEL_VIEWPORT=(1280,744) # real stage: viewport 1280×800 minus 56px header
+def overview_label_geometry(domains,auxiliary,plates):
+    # Match fit() and actual drawTerritories() CSS pixel rectangles. Own territory
+    # is intentionally exempt, but *all* chapter plates (including own) are checked.
+    width,height=LABEL_VIEWPORT;z=min((width-46)/W,(height-106-78)/H);cy=H/2+(78-106)/(2*z)
+    def screen(r):return [(r[0]-W/2)*z+width/2,(r[1]-cy)*z+height/2,r[2]*z,r[3]*z]
+    terr=[(d['id'],screen(d['rect'])) for d in domains]+[(a['title'],screen(a['rect'])) for a in auxiliary]
+    plate=[(str(p['n']),screen(p['rect'])) for p in plates]
+    labels=[]
+    for d in domains:
+        x,y,w,h=screen(d['rect']);tw=OVERVIEW_TITLE_WIDTHS[d['id']];ty=y-7 if y-7>=20 else y+7
+        labels.append((d['id'],[x+w/2-tw/2,ty-8,tw,16]))
+    x,y,w,h=screen(auxiliary[0]['rect']);lw=max(150,min(200,w))
+    labels.append((auxiliary[0]['title'],[min(x+w-lw,width-lw-3),y-39,lw,36]))
+    x,y,w,h=screen(auxiliary[1]['rect'])
+    labels.append((auxiliary[1]['title'],[x+2,y+1,150,14]))
+    conflicts=[]
+    for i,(name,r) in enumerate(labels):
+        for n,t in terr:
+            if n!=name and geom_overlap(r,t,.5):conflicts.append([name,'territory',n])
+        for n,t in plate:
+            if geom_overlap(r,t,.5):conflicts.append([name,'chapter',n])
+        for n,t in labels[:i]:
+            if geom_overlap(r,t,.5):conflicts.append([name,'label',n])
+    framing=labels[-1][1];clearance={n:round(framing[1]-r[1]-r[3],3) for n,r in terr if n in ('alg-top-2','alg-geo-2-3')}
+    return conflicts,clearance,[{'title':n,'rect':[round(v,3) for v in r]} for n,r in labels]
+
 class Addresses(HTMLParser):
     def __init__(self):super().__init__();self.order={};self.seq=0
     def handle_starttag(self,tag,attrs):
@@ -75,8 +105,10 @@ def build(site):
     domains=[];plates=[];nodes=[];positions={};pby={};dbox={}
     def add_plates(rows,dx,dy,outer_width,di):
         y=dy
-        for row_h,row_w,entries in rows:
-            x=dx+(outer_width-row_w)//2
+        for row_index,(row_h,row_w,entries) in enumerate(rows):
+            # Leave the actual first-shelf empty space at top-left of Book Framing
+            # for Neon’s approved inside title. All chapter/node order stays exact.
+            x=dx+(outer_width-row_w if di==-4 and row_index==0 else (outer_width-row_w)//2)
             for cn,cols,pw,ph in entries:
                 ch=cby[cn];plate={'n':cn,'title':ch['title'],'rect':[x,y,pw,ph],'domain':di,'start':len(nodes),'count':len(bychapter[cn]),'slug':next((v.get('chapterSlug') for _,v in bychapter[cn]),next((v.get('chapterSlug') for v in contexts.values() if int(v['chapterNumber'])==cn),''))}
                 pby[cn]=plate;plates.append(plate)
@@ -109,8 +141,8 @@ def build(site):
     # Explicitly label omitted probability chapters in their own dashed supplemental territory.
     auxiliary=[]
     groups=[
-        ([40,41,42], 'Probability (Part XI · Ch. 40–42)', 'Not mapped in digraph.tex', 9320,4880,1320),
-        ([c['n'] for c in catalog['chapters'] if c['n'] not in assignments and c['n'] not in (40,41,42)], 'Book Framing & Appendices', 'Front matter, Sales pitches & appendices', 80,8890,6940)
+        ([40,41,42], 'Probability (Part XI · Ch. 40–42)', 'Not mapped in digraph.tex', 10300,6250,1320),
+        ([c['n'] for c in catalog['chapters'] if c['n'] not in assignments and c['n'] not in (40,41,42)], 'Book Framing & Appendices', 'Front matter, Sales pitches & appendices', 80,9080,6940)
     ]
     for aux_idx,(group,label,subtitle,x,y,width) in enumerate(groups):
         h,rows=shelf(group,width-2*DOMAIN_PAD,ch_count)
@@ -180,6 +212,7 @@ def build(site):
     def count_over(rects,gap=0):
         return [(i,j) for i,a in enumerate(rects) for j,b in enumerate(rects[:i]) if geom_overlap(a,b,gap)]
     po=count_over([p['rect'] for p in plates]);do=count_over([d['rect'] for d in domains],260);ao=count_over([d['rect'] for d in domains]+[a['rect'] for a in auxiliary])
+    label_conflicts,label_clearance,label_rects=overview_label_geometry(domains,auxiliary,plates)
     no=0
     # Within each chapter nodes occupy constant non-overlapping grid cells; cross chapter plates audited.
     for p in plates:
@@ -187,10 +220,10 @@ def build(site):
         for i,a in enumerate(ns):
             for b in ns[:i]:
                 if (a[1]-b[1])**2+(a[2]-b[2])**2<(a[3]+b[3])**2:no+=1
-    audit={'domains':len(domains),'digraphDomains':len(domains),'supplementalTerritories':len(auxiliary),'numberedChapters':sum(0<=p['n']<95 for p in plates),'chapters':sum(0<=p['n']<95 for p in plates),'modules':len(plates),'statementNodes':len(nodes),'contextEndpoints':len(ctxpoints),'externalNodes':len(external),'chapterPlateOverlaps':len(po),'domainCorridorConflicts':len(do),'territoryOverlaps':len(ao),'statementNodeOverlaps':no,'missingNodeIds':sorted(set(stm)-set(n[0] for n in nodes)),'bundledEdges':sum(e[6]==0 for e in packed),'overviewBundleRoutes':len(bundles),'overviewBundledExplicitMembership':sum(len(b[-1]) for b in bundles if b[0]==0),'explicitEdges':len(explicit),'vocabEdges':sum(e[6]==1 for e in packed),'externalEdgesOnShelf':sum(e[6]==2 for e in packed),'drawnShelfExternalEdges':sum(e[6]==2 for e in packed),'externalEdges':g['stats']['externalCitationEdges'],'inspectorOnlyExternalEdges':len(missing_external),'externalEdgesNotOnShelf':len(missing_external),'unplottedExternalIds':missing_external,'sourceGraphSHA256':hashlib.sha256((site/'edition/data/graph-deep.json').read_bytes()).hexdigest(),'worldBounds':[0,0,W,H]}
+    audit={'domains':len(domains),'digraphDomains':len(domains),'supplementalTerritories':len(auxiliary),'numberedChapters':sum(0<=p['n']<95 for p in plates),'chapters':sum(0<=p['n']<95 for p in plates),'modules':len(plates),'statementNodes':len(nodes),'contextEndpoints':len(ctxpoints),'externalNodes':len(external),'chapterPlateOverlaps':len(po),'domainCorridorConflicts':len(do),'territoryOverlaps':len(ao),'territoryLabelOverlaps':len(label_conflicts),'territoryLabelAuditViewport':list(LABEL_VIEWPORT),'territoryLabelBoundingRects':label_rects,'territoryLabelConflictPairs':label_conflicts,'bookFramingLabelClearancePx':label_clearance,'statementNodeOverlaps':no,'missingNodeIds':sorted(set(stm)-set(n[0] for n in nodes)),'bundledEdges':sum(e[6]==0 for e in packed),'overviewBundleRoutes':len(bundles),'overviewBundledExplicitMembership':sum(len(b[-1]) for b in bundles if b[0]==0),'explicitEdges':len(explicit),'vocabEdges':sum(e[6]==1 for e in packed),'externalEdgesOnShelf':sum(e[6]==2 for e in packed),'drawnShelfExternalEdges':sum(e[6]==2 for e in packed),'externalEdges':g['stats']['externalCitationEdges'],'inspectorOnlyExternalEdges':len(missing_external),'externalEdgesNotOnShelf':len(missing_external),'unplottedExternalIds':missing_external,'sourceGraphSHA256':hashlib.sha256((site/'edition/data/graph-deep.json').read_bytes()).hexdigest(),'worldBounds':[0,0,W,H]}
     layout={'worldBounds':[0,0,W,H],'domains':domains,'chapters':plates,'auxiliary':auxiliary,'nodes':nodes,'contextEndpoints':ctxpoints,'externalNodes':external,'edges':packed,'bundles':bundles,'kinds':KINDS,'relations':relations,'stats':{k:v for k,v in audit.items() if isinstance(v,int)}}
     # Report deterministic failure explicitly instead of silently moving or discarding source content.
-    if po or do or ao or no or audit['missingNodeIds'] or audit['bundledEdges']!=len(explicit):raise ValueError(f"Layout constraints fail: {audit}; chapter pairs={[(plates[i]['n'],plates[j]['n']) for i,j in po[:12]]}; domain corridor pairs={[(domains[i]['id'],domains[j]['id']) for i,j in do[:12]]}; territories={ao[:12]};")
+    if po or do or ao or no or label_conflicts or min(label_clearance.values())<20 or audit['missingNodeIds'] or audit['bundledEdges']!=len(explicit):raise ValueError(f"Layout constraints fail: {audit}; chapter pairs={[(plates[i]['n'],plates[j]['n']) for i,j in po[:12]]}; domain corridor pairs={[(domains[i]['id'],domains[j]['id']) for i,j in do[:12]]}; territories={ao[:12]};")
     for p in plates:
         x,y,w,h=p['rect'];assert x>=0 and y>=0 and x+w<=W and y+h<=H,p
     out=site/'edition/data';fmt(out/'panorama-layout.json',layout);fmt(out/'panorama-audit.json',audit)
