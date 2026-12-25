@@ -16,7 +16,7 @@ def main():
     for size,mobile in [({'width':1365,'height':900},False),({'width':390,'height':844},True)]:
         ctx=browser.new_context(viewport=size,has_touch=mobile,device_scale_factor=1,accept_downloads=True)
         pg=ctx.new_page();pg.set_default_timeout(20000);errs=[];pg.on('pageerror',lambda exc: errs.append(str(exc)))
-        pg.goto(base+'/');pg.locator('#nodes button').first.wait_for()
+        pg.goto(base+'/reader.html');pg.locator('#nodes button').first.wait_for()
         assert pg.locator('.node').count()==24
         assert pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth+1')
         pg.locator('#fit').click();pg.locator('#homePos').click();pg.locator('.detailBtn').click();assert pg.locator('.chapterNode').count()==4;pg.locator('.backNode').click()
@@ -34,7 +34,7 @@ def main():
         data=json.loads(dl.value.path().read_text());assert data['notes']['1:8']=='The stabilizer acts here.'
         pg.locator('#import').set_input_files({'name':'notebook.json','mimeType':'application/json','buffer':json.dumps({'v':1,'marks':[2],'notes':{'2:1':'Imported note'},'progress':{}}).encode()})
         pg.get_by_text('Imported note',exact=True).wait_for()
-        pg.goto(base+'/#c=1&p=1');pg.wait_for_function('document.querySelectorAll("#textLayer span").length>10',timeout=40000)
+        pg.goto(base+'/reader.html#c=1&p=1');pg.wait_for_function('document.querySelectorAll("#textLayer span").length>10',timeout=40000)
         pg.evaluate('navigator.serviceWorker.ready');pg.locator('#cache').click()
         pg.wait_for_function('document.querySelector("#cache").textContent==="Remove offline"',timeout=30000)
         ctx.set_offline(True);pg.reload();pg.wait_for_function('document.querySelectorAll("#textLayer span").length>10',timeout=35000)
@@ -46,7 +46,7 @@ def main():
         assert not errs,errs
         print(('mobile' if mobile else 'desktop')+': canvas, index, search, typeset/text layers, notes, bookmark, resume, import/export, offline reload, 3 experiments PASS',flush=True)
         if not mobile and '--screenshots' in sys.argv:
-            out=root/'.test-tmp';out.mkdir(exist_ok=True);pg.goto(base+'/#map');pg.screenshot(path=str(out/'atlas.png'))
+            out=root/'.test-tmp';out.mkdir(exist_ok=True);pg.goto(base+'/reader.html#map');pg.screenshot(path=str(out/'atlas.png'))
         ctx.close()
     browser.close()
 try:main()
