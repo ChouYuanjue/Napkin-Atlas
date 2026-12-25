@@ -131,7 +131,7 @@ with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
             sub.set_page_labels(rules)
             sub.set_toc([[1,c['title'],1]]+[[s['level']+1,s['title'],s['page']] for s in c['sections']])
             sub.set_metadata(dict(title=c['title']+' | An Infinitely Large Napkin',author=doc.metadata['author'],subject='Complete-edition page partition, CC BY-SA 4.0; extracted by Napkin Atlas',creationDate=doc.metadata['creationDate'],modDate=doc.metadata['modDate']))
-            sub.save(f,garbage=4,deflate=True)
+            sub.save(f,garbage=4,deflate=True,no_new_id=True)
         with fitz.open(f) as actual:
             assert len(actual)==c['pages']
             for j,pg in enumerate(actual):
