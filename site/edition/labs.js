@@ -1,0 +1,18 @@
+const specs=[
+['dihedral-cayley','Dihedral symmetries',[1],'Rotate a polygon, compose reflections and read its Cayley table.'],
+['metric-balls','Metric balls',[2],'Move points and compare open balls in four different metrics.'],
+['quotient-normal','Cosets and normality',[3],'Multiply cosets and discover when the product is well defined.'],
+['linear-map-2d','A linear map in the plane',[9,10,11,12],'Drag the images of the basis vectors and follow signed area.'],
+['discrete-fourier','Discrete Fourier laboratory',[14],'Edit periodic samples and reconstruct them from harmonics.'],
+['orbit-stabilizer','Orbits and stabilizers',[16],'Act on vertices, edges and colorings of a regular polygon.'],
+['quantum-circuit','Quantum circuit laboratory',[24],'Apply elementary gates and compare basis-state probabilities.'],
+['epsilon-delta','The ε–δ laboratory',[26],'Find an interval that fits inside an epsilon band.'],
+['complex-contour','Complex derivatives & contours',[31,32],'Turn the approach direction or reshape a contour around a pole.'],
+['covering-helix','Lifting a circle',[66],'Drag a point around the circle to lift its path to the real line.'],
+['commutative-chaser','Commutative diagram chaser',[67,68,69],'Compose arrows and test a universal property.'],
+['spec-explorer','Inspect an affine scheme',[85],'Explore prime ideals, residue fields, stalks and sections.']];
+export const labs=specs.map(([id,title,chapters,description],i)=>({id,title,chapters,description,no:i+1}));export const labById=id=>labs.find(l=>l.id===id);
+const e=(t,text,c)=>{let n=document.createElement(t);if(text!=null)n.textContent=text;if(c)n.className=c;return n},a=(t,url)=>{let x=e('a',t);x.href=url;return x};
+export function mountLab(root,id,opts={}){let disposed=false,clean;let lab=labById(id);if(!lab){root.replaceChildren(e('p','Laboratory not found.'));return()=>{}}root.classList.add('napkin-lab');let host=e('div',null,'lab-interactive');root.replaceChildren(host);host.setAttribute('data-lab',id);host.setAttribute('aria-label',lab.title);import('./labs/'+id+'.js').then(m=>{if(!disposed)clean=m.default(host,opts)}).catch(err=>{if(!disposed){host.replaceChildren(e('p','The laboratory could not load.'));console.error(err)}});return()=>{disposed=true;if(typeof clean==='function')clean()}}
+export async function mountGallery(root,ctx){let id=location.pathname.split('/').filter(Boolean)[1],lab=labById(id);root.className='library-page lab-gallery';let title=e('h1',id?(lab?.title||'Lab not found'):'Napkin Labs');root.append(e('div',id?'Napkin Labs · Interactive module':'An Infinitely Large Napkin · Explore','eyebrow'),title);if(id&&!lab){root.append(a('Return to Labs','/labs'));return}if(!id){root.append(e('p','Twelve mathematical experiments from the book. Move an object, test a prediction, then return to the proof.','muted'));let grid=e('div',null,'lab-directory');root.append(grid);for(let l of labs){let card=a('','/labs/'+l.id);card.className='lab-card';card.append(e('small','LAB '+String(l.no).padStart(2,'0')+' / CH. '+l.chapters[0],'eyebrow'),e('h2',l.title),e('p',l.description),e('span','Open experiment ↗','lab-go'));grid.append(card)}return}
+root.append(e('p',lab.description,'muted'));let action=e('div',null,'lab-actions');let pin=e('button','Pin lab to my Napkin');pin.onclick=()=>ctx.pin({labId:id,title:lab.title,chapter:lab.chapters[0]});action.append(a('← All labs','/labs'),a('Read chapter '+lab.chapters[0],ctx.chapterURL(lab.chapters[0])),pin);root.append(action);let work=e('div');root.append(work);const state=await ctx.db.get('settings','lab:'+id).catch(()=>null);ctx.onCleanup(mountLab(work,id,{mode:'fullscreen',initialState:state,onStateChange:s=>ctx.db.set('settings','lab:'+id,s)}))}

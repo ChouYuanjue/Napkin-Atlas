@@ -1,0 +1,1 @@
+try {document.documentElement.dataset.theme=localStorage.getItem('napkin-edition-theme')||(localStorage.getItem('napkin-theme')==='true'?'ink':'paper')} catch {}
