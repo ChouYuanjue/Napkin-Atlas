@@ -4,6 +4,8 @@ An interactive reading companion to *An Infinitely Large Napkin* by Evan Chen. E
 
 **[Open the atlas](https://napkin.runnelzhang.com/) · [Download a self-contained edition](https://napkin.runnelzhang.com/downloads/napkin-atlas.zip) · [Original book](https://web.evanchen.cc/napkin.html)**
 
+![The Napkin Atlas subject map, with Starting Out selected](docs/atlas-desktop.png)
+
 ## Run locally
 
 Extract the ZIP, open a terminal in that directory and run:

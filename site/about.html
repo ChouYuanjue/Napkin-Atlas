@@ -1,1 +1,128 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edition &amp; local setup · Napkin Atlas</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><style>article{max-width:760px;padding:10px 0 42px;font:18px/1.65 Georgia,serif}article h2{margin-bottom:0}article p{margin:8px 0 16px}pre{overflow:auto;padding:14px;border:1px solid var(--ln);border-radius:5px;font:14px/1.6 monospace;background:var(--panel)}</style></head><body><header><a class="brand" href="./#map"><img src="mark.svg" width="38" height="38" alt=""><span>Napkin <i>Atlas</i></span></a></header><main><div class="intro"><div><div class="overline"><span></span> Colophon</div><h1>About this <em>edition.</em></h1></div></div><article><p>Napkin Atlas is an independent reading companion to Evan Chen’s <cite>An Infinitely Large Napkin</cite>. Its subject map opens into a chapter reader, with a private notebook and a handful of mathematical experiments.</p><h2>Read it locally</h2><p><a href="https://napkin.runnelzhang.com/downloads/napkin-atlas.zip" download>Download the complete portable edition (ZIP)</a>, extract it, and run this command inside the extracted folder. All included chapters and the viewer are bundled; no account, API key, package installation or internet connection is needed.</p><pre>python serve.py</pre><p>Open <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>. On Windows, <code>py serve.py</code> also works. To choose a different port, add <code>--port 8100</code>. For another static host, serve the <code>site/</code> directory.</p><h2>Beyond the printed page</h2><p><a href="compactness.html">Read §8.1 on sequential compactness</a> as reflowable HTML and native MathML, including an adjustable version of the Hawaiian earring. The full reading desk preserves the book’s printed typography. Three additional <a href="studies.html">working plates</a> explore group symmetry, distance and determinants.</p><h2>Keep a notebook</h2><p>The reader remembers your page. Use <b>Notes</b> to write beside a page, or <b>Save offline</b> to store the chapter PDF on this device. Bookmarks, notes and reading positions can be exported or merged back in from the Notebook. Browser storage is specific to the device and site; a JSON export is your backup.</p><h2>Sources &amp; credits</h2><p>The mathematical text, figures, typography and PDF pages are by Evan Chen and Napkin contributors. This selection reproduces chapters from the <a href="https://web.evanchen.cc/napkin.html">author’s official edition</a> under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution–ShareAlike 4.0</a>. Chapters were split, internal outlines rebuilt, and section metadata extracted. The reproduced and adapted book material retains that license. The atlas currently includes 92 chapters in 21 parts; front matter, the Quantum Algorithms part and appendix are not in this edition.</p><p>The atlas connections are reading suggestions, informed by the author’s dependency chart, not prerequisites asserted for every chapter. The new interface and interactive plates are separate from the book. PDF rendering uses <a href="https://mozilla.github.io/pdf.js/">Mozilla PDF.js</a> (Apache 2.0). <a href="https://github.com/vEnhance/napkin/issues/276">The original canvas discussion</a> inspired the project.</p></article></main></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Edition &amp; local setup · Napkin Atlas</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      article {
+        max-width: 760px;
+        padding: 10px 0 42px;
+        font:
+          18px/1.65 Georgia,
+          serif;
+      }
+      article h2 {
+        margin-bottom: 0;
+      }
+      article p {
+        margin: 8px 0 16px;
+      }
+      pre {
+        overflow: auto;
+        padding: 14px;
+        border: 1px solid var(--ln);
+        border-radius: 5px;
+        font: 14px/1.6 monospace;
+        background: var(--panel);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./#map"
+        ><img src="mark.svg" width="38" height="38" alt="" /><span
+          >Napkin <i>Atlas</i></span
+        ></a
+      >
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <div class="overline"><span></span> Colophon</div>
+          <h1>About this <em>edition.</em></h1>
+        </div>
+      </div>
+      <article>
+        <p>
+          Napkin Atlas is an independent reading companion to Evan Chen’s
+          <cite>An Infinitely Large Napkin</cite>. Its subject map opens into a
+          chapter reader, with a private notebook and a handful of mathematical
+          experiments.
+        </p>
+        <h2>Read it locally</h2>
+        <p>
+          <a href="https://github.com/ChouYuanjue/Napkin-Atlas"
+            >View the standalone GitHub repository ↗</a
+          >
+        </p>
+        <p>
+          <a
+            href="https://napkin.runnelzhang.com/downloads/napkin-atlas.zip"
+            download
+            >Download the complete portable edition (ZIP)</a
+          >, extract it, and run this command inside the extracted folder. All
+          included chapters and the viewer are bundled; no account, API key,
+          package installation or internet connection is needed.
+        </p>
+        <pre>python serve.py</pre>
+        <p>
+          Open <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>. On
+          Windows, <code>py serve.py</code> also works. To choose a different
+          port, add <code>--port 8100</code>. For another static host, serve the
+          <code>site/</code> directory.
+        </p>
+        <h2>Beyond the printed page</h2>
+        <p>
+          <a href="compactness.html">Read §8.1 on sequential compactness</a> as
+          reflowable HTML and native MathML, including an adjustable version of
+          the Hawaiian earring. The full reading desk preserves the book’s
+          printed typography. Three additional
+          <a href="studies.html">working plates</a> explore group symmetry,
+          distance and determinants.
+        </p>
+        <h2>Keep a notebook</h2>
+        <p>
+          The reader remembers your page. Use <b>Notes</b> to write beside a
+          page, or <b>Save offline</b> to store the chapter PDF on this device.
+          Bookmarks, notes and reading positions can be exported or merged back
+          in from the Notebook. Browser storage is specific to the device and
+          site; a JSON export is your backup.
+        </p>
+        <h2>Sources &amp; credits</h2>
+        <p>
+          The mathematical text, figures, typography and PDF pages are by Evan
+          Chen and Napkin contributors. This selection reproduces chapters from
+          the
+          <a href="https://web.evanchen.cc/napkin.html"
+            >author’s official edition</a
+          >
+          under
+          <a
+            rel="license"
+            href="https://creativecommons.org/licenses/by-sa/4.0/"
+            >Creative Commons Attribution–ShareAlike 4.0</a
+          >. Chapters were split, internal outlines rebuilt, and section
+          metadata extracted. The reproduced and adapted book material retains
+          that license. The atlas currently includes 92 chapters in 21 parts;
+          front matter, the Quantum Algorithms part and appendix are not in this
+          edition.
+        </p>
+        <p>
+          The atlas connections are reading suggestions, informed by the
+          author’s dependency chart, not prerequisites asserted for every
+          chapter. The new interface and interactive plates are separate from
+          the book. PDF rendering uses
+          <a href="https://mozilla.github.io/pdf.js/">Mozilla PDF.js</a> (Apache
+          2.0).
+          <a href="https://github.com/vEnhance/napkin/issues/276"
+            >The original canvas discussion</a
+          >
+          inspired the project.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>
