@@ -29,10 +29,10 @@ def run(out):
             # Pin the actual theorem from the actual book, then draw in the canonical overlay.
             p.locator('button[data-node="abs-alg"]').click();p.locator('.at-chlinks a').first.click()
             theorem=p.locator('.statement.theorem').first;theorem.wait_for(state='attached');theorem.get_by_role('button',name='Pin to Napkin',exact=True).click()
-            p.locator('header a[data-page=atlas]').click();p.wait_for_selector('.at-book_pin');p.get_by_role('button',name='Pencil Ink (D)').click()
+            p.locator('header a[data-page=atlas]').click();p.wait_for_selector('.at-book_pin');p.get_by_role('button',name='Sketch & Pin').click();p.get_by_role('button',name='Pen (D)').click()
             p.mouse.move(230,428);p.mouse.down()
             for x,y in [(244,414),(259,419),(273,410),(289,423),(310,413),(324,422)]:p.mouse.move(x,y,steps=5)
-            p.mouse.up();p.get_by_role('button',name='Select / Move (V)').click();p.locator('button[data-node="cat-th"]').click()
+            p.mouse.up();p.get_by_role('button',name='Select (V)').click();p.locator('button[data-node="cat-th"]').click()
             p.get_by_role('button',name='Trace Shortest Path Here').click(timeout=3500);p.mouse.move(1260,24);p.wait_for_timeout(360)
             assert p.locator('.at-summary').is_visible() and p.locator('.at-inspector').is_visible() and p.locator('.at-book_pin').is_visible()
             assert p.locator('[data-stroke]').count()==1 and p.locator('.at-edges .route').count()>0

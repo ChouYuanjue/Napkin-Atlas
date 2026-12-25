@@ -53,9 +53,9 @@ def run(out):
         p.screenshot(path=out/'v2-web-unfolded-1280-paper.png')
         # Personal pins actually receive the graph MathML.
         p.locator('.dw-card[data-id="'+strong+'"]').get_by_role('button',name='Pin to My Napkin').click()
-        p.wait_for_timeout(150);p.get_by_role('link',name='Canonical Atlas').click();p.wait_for_selector('.at-book_pin')
+        p.wait_for_timeout(150);p.get_by_role('link',name='Topic dependency map (19 domains)').click();p.wait_for_selector('.at-book_pin')
         p.wait_for_timeout(200);assert p.locator('.at-book_pin math').count()>0 or '<math' not in stm[strong].get('mathmlSnippetHtml','')
-        p.get_by_role('link',name='Theorem Web',exact=True).click();p.wait_for_selector('.dw-card');assert p.locator('.dw-card[data-id="'+strong+'"]').count()
+        p.get_by_role('link',name='Unfold theorem, definition & source links',exact=True).click();p.wait_for_selector('.dw-card');assert p.locator('.dw-card[data-id="'+strong+'"]').count()
         k=p.locator('.dw-card[data-id="'+strong+'"] .dw-h-right');count=p.locator('.dw-card').count()
         if k.count(): k.click();p.wait_for_timeout(100);k.click();p.wait_for_timeout(100);check_overlap(p)
         perf=p.evaluate("""async()=>{const f=document.querySelector('.dw-field'),dt=[];let prev=performance.now();for(let i=0;i<75;i++){await new Promise(resolve=>requestAnimationFrame(resolve));let now=performance.now();if(i>2)dt.push(now-prev);prev=now;f.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,deltaX:(i<37?1:-1)*3,deltaY:0}))};return {median:dt.sort((a,b)=>a-b)[dt.length>>1],p95:dt[Math.floor(dt.length*.95)]}}""");assert perf['p95']<20,perf;print('75-frame performance:',perf)

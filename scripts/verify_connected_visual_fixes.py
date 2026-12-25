@@ -21,13 +21,13 @@ def run(output):
         section=p.locator('.dw-card[data-id="sec:example_spec_Zc60"]')
         assert section.locator('h3 math').count()>0 and section.locator('.dw-excerpt').count()==0,'Duplicate or math-flattened section header'
         clipped=p.locator('.dw-card .dw-excerpt.dw-clamped').first;clipped.wait_for();assert clipped.evaluate("e=>getComputedStyle(e).maskImage.includes('linear-gradient')"),'No fade on clamped snippet'
-        assert p.locator('.dw-lens-menu select option:checked').text_content()=='Overlay'
+        assert p.locator('.dw-lens-menu select option:checked').text_content()=='Default'
         p.screenshot(path=output/'v2-fix-web-unfolded-1280-paper.png')
         cid=clipped.locator('..').get_attribute('data-id');card=p.locator('.dw-card[data-id='+json.dumps(cid)+']');card.get_by_role('button',name='More…',exact=True).click();p.wait_for_timeout(100)
         assert card.locator('.dw-excerpt.dw-more').evaluate("e=>getComputedStyle(e).maskImage")=='none','Expanded preview still masked'
         p=page('ink',375,844);p.goto(home+'?lens=web&seed=prob:akizuki');p.wait_for_selector('.dw-tree .dw-card');p.evaluate('document.fonts.ready')
-        assert p.locator('.dw-lens-menu select option:checked').text_content()=='Overlay'
-        select=p.locator('.dw-lens-menu select');assert select.evaluate("e=>{const c=document.createElement('canvas').getContext('2d');c.font=getComputedStyle(e).font;return e.clientWidth>c.measureText(e.selectedOptions[0].text).width+23}")
+        assert p.locator('.dw-lens-menu select option:checked').text_content()=='Default'
+        select=p.locator('.at-board-dropdown summary');assert select.locator('.at-board-mobile').inner_text()=='Board' and select.evaluate("e=>e.scrollWidth<=e.clientWidth")
         assert p.evaluate('document.documentElement.scrollWidth===window.innerWidth')
         p.screenshot(path=output/'v2-fix-web-mobile-375-ink.png')
         p=page('paper');p.goto(home);p.wait_for_selector('.at-overview')
@@ -38,6 +38,6 @@ def run(output):
         p.wait_for_timeout(120);p.screenshot(path=output/'v2-fix-atlas-inspector-1280-paper.png')
         assert not errors,errors
         b.close()
-    srv.shutdown();print('PASS one native chevron / Overlay fully visible at 375px; 0px overflow; exact rich section heading once; clamped math faded with expansion unmasked; actual canonical citation labels in Inspector.')
+    srv.shutdown();print('PASS one chevron / Board fully visible at 375px; 0px overflow; exact rich section heading once; clamped math faded with expansion unmasked; actual canonical citation labels in Inspector.')
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--output',type=Path,default=ROOT/'.test-tmp'/'screens'/'connected-fix');run(a.parse_args().output)
