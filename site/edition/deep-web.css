@@ -33,3 +33,9 @@
 .dw-link path{pointer-events:stroke}.dw-link:hover .dw-edge-label{opacity:1}.dw-card.dw-status-understood{box-shadow:0 0 0 1px color-mix(in srgb,var(--rem-border,#247341) 45%,transparent)}
 
 .dw-trail-badge{font-size:10px!important;letter-spacing:.035em;text-transform:uppercase;color:var(--dw-explicit)!important;font-weight:650}.dw-trail-notice{width:100%;font-size:10px;color:var(--dw-concept);text-align:center}.dw-trail-notice button{padding:0 4px;margin-left:4px}.dw-waypoint{font-size:10px;color:var(--dw-concept);font-weight:650;letter-spacing:.08em;text-transform:uppercase}.dw-filter:has(.dw-trail-notice){padding-bottom:3px}
+
+/* Neon final visual approval: fade clipped previews only; expanded and full/pinned math remains intact. */
+.dw-card .dw-excerpt.dw-clamped:not(.dw-more){mask-image:linear-gradient(to bottom,#000 72%,transparent 100%)}
+.dw-card h3 math{font-size:1em}
+.dw-lens-menu select,.at-board-menu select{min-width:82px}
+@media(max-width:767px){.dw-lens-menu select{width:106px;max-width:106px;min-width:106px;padding:4px 5px;font-size:12px}.at-stage .at-board-menu select{min-width:85px;max-width:106px;width:92px}}
