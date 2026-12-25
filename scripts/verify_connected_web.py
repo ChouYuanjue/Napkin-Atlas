@@ -28,7 +28,7 @@ def run(out):
     print('source-backed visual seed:',strong,stm[strong].get('title'),len(nout[strong]),len(nin[strong]),len(ne[strong]))
     server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=ROOT/'site'));threading.Thread(target=server.serve_forever,daemon=True).start();home=f'http://127.0.0.1:{server.server_port}/'
     errors=[]
-    def check_overlap(p): 
+    def check_overlap(p):
         coords=p.locator('.dw-cards .dw-card').evaluate_all('els=>els.map(e=>({x:parseFloat(e.style.left),y:parseFloat(e.style.top),w:parseFloat(e.style.width),h:parseFloat(e.style.height)}))')
         for i,a in enumerate(coords):
             for b in coords[:i]:
