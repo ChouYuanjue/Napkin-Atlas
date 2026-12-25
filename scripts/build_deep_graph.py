@@ -494,6 +494,10 @@ def main():
     audit['totalResolvedLinkOccurrences']=ref_counts['chapter_link_occurrences']
     audit['primaryStatementNodes']=len(statements)
     audit['attachedProofAndAnswerBlocks']=sum(counts[k] for k in AUX)
+    # Bibliography and image credits use a plain "statement" CSS wrapper,
+    # but are separately typed external source entries, not mathematical blocks.
+    audit['untypedSourceWrappers']=counts['untyped_wrappers']
+    audit['typedSourceBlocks']=sum(v for k,v in counts.items() if k!='untyped_wrappers')
     audit['uniqueInternalStatementEdges']=sum(e['from'] in statements and e['to'] in statements and e['relation'].startswith('cites_in_') for e in source_edges)
     audit['uniqueInternalStructuralEdges']=sum(e['relation'].startswith('cites_in_') and not (e['from'] in statements and e['to'] in statements) for e in source_edges)
     audit['uniqueBibliographyAndImageCitationEdges']=sum(e['relation'] in ('author_cites_source','image_attribution') for e in source_edges)
@@ -504,7 +508,7 @@ def main():
     audit['attachmentOwnershipCounts']=dict(Counter(b['ownershipEvidence'] for a in all_nodes.values() for b in a.get('attachedBlocks',[])))
     audit['sourceLiteralUrlsNotIndexed']=[dict(url=url,sourcePaths=sorted(paths)) for url,paths in sorted(raw_url_paths.items()) if not any(s.get('url')==url for s in src.values())]
     audit['danglingEdges']=sum(e['from'] not in all_nodes or e['to'] not in all_nodes and e['to'] not in src for e in edges)
-    if not (audit['primaryStatementNodes']+audit['attachedProofAndAnswerBlocks']==sum(counts.values()) and audit['totalResolvedLinkOccurrences']==audit['conservationTotal'] and audit['sumInExplicit']==audit['sumOutExplicit']==len(internal) and not unres and not audit['danglingEdges'] and len(community)==2):
+    if not (audit['primaryStatementNodes']+audit['attachedProofAndAnswerBlocks']==audit['typedSourceBlocks'] and audit['untypedSourceWrappers']==len(bibliography)+len(images) and audit['totalResolvedLinkOccurrences']==audit['conservationTotal'] and audit['sumInExplicit']==audit['sumOutExplicit']==len(internal) and not unres and not audit['danglingEdges'] and len(community)==2):
         raise RuntimeError('Source conservation failed: '+str(audit))
     audit['invalidMathML']=0
     for node in all_nodes.values():

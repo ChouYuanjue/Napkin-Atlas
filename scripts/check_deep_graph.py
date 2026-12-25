@@ -38,13 +38,18 @@ def main():
         if 'url' in u:assert urlsplit(u['url']).scheme in ('https','http') and urlsplit(u['url']).netloc
         for e in u['citationEdgeIds']:assert E[e]['to']==u['id']
         for node in u['citedByStatements']:assert node['id'] in S and S[node['id']]['chapterSlug']==node['chapterSlug']
-    doc_ids={};typed=0;raw_refs=0
+    doc_ids={};typed=0;untyped=0;raw_refs=0
     for f in sorted((SITE/'semantic').glob('*.fragment.html')):
         c=int(re.search(r'ch-(\d+)',f.name)[1]);doc=html.fromstring('<article>'+read(f)+'</article>')
         doc_ids[str(c)]=set(doc.xpath('.//*[@id]/@id'))
-        typed+=sum(len(x.get('class','').split())>1 for x in doc.xpath('.//*[contains(concat(" ",@class," ")," statement ")]'))
+        for x in doc.xpath('.//*[contains(concat(" ",@class," ")," statement ")]'):
+            if len(x.get('class','').split())>1:typed+=1
+            else:
+                untyped+=1
+                assert c in (390,391) and (x.get('id') or '').startswith('citation-') and x.get('id')[9:] in X,(c,x.get('id'))
         raw_refs+=len(doc.xpath('.//a[starts-with(@href,"?chapter=")]'))
-    assert typed==len(S)+a['attachedProofAndAnswerBlocks']
+    assert typed==len(S)+a['attachedProofAndAnswerBlocks']==a.get('typedSourceBlocks',typed)
+    assert untyped==a.get('untypedSourceWrappers',a['typedCounts'].get('untyped_wrappers',0))==len(sources['authorReferences'])+len(sources['imageAttributions'])
     if pinned:assert typed==3355 and raw_refs==1218
     assert a['conservationTotal']==a['totalResolvedLinkOccurrences']==raw_refs
     assert sum(a[k] for k in ('uniqueInternalStatementEdges','uniqueInternalStructuralEdges','uniqueBibliographyAndImageCitationEdges','deduplicatedRepeatedOccurrences','selfOrContainedLinksOmitted'))==raw_refs
