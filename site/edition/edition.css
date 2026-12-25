@@ -29,11 +29,14 @@
 .review-enable-banner{padding:12px;border:1px solid var(--border-strong);border-radius:6px;margin:12px 0;background:var(--bg-subtle)}
 .review-enable-banner p{margin:0 0 8px}
 #edition-toast:has(.ed-toast-action){pointer-events:auto;max-width:calc(100vw - 24px);white-space:normal}
-.ed-toast-action{color:inherit;text-decoration:underline;text-underline-offset:3px;pointer-events:auto;font-weight:650}
+#edition-toast{text-align:center}
+.ed-toast-action{color:inherit;text-decoration:underline;text-underline-offset:3px;pointer-events:auto;font-weight:650;white-space:nowrap}
 .ed-settings-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:16px 0 10px;border-bottom:1px solid var(--border-hairline);padding-bottom:7px;position:sticky;top:0;background:var(--bg-elevated);z-index:2}
 .ed-settings-tabs button{min-width:0;white-space:normal;text-wrap:balance;font-size:clamp(11px,2.8vw,13px);min-height:38px;padding:6px}
 .ed-settings-tabs button[aria-selected=true]{color:var(--accent-plum);border-color:var(--accent-plum);background:var(--bg-subtle)}
 .ed-settings-pane[hidden]{display:none!important}
+.ed-settings-pane .tool-display a{display:inline-flex;align-items:center;background:var(--bg-elevated);border:1px solid var(--border-strong);border-radius:6px;padding:.42em .7em;text-decoration:none;color:var(--ink-primary)}
+.ed-settings-pane .tool-display a:hover{background:var(--bg-subtle)}
 .ed-font-controls,.ed-settings-timer{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0}
 .ed-focus-controls{display:inline-flex;align-items:center;gap:3px;flex-shrink:0}
 .ed-focus-clock{font-variant-numeric:tabular-nums;white-space:nowrap}

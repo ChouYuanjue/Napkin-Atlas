@@ -62,7 +62,7 @@ function offlineControl(parent,ctx){
  });
  const clear=btn('Clear offline text cache',async()=>{if(active)return;await caches.delete(OFFLINE_TEXT_CACHE);status.textContent='Cached 0 / '+total+' modules.';ctx.toast('Saved full-text cache cleared.')});
  parent.append(status);actions(parent,save,clear);if(!('caches'in window)){save.disabled=clear.disabled=true;status.textContent='Offline text caching is unavailable in this browser.';return}
- caches.open(OFFLINE_TEXT_CACHE).then(c=>c.keys()).then(keys=>{status.textContent='Cached '+keys.length+' / '+total+' modules.'}).catch(()=>{status.textContent='Offline text caching is unavailable in this browser.'})
+ caches.open(OFFLINE_TEXT_CACHE).then(c=>c.keys()).then(keys=>{if(!active)status.textContent='Cached '+keys.length+' / '+total+' modules.'}).catch(()=>{if(!active)status.textContent='Offline text caching is unavailable in this browser.'})
 }
 export async function openTools(ctx,options,save){
  const p=ctx.showDialog('Tools & extensions'),tabbar=el('div',null,'ed-settings-tabs');tabbar.setAttribute('role','tablist');tabbar.setAttribute('aria-label','Tools and extensions sections');p.before(tabbar);
