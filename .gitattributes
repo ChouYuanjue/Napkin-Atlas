@@ -5,3 +5,5 @@
 *.js text eol=lf
 *.css text eol=lf
 *.html text eol=lf
+site/semantic/figures/source-pdf-*.svg text eol=lf
+site/edition/data/embedded-pdf-figures.json text eol=lf
