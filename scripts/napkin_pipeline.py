@@ -262,6 +262,8 @@ def build(args):
    for k,v in [('primaryStatementNodes',expected['primaryStatements']),('attachedProofAndAnswerBlocks',expected['attachedBlocks']),('totalResolvedLinkOccurrences',expected['resolvedLinkOccurrences']),('authorReferences',expected['authorReferences'])]:
     if audit[k]!=v:raise RuntimeError(f'Pinned source audit mismatch {k}: {audit[k]} vs {v}')
    if pan['statementNodes']!=expected['primaryStatements']:raise RuntimeError('Panorama primary statement count mismatch')
+   for key in ('chapterPlateOverlaps','statementNodeOverlaps','domainCorridorConflicts','territoryOverlaps','territoryLabelOverlaps'):
+    if pan.get(key)!=0:raise RuntimeError('Panorama geometry audit failed: '+key)
   if not args.dry_run and (ROOT/'site/catalog.json').is_file() and load(ROOT/'site/catalog.json').get('upstreamCommit')==computed_commit and (ROOT/'site/edition/data/graph-deep.json').is_file() and (ROOT/'site/edition/reader-source').is_dir():
    stage_run('S8b-source-identity-parity',sc('source_parity.py',ROOT/'site',stage/'site','--output',stage/'source-parity.json','--strict'),sc('verify_semantic_equivalence.py','--baseline-site',ROOT/'site','--candidate-site',stage/'site','--out',stage/'semantic-source-equivalence.json'))
    ident=load(stage/'source-parity.json');sem=load(stage/'semantic-source-equivalence.json')
@@ -318,7 +320,7 @@ def verify(args):
  if args.upstream:cmds[-1]+=['--upstream',Path(args.upstream).resolve()]
  run_stage(stage,'verify-core',cmds,env,records)
  pan=load(stage/'site/edition/data/panorama-audit.json')
- for k in ('chapterPlateOverlaps','statementNodeOverlaps'):
+ for k in ('chapterPlateOverlaps','statementNodeOverlaps','domainCorridorConflicts','territoryOverlaps','territoryLabelOverlaps'):
   if pan.get(k)!=0:raise RuntimeError(k+' not zero')
  if pan.get('statementNodes')!=load(LOCK)['expected']['primaryStatements']:raise RuntimeError('Panorama statement count mismatch')
  if args.with_browser:
