@@ -1,0 +1,6 @@
+.git
+.test-tmp
+.build-cache
+.upstream
+**/__pycache__
+**/*.pyc

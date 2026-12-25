@@ -1,0 +1,4 @@
+**
+!Dockerfile.builder
+!scripts/
+!scripts/builder-toolchain.nix

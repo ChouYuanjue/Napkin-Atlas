@@ -41,18 +41,22 @@ Open <http://127.0.0.1:8000>. On Windows, `py serve.py` also works. Python’s s
 
 ## Source and verification
 
-`scripts/build_catalog.py` and the semantic conversion scripts produce the pinned complete book and vector illustrations. `scripts/reader_sources.py` attaches original TeX statements. `scripts/build_atlas_graph.py` generates the subject graph from the original dependency diagram. `scripts/build_deep_graph.py` compiles the statement/reference graph, bibliography, provenance audit and identical compressed graph from the pinned source and rendered corpus. `scripts/edition_index.py` creates searchable records and `scripts/edition_routes.py` builds static routes. See [the conversion workflow](docs/semantic-prototype.md) for the underlying TeX tools, [the build audit](site/edition/data/build-audit.json) and [deployment notes](docs/deployment.md).
+The original book revision and expected edition are pinned in [`upstream.lock.json`](upstream.lock.json).
+The [maintained source workflow](docs/source-workflow.md) explains a single-command full
+rebuild from the original TeX, the offline hybrid mode for a constrained host, and
+a safe upstream-update dry run. The optional Docker builder provisions the
+pinned compiler dependencies separately from the zero-TeX serving image.
 
 ```sh
-python scripts/check.py
-python scripts/check_semantic.py
-python scripts/package.py
-# With the site running locally and Playwright installed:
-python scripts/edition_smoke.py http://127.0.0.1:8000/
-python scripts/edition_labs_smoke.py http://127.0.0.1:8000/
-python scripts/connected_migration.py
-python scripts/connected_sources_smoke.py http://127.0.0.1:8000/
+# From a local copy of the exact pinned upstream source:
+python scripts/napkin_pipeline.py build --mode full-tex --upstream .upstream
+# Audit the generated edition and create the portable package:
+python scripts/napkin_pipeline.py verify --upstream .upstream
+python scripts/napkin_pipeline.py package
 ```
+
+See the [conversion details](docs/semantic-prototype.md), [build audit](site/edition/data/build-audit.json),
+[relationship audit](site/edition/data/graph-deep-audit.json) and [deployment notes](docs/deployment.md).
 
 ## Credits
 

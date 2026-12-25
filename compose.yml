@@ -4,3 +4,36 @@ services:
     ports:
       - "127.0.0.1:8080:8000"
     restart: unless-stopped
+
+  builder:
+    profiles: ["build"]
+    image: napkin-atlas-builder:upstream-905d550
+    build:
+      context: .
+      dockerfile: Dockerfile.builder
+    working_dir: /workspace
+    # No network available to any source conversion or verification step.
+    network_mode: none
+    user: "${NAPKIN_UID:-1000}:${NAPKIN_GID:-1000}"
+    cpus: "${NAPKIN_BUILDER_CPUS:-1.0}"
+    mem_limit: "${NAPKIN_BUILDER_MEMORY:-2g}"
+    environment:
+      HOME: /tmp/napkin-builder-home
+      PYTHONUTF8: "1"
+      PIP_NO_INDEX: "1"
+    volumes:
+      - type: bind
+        source: .
+        target: /workspace
+      - type: bind
+        source: "${NAPKIN_UPSTREAM:-./.upstream}"
+        target: /upstream
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./.build-cache
+        target: /workspace/.build-cache
+        bind:
+          create_host_path: false
+    command: ["python", "scripts/napkin_pipeline.py", "build", "--mode", "full-tex", "--upstream", "/upstream", "--jobs", "1"]
