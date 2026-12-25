@@ -108,9 +108,59 @@ def parse_bib(path):
                 q=re.match(r'\{(.*?)\}\s*,',value,re.S)
                 if q:value=q[1]
                 else:value=value.splitlines()[0].rstrip(',').strip('"')
-            d[f[1].lower()]=plain_tex(value)
+            field=f[1].lower()
+            # URL is a literal address, not LaTeX prose. Preserve every authored
+            # byte inside its BibTeX delimiters, especially Unix-home '~'.
+            d[field]=value if field=='url' else plain_tex(value)
         data.append((m[1],m[2].strip(),d))
     return data
+def raw_bib_url_bytes(path):
+    """Independent literal URL extraction from the original BibTeX bytes."""
+    raw=path.read_bytes()
+    entries=list(re.finditer(rb'^@\w+\s*\{\s*([^,\r\n]+),',raw,re.M))
+    result={}
+    for i,entry in enumerate(entries):
+        key=entry[1].strip().decode('utf-8')
+        block=raw[entry.end():entries[i+1].start() if i+1<len(entries) else len(raw)]
+        fields=list(re.finditer(rb'^[ \t]*url[ \t]*=\s*',block,re.M|re.I))
+        if not fields:continue
+        if len(fields)!=1 or key in result:raise RuntimeError('Duplicate original BibTeX URL: '+key)
+        value=block[fields[0].end():]
+        literal=re.match(rb'"((?:\\.|[^"\\])*)"\s*,?',value,re.S)
+        if literal is None:literal=re.match(rb'\{([^{}]*)\}\s*,?',value,re.S)
+        if literal is None:raise RuntimeError('Unsupported nonliteral BibTeX URL: '+key)
+        result[key]=literal[1]
+    return result
+
+def source_url_fidelity(upstream,sources):
+    """Fail closed if any source URL diverges from literal author bytes or contains whitespace."""
+    counts={};author_tildes=[];bib_sha={}
+    for field,bib in [('authorReferences','references.bib'),('imageAttributions','images.bib')]:
+        path=upstream/bib
+        expected=raw_bib_url_bytes(path)
+        rows=sources[field]
+        actual={row['id']:row['url'].encode('utf-8') for row in rows if 'url' in row}
+        if len(actual)!=sum('url' in row for row in rows) or actual!=expected:
+            keys=sorted(k for k in set(expected)|set(actual) if expected.get(k)!=actual.get(k))
+            raise RuntimeError('Literal URL fidelity failed for '+bib+': '+', '.join(keys))
+        counts[field]=len(expected)
+        bib_sha[bib]=hashlib.sha256(path.read_bytes()).hexdigest()
+        if field=='authorReferences':author_tildes=sorted(k for k,u in expected.items() if b'~' in u)
+    url_count=0;bad=[]
+    def walk(value,path=''):
+        nonlocal url_count
+        if isinstance(value,list):
+            for i,item in enumerate(value):walk(item,f'{path}[{i}]')
+        elif isinstance(value,dict):
+            for key,item in value.items():
+                if isinstance(item,str) and key.lower().endswith('url'):
+                    url_count+=1
+                    if any(c.isspace() for c in item):bad.append((path,key,item))
+                else:walk(item,path+'.'+key)
+    walk(sources,'sources')
+    if bad:raise RuntimeError('Whitespace in generated source URL field(s): '+str(bad))
+    return dict(exactReferencesBibUrls=True,exactImagesBibUrls=True,authorReferenceUrlCount=counts['authorReferences'],imageAttributionUrlCount=counts['imageAttributions'],authorTildeUrlIds=author_tildes,totalUrlFields=url_count,whitespaceUrlFields=0,bibFileSha256=bib_sha)
+
 def access(d,t):
     u=d.get('url',''); note=d.get('note','')
     if 'dead link' in note.lower():return 'dead_in_source'
@@ -516,8 +566,10 @@ def main():
         except etree.XMLSyntaxError:
             # Escaped text in leading fragments is mandatory, not silently omitted.
             raise RuntimeError('Invalid sanitized snippet '+node['id'])
+    source_payload=dict(authorReferences=bibliography,communityCompanions=community,inlineExternalUrls=inline,imageAttributions=images)
+    audit['sourceUrlFidelity']=source_url_fidelity(upstream,source_payload)
     dump('graph-deep.json',p)
     (OUT/'graph-deep.json.gz').write_bytes(gzip.compress((OUT/'graph-deep.json').read_bytes(),compresslevel=9,mtime=0))
-    dump('sources.json',dict(authorReferences=bibliography,communityCompanions=community,inlineExternalUrls=inline,imageAttributions=images));dump('graph-deep-audit.json',audit)
+    dump('sources.json',source_payload);dump('graph-deep-audit.json',audit)
     print(json.dumps({k:v for k,v in audit.items() if k not in ('selfLoopEvidence','unresolvedReferenceOccurrences','ambiguousUnscopedAliases')},ensure_ascii=True))
 if __name__=='__main__':main()
