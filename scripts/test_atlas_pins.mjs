@@ -6,6 +6,8 @@ const islands=graph.nodes.map(n=>{const [cx,cy]=center(n,1),[w,h]=dimensions(n,1
 assert.equal(islands.length,19);
 const board=makeBoard();
 for(let i=0;i<9;i++){const xy=pinPosition(board,310,210);assert.deepEqual(xy,{x:30+340*(i%4),y:1090+250*Math.floor(i/4)});assert.ok(!islands.some(q=>collides(xy.x,xy.y,310,210,q)));assert.ok(!board.items.some(q=>collides(xy.x,xy.y,310,210,q)));board.items.push({...xy,w:310,h:210})}
+const tallBook=makeBoard();
+for(let i=0;i<5;i++){const xy=pinPosition(tallBook,310,240);assert.deepEqual(xy,{x:30+340*(i%4),y:1090+500*Math.floor(i/4)});assert.ok(!tallBook.items.some(q=>collides(xy.x,xy.y,310,240,q)));tallBook.items.push({...xy,w:310,h:240})}
 const obstructed=makeBoard();obstructed.items.push({x:30,y:1090,w:310,h:210});
 assert.deepEqual(pinPosition(obstructed,310,210),{x:370,y:1090});
 const big=makeBoard();big.items.push({...pinPosition(big,400,360),w:400,h:360});

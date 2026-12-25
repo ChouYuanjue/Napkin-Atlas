@@ -18,7 +18,7 @@ export function pathChapters(graph,ordered,targetN,mastered,skip){
   for(const id of ordered){
     let chs=graph.nodes.find(n=>n.id===id).chapters;
     if(id===ordered.at(-1)&&targetN!=null&&chs.includes(targetN))chs=chs.slice(0,chs.indexOf(targetN)+1);
-    for(const n of chs)if(n!==25&&(!skip||!mastered.has(n)))ns.add(n);
+    for(const n of chs)if(!skip||!mastered.has(n))ns.add(n);
   }
   return [...ns];
 }
@@ -68,6 +68,6 @@ export function withBoardPin(id,action){let prev=pendingBoardWrites.get(id)||Pro
 export async function pinToBoard(ctx,item){
  let active;try{active=localStorage.getItem('napkin-active-board')}catch{}
  const id=active||BASE;return withBoardPin(id,async()=>{const board=await ctx.db.get('napkinBoards',id)||makeBoard(id);
- const entry={id:uid(),kind:item.labId?'lab_widget':'book_pin',w:item.w||(item.labId?400:300),h:item.h||(item.labId?360:190),title:item.title||'Book excerpt',chapter:item.chapter,anchor:item.anchor||'',labId:item.labId||'',snippet:(()=>{const d=document.createElement('template');d.innerHTML=item.html||'';d.content.querySelectorAll('annotation,script,style').forEach(e=>e.remove());return d.content.textContent?.trim().replace(/\s+/g,' ').slice(0,340)||''})(),state:structuredClone(item.state??item.initialState??{})};
+ const entry={id:uid(),kind:item.labId?'lab_widget':'book_pin',w:item.w||(item.labId?400:300),h:item.h||(item.labId?360:240),title:item.title||'Book excerpt',chapter:item.chapter,anchor:item.anchor||'',labId:item.labId||'',snippet:(()=>{const d=document.createElement('template');d.innerHTML=item.html||'';d.content.querySelectorAll('annotation,script,style').forEach(e=>e.remove());return d.content.textContent?.trim().replace(/\s+/g,' ').slice(0,340)||''})(),state:structuredClone(item.state??item.initialState??{})};
  Object.assign(entry,pinPosition(board,entry.w,entry.h,item));board.items.push(entry);board.updatedAt=Date.now();await ctx.db.set('napkinBoards',id,board);window.dispatchEvent(new CustomEvent('napkin-board-updated',{detail:id}));return pinResult(entry,id)});
 }

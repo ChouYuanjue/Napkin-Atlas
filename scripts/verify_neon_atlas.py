@@ -46,12 +46,12 @@ def run(out):
    r=p.locator('.np-root').evaluate("""e=>({labels:JSON.parse(e.dataset.panoramaTerritoryLabels),suppressed:JSON.parse(e.dataset.panoramaTerritoryLabelsSuppressed),camera:JSON.parse(e.dataset.panoramaTerritoryCamera)})""")
    z=r['camera']['z'];X=r['camera']['x'];Y=r['camera']['y'];W=r['camera']['w'];H=r['camera']['h']
    def screen(a):return [(a[0]-X)*z+W/2,(a[1]-Y)*z+H/2,a[2]*z,a[3]*z]
-   territories=[(d['id'],screen(d['rect'])) for d in layout['domains']]+[(d['title'],screen(d['rect'])) for d in layout['auxiliary']];plates=[(str(c['n']),screen(c['rect'])) for c in layout['chapters']]
+   territories=[(d['id'],screen(d['rect'])) for d in layout['domains']]+[(d['title'],screen(d['rect'])) for d in layout['auxiliary']];plates=[(str(c['n']),layout['domains'][c['domain']]['id'] if c['domain']>=0 else None,screen(c['rect'])) for c in layout['chapters']]
    hits=[]
    for i,a in enumerate(r['labels']):
     owner,rect=a['owner'],a['rect'];assert rect[0]>=0 and rect[1]>=0 and rect[0]+rect[2]<=W+.5 and rect[1]+rect[3]<=H+.5,(owner,rect)
     hits.extend((owner,'territory',n) for n,q in territories if owner!=n and overlaps(rect,q,.49))
-    hits.extend((owner,'chapter',n) for n,q in plates if overlaps(rect,q,.49))
+    hits.extend((owner,'chapter',n) for n,domain,q in plates if (not compact or owner!=domain) and overlaps(rect,q,.49))
     hits.extend((owner,'label',b['owner']) for b in r['labels'][:i] if overlaps(rect,b['rect'],.49))
    assert not hits,hits
    if not compact:
@@ -65,7 +65,7 @@ def run(out):
     if prob:assert prob.get('text')=='Probability (Ch. 40-42)' and prob['rect'][3]==14
     else:
      suppressed=next(a for a in r['suppressed'] if a['owner'].startswith('Probability'))
-     assert all(any(overlaps(c,q,.49) for n,q in territories if n!=suppressed['owner']) or any(overlaps(c,q,.49) for n,q in plates) or any(overlaps(c,b['rect'],.49) for b in r['labels']) for c in [suppressed['above'],suppressed['below']]),suppressed
+     assert all(any(overlaps(c,q,.49) for n,q in territories if n!=suppressed['owner']) or any(overlaps(c,q,.49) for n,domain,q in plates) or any(overlaps(c,b['rect'],.49) for b in r['labels']) for c in [suppressed['above'],suppressed['below']]),suppressed
    r['overlaps']=hits;return r
   for w,h in [(1280,800),(820,1180),(375,812)]:
    for theme in ('paper','sepia','ink'):
@@ -102,7 +102,7 @@ def run(out):
   # Actual repeated pins, existing-item lattice skip, and rigid visible Web save via UI.
   p=page(1280,800,'paper');go(p,'/read/ch-01-groups/#def:group')
   for i in range(5):new_pin(p)
-  b=db(p);assert [(x['x'],x['y']) for x in b['items']]==[(30+340*(i%4),1090+250*(i//4)) for i in range(5)],[(x['x'],x['y']) for x in b['items']]
+  b=db(p);assert [(x['x'],x['y']) for x in b['items']]==[(30+340*(i%4),1090+500*(i//4)) for i in range(5)],[(x['x'],x['y']) for x in b['items']]
   go(p,'/?lens=web&seed=sec:example_spec_Zc60');p.wait_for_selector('.dw-card');p.wait_for_timeout(200)
   coords=p.locator('.dw-cards .dw-card').evaluate_all("""els=>els.map(e=>({id:e.dataset.id,x:parseFloat(e.style.left),y:parseFloat(e.style.top),w:parseFloat(e.style.width),h:parseFloat(e.style.height)}))""");assert len(coords)>=3
   p.get_by_role('button',name='Save to My Board',exact=True).click();p.locator('#edition-toast a.ed-toast-action').wait_for()

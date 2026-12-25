@@ -15,7 +15,7 @@
 .at-edges path{stroke:var(--am);stroke-width:2;fill:none;opacity:.8}.at-edges .optional{stroke:var(--am);stroke-dasharray:7 5;stroke-width:1.5;opacity:.6}
 .at-edges .dim,.at-island.at-dim{opacity:.18}.at-edges .route{stroke:var(--ac);stroke-width:3;stroke-dasharray:9 4;animation:at-flow 1.8s linear infinite}
 @keyframes at-flow{to{stroke-dashoffset:-26}}
-.at-lines path{stroke:var(--ac);stroke-width:3;fill:none;pointer-events:stroke}.at-lines text{font:14px system-ui;fill:var(--ai);paint-order:stroke;stroke:var(--ap);stroke-width:4px}
+.at-lines path{stroke:var(--ac);stroke-width:3;fill:none;pointer-events:stroke}.at-lines text{font:12px system-ui;fill:var(--ai);paint-order:stroke;stroke:var(--ap);stroke-width:4px}
 .at-ink path{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:stroke}.at-marker{opacity:.33;mix-blend-mode:multiply}
 [data-theme=dark] .at-marker,[data-theme=chalkboard] .at-marker{mix-blend-mode:screen}
 .at-board-menu,.at-tools,.at-zoom,.at-map,.at-path-control,.at-inspector,.at-summary,.at-palette,.at-dialog form,.at-picker{position:absolute;border:1px solid var(--ad);background:var(--ae);border-radius:10px;box-shadow:0 2px 6px #231a0b0b}
@@ -95,3 +95,8 @@
 .at-panorama-entry{display:inline-grid;place-items:center;min-width:26px;height:30px;color:var(--am)!important;font-size:17px!important;border-radius:4px;text-decoration:none!important}.at-panorama-entry:hover{background:var(--bg-subtle);color:var(--ac)!important}
 
 @media(min-width:768px){.at-path-control select{max-width:225px}}
+
+.at-chlinks-actions{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;margin-left:2em}.at-chlinks-actions small,.at-chlinks-actions button{margin-left:0}.at-chlinks-actions>*{white-space:nowrap}.at-back{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;color:var(--ac);padding:2px 4px 2px 0;margin:0 0 4px}.at-back:hover{text-decoration:underline}.at-back+small{display:block}
+
+@media(min-width:1024px){.at-summary{bottom:112px;max-height:calc(100% - 200px)}}
+.at-snippet{padding-bottom:4px}
