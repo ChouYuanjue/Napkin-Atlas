@@ -29,10 +29,45 @@ export function center(node,l){return approved[node.id]}
 export const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 export function chapterRange(ch){let runs=[],a=ch[0],b=a;for(const n of ch.slice(1)){if(n===b+1){b=n;continue;}runs.push(a===b?''+a:a+'–'+b);a=b=n;}runs.push(a===b?''+a:a+'–'+b);return runs.join(', ');}
 export function safeView(x){return x&&[x.x,x.y,x.z].every(Number.isFinite)&&x.z>=.15&&x.z<=3;}
+// One deterministic collision policy for both v1 and connected pins. Use the largest
+// rendered island footprint (all semantic LODs) so a tray pin never covers an island.
+export function collides(x,y,w,h,q,pad=24){return x<q.x+q.w+pad&&x+w+pad>q.x&&y<q.y+q.h+pad&&y+h+pad>q.y}
+export function canonicalIslandRects(){return Object.values(approved).map(([x,y])=>({x:x-120,y:y-76,w:240,h:152}))}
+export function pinPosition(board,w,h,preferred=null){
+ const occupied=[...board.items];
+ if(board.id===BASE){
+  occupied.push(...canonicalIslandRects());
+  // Neon Pinned Tray Zone: exact four-column lattice, skipping occupied cells.
+  for(let cell=0;;cell++){const x=30+340*(cell%4),y=1090+250*Math.floor(cell/4);if(!occupied.some(q=>collides(x,y,w,h,q)))return {x,y}}
+ }
+ const v=board.viewport||{x:0,y:0,z:1},x0=Number.isFinite(preferred?.x)?preferred.x:v.x-w/2,y0=Number.isFinite(preferred?.y)?preferred.y:v.y-h/2;
+ const open=(x,y)=>!occupied.some(q=>collides(x,y,w,h,q));
+ if(open(x0,y0))return {x:x0,y:y0};
+ // Search the nearest collision-free lattice ring around the viewport centre.
+ for(let ring=1;;ring++){let candidates=[];for(let i=-ring;i<=ring;i++)for(let j=-ring;j<=ring;j++)if(Math.max(Math.abs(i),Math.abs(j))===ring)candidates.push([i,j]);
+  candidates.sort((a,b)=>Math.hypot(a[0]*(w+30),a[1]*(h+30))-Math.hypot(b[0]*(w+30),b[1]*(h+30))||a[1]-b[1]||a[0]-b[0]);
+  for(const [i,j] of candidates){const x=x0+i*(w+30),y=y0+j*(h+30);if(open(x,y))return {x,y}}
+ }
+}
+export function clusterPosition(board,visible,view,all=visible){
+ if(!visible.length)return {dx:0,dy:0};
+ if(board.id===BASE){
+  const minX=Math.min(...visible.map(e=>e.x)),minY=Math.min(...visible.map(e=>e.y)),dx=30-minX;let dy=1090-minY;
+  const occupied=[...canonicalIslandRects(),...board.items];
+  while(visible.some(e=>occupied.some(q=>collides(e.x+dx,e.y+dy,e.w,e.h,q))))dy+=280;
+  return {dx,dy};
+ }
+ const offset=board.viewport||{x:0,y:0,z:1},dx=offset.x-view.x;let dy=offset.y-view.y;
+ while(all.some(e=>board.items.some(q=>collides(e.x+dx,e.y+dy,e.w,e.h,q))))dy+=330;
+ return {dx,dy};
+}
+export const pinResult=(entry,id)=>({...entry,boardId:id,focusURL:'/?view=atlas&board='+encodeURIComponent(id)+'&pin='+encodeURIComponent(entry.id)});
+// Concurrent pins on the same board must not read the same occupied-cell list.
+const pendingBoardWrites=new Map();
+export function withBoardPin(id,action){let prev=pendingBoardWrites.get(id)||Promise.resolve(),next=prev.catch(()=>{}).then(action);pendingBoardWrites.set(id,next);return next.finally(()=>{if(pendingBoardWrites.get(id)===next)pendingBoardWrites.delete(id)})}
 export async function pinToBoard(ctx,item){
  let active;try{active=localStorage.getItem('napkin-active-board')}catch{}
- const id=active||BASE,board=await ctx.db.get('napkinBoards',id)||makeBoard(id);
- const v=board.viewport||{x:0,y:0,z:1},offset=30*(board.items.length%6);
- const entry={id:uid(),kind:item.labId?'lab_widget':'book_pin',x:v.x+offset-130,y:v.y+offset-85,w:item.labId?400:300,h:item.labId?360:190,title:item.title||'Book excerpt',chapter:item.chapter,anchor:item.anchor||'',labId:item.labId||'',snippet:(()=>{const d=document.createElement('template');d.innerHTML=item.html||'';d.content.querySelectorAll('annotation,script,style').forEach(e=>e.remove());return d.content.textContent?.trim().replace(/\s+/g,' ').slice(0,340)||''})(),state:{}};
- board.items.push(entry);board.updatedAt=Date.now();await ctx.db.set('napkinBoards',id,board);window.dispatchEvent(new CustomEvent('napkin-board-updated',{detail:id}));return entry;
+ const id=active||BASE;return withBoardPin(id,async()=>{const board=await ctx.db.get('napkinBoards',id)||makeBoard(id);
+ const entry={id:uid(),kind:item.labId?'lab_widget':'book_pin',w:item.w||(item.labId?400:300),h:item.h||(item.labId?360:190),title:item.title||'Book excerpt',chapter:item.chapter,anchor:item.anchor||'',labId:item.labId||'',snippet:(()=>{const d=document.createElement('template');d.innerHTML=item.html||'';d.content.querySelectorAll('annotation,script,style').forEach(e=>e.remove());return d.content.textContent?.trim().replace(/\s+/g,' ').slice(0,340)||''})(),state:structuredClone(item.state??item.initialState??{})};
+ Object.assign(entry,pinPosition(board,entry.w,entry.h,item));board.items.push(entry);board.updatedAt=Date.now();await ctx.db.set('napkinBoards',id,board);window.dispatchEvent(new CustomEvent('napkin-board-updated',{detail:id}));return pinResult(entry,id)});
 }

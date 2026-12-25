@@ -136,7 +136,7 @@ def build(site):
             h,rows=shelf(chapters,max_width-2*DOMAIN_PAD,ch_count);raise ValueError(f'Domain {did} cannot fit: {max_width} × {h+DOMAIN_PAD*2+55}')
         _,_,dw,dh,rows,inner=min(candidates,key=lambda r:(r[0],r[1],r[2],r[3]))
         cc=(round(cx*8.55),round(cy*8.42));dx=cc[0]-dw//2;dy=cc[1]-dh//2
-        rect=[dx,dy,dw,dh];domains.append({'id':did,'title':dby[did]['label'],'rect':rect,'centroid':[dx+dw//2,dy+dh//2],'count':count,'chapters':chapters});dbox[i]=rect
+        rect=[dx,dy,dw,dh];domains.append({'id':did,'title':dby[did]['label'],'rect':rect,'centroid':[dx+dw//2,dy+dh//2],'count':count,'chapters':chapters,'entry':bool(dby[did].get('entry'))});dbox[i]=rect
         add_plates(rows,dx+DOMAIN_PAD,dy+DOMAIN_PAD+55,dw-2*DOMAIN_PAD,i)
     # Explicitly label omitted probability chapters in their own dashed supplemental territory.
     auxiliary=[]

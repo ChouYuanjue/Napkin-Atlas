@@ -53,3 +53,5 @@
 @media(max-width:767px){.dw-lens-menu .at-board-dropdown>summary{min-width:64px;font-size:11px;padding:5px 7px}.dw-provenance{bottom:65px}}
 
 .dw-panorama-entry{display:block;margin-top:12px;font-size:12px;text-align:center;color:var(--ink-secondary,#555c6e)!important}
+
+.dw-trails .dw-trail-badge{padding-right:18px}

@@ -93,3 +93,5 @@
 @media(min-width:1024px){.at-legend{bottom:67px}}
 
 .at-panorama-entry{display:inline-grid;place-items:center;min-width:26px;height:30px;color:var(--am)!important;font-size:17px!important;border-radius:4px;text-decoration:none!important}.at-panorama-entry:hover{background:var(--bg-subtle);color:var(--ac)!important}
+
+@media(min-width:768px){.at-path-control select{max-width:225px}}
