@@ -45,7 +45,7 @@ def run(out):
             summaries=p.locator('.at-web-inspector summary').all_inner_texts()
             if len(summaries)==2 and all('(0)' not in s for s in summaries):
                 # Ensure both sections really appear in the screenshot (collapse prior chapter list only if designer allows — here use natural inspector scroll).
-                p.locator('.at-web-inspector summary').first.scroll_into_view_if_needed();p.wait_for_timeout(100);p.screenshot(path=out/'v2-canvas-atlas-inspector-1280-paper.png');found=True;break
+                p.locator('.at-web-inspector summary').first.scroll_into_view_if_needed();p.locator('.at-inspector').evaluate("e=>{const a=e.querySelector('.at-web-inspector summary').getBoundingClientRect(),b=e.getBoundingClientRect();e.scrollTop+=a.top-b.top-16}");p.wait_for_timeout(100);p.screenshot(path=out/'v2-canvas-atlas-inspector-1280-paper.png');found=True;break
         assert found,'No island displays both provenanced sections'
         p=page();p.goto(home+'?lens=web&seed='+strong);p.wait_for_selector('.dw-cards .dw-card');p.wait_for_timeout(180);check_overlap(p)
         print('paper card counts, math, explicit, external:',p.locator('.dw-card').count(),p.locator('.dw-card math').count(),p.locator('.dw-link.explicit').count(),p.locator('.dw-link.external').count())
