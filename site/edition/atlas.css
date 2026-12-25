@@ -100,3 +100,9 @@
 
 @media(min-width:1024px){.at-summary{bottom:112px;max-height:calc(100% - 200px)}}
 .at-snippet{padding-bottom:4px}
+
+.at-snippet p,.at-snippet ul,.at-snippet ol{margin:0 0 8px}
+.at-snippet ul,.at-snippet ol{padding-left:20px}
+.at-snippet > :first-child{margin-top:0}
+.at-snippet > :last-child{margin-bottom:0}
+.at-snippet math[display="block"]{margin:4px 0}

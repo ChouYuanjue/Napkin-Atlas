@@ -114,18 +114,21 @@ def run(out,partial=False):
    p.context.close();print('PASS preserved non-mobile labels/summary',w,h,flush=True)
   # Actual rigid cluster from the source section used in Neon inspection.
   p=pg(1280,800,'paper');f=out/'1280-paper';go(p,'/?lens=web&seed=sec:example_spec_Zc60');p.wait_for_selector('.dw-card');p.wait_for_timeout(150);p.get_by_role('button',name='Save to My Board',exact=True).click();p.locator('#edition-toast a.ed-toast-action').wait_for();p.locator('#edition-toast a.ed-toast-action').click();p.wait_for_function("document.querySelector('.at-stage')?.dataset.focusedCluster");p.wait_for_timeout(450)
-  q=p.locator('.at-personal').evaluate_all("""es=>es.map(e=>({title:e.querySelector('h3')?.textContent,rect:((r)=>[r.x,r.y,r.width,r.height])(e.getBoundingClientRect()),styleH:e.style.height,padding:e.querySelector('.at-snippet')?getComputedStyle(e.querySelector('.at-snippet')).paddingBottom:null}))""")
+  q=p.locator('.at-personal').evaluate_all("""es=>es.map(e=>({title:e.querySelector('h3')?.textContent,rect:((r)=>[r.x,r.y,r.width,r.height])(e.getBoundingClientRect()),styleH:e.style.height,styleW:e.style.width,kind:e.className,scrollWidth:e.querySelector('.at-snippet')?.scrollWidth,clientWidth:e.querySelector('.at-snippet')?.clientWidth,padding:e.querySelector('.at-snippet')?getComputedStyle(e.querySelector('.at-snippet')).paddingBottom:null}))""")
   txt=p.locator('.at-lines text').evaluate_all("""es=>es.map(e=>({text:e.textContent,anchor:e.getAttribute('text-anchor'),size:getComputedStyle(e).fontSize,rect:((r)=>[r.x,r.y,r.width,r.height])(e.getBoundingClientRect())}))""")
   explicit=[x for x in txt if x['text']=='Explicit reference'];assert explicit and all(x['anchor']=='middle' and x['size']=='12px' for x in explicit),txt
-  assert not any(overlaps(x['rect'],card['rect']) for x in explicit for card in q),(txt,q)
+  assert any(x['text']=='Cited source' for x in txt) and all(x['anchor']=='middle' and x['size']=='12px' for x in txt),txt
+  assert not any(overlaps(x['rect'],card['rect']) for x in txt for card in q),(txt,q)
+  assert len(q)==4 and all(x['scrollWidth']<=x['clientWidth'] for x in q),q
+  assert all(x['styleW']=='310px' and x['styleH']=='240px' for x in q if 'at-book_pin' in x['kind']),q
   section=p.locator('.at-book_pin').filter(has=p.locator('h3').filter(has_text='§86.9')).first;snippet=section.locator('.at-snippet')
   p.wait_for_function("()=>[...document.querySelectorAll('.at-personal')].some(e=>e.querySelector('h3')?.textContent.includes('§86.9')&&e.querySelector('.at-snippet')?.textContent.includes('Chinese remainder theorem'))")
   assert snippet.inner_text().count('§86.9')==0 and 'Chinese remainder theorem' in snippet.inner_text()
   ex=p.locator('.at-book_pin').filter(has=p.locator('h3').filter(has_text='Example 83.3.3')).first;math=ex.locator('.at-snippet math[display=block]').first;math.wait_for()
   bounds=math.evaluate("""e=>{let r=e.getBoundingClientRect(),s=e.closest('.at-snippet').getBoundingClientRect();return {math:[r.x,r.y,r.width,r.height],snippet:[s.x,s.y,s.width,s.height],padding:getComputedStyle(e.closest('.at-snippet')).paddingBottom,styleHeight:e.closest('.at-personal').style.height}}""")
   assert bounds['padding']=='4px' and bounds['styleHeight']=='240px'
-  mr,sr=bounds['math'],bounds['snippet'];assert mr[1]>=sr[1]-.5 and mr[1]+mr[3]<=sr[1]+sr[3]+.5,bounds
-  snap(p,f,'14-rigid-cluster-focus',{'cards':q,'connectorLabels':txt,'mathBounds':bounds,'sectionSnippet':snippet.inner_text()});p.context.close()
+  mr,sr=bounds['math'],bounds['snippet'];bounds['mathClippedPx']=max(0,mr[1]+mr[3]-(sr[1]+sr[3]));assert mr[1]>=sr[1] and bounds['mathClippedPx']==0,bounds
+  snap(p,f,'p0-rigid-cluster-focus',{'cards':q,'connectorLabels':txt,'mathBounds':bounds,'sectionSnippet':snippet.inner_text()});p.context.close()
   print('PASS rigid saved Web: connector labels entirely clear, section heading dedup source opening body, Example 83.3.3 full display MathML',flush=True)
   assert not errors,errors;assert not console_errors,console_errors;assert not offsite,offsite
   b.close()
