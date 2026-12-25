@@ -237,6 +237,8 @@ def build(args):
   elif tools['tectonic']:compile_args.extend(['--tectonic',tools['tectonic']])
   stage_run('S4-source-fragment-vectors',sc('render_pending.py','prepare',*rp),sc('render_pending.py','compile',*rp,*compile_args),sc('render_pending.py','finish',*rp))
   stage_run('S5-supplements-and-reader',sc('build_supplements.py',*common,'--pandoc',tools['pandoc']),sc('finalize_semantic.py',*common),sc('reader_sources.py',source),sc('reader_prototypes.py',source,tools['pandoc']))
+  stage_run('S5b-source-section-titles',sc('catalog_section_titles.py','--site',stage/'site','--audit',stage/'catalog-section-title-audit.json'))
+  titles=load(stage/'catalog-section-title-audit.json');metadata['sourceSectionTitles']={k:v for k,v in titles.items() if k!='modules'}
   deep_args=['--upstream',source]
   if (compiled/'Napkin.bbl').is_file():deep_args.extend(['--bbl',compiled/'Napkin.bbl'])
   else:deep_args.extend(['--bibliography-pdf',stage/'site/books/ch-391.pdf'])
@@ -316,7 +318,7 @@ def update(args):
  (stage/'update-diff-report.md').write_text('\n'.join(lines)+'\n',encoding='utf8');print(stage/'update-diff-report.md');return stage
 def verify(args):
  stage=Path(args.stage).resolve() if args.stage else ROOT;records=[];env=guard_env(stage);py=sys.executable
- cmds=[[py,stage/'scripts/check.py'],[py,stage/'scripts/check_semantic.py'],[py,stage/'scripts/check_deep_graph.py']]
+ cmds=[[py,stage/'scripts/check.py'],[py,stage/'scripts/check_semantic.py'],[py,stage/'scripts/catalog_section_titles.py','--site',stage/'site','--check'],[py,stage/'scripts/check_deep_graph.py']]
  if args.upstream:cmds[-1]+=['--upstream',Path(args.upstream).resolve()]
  run_stage(stage,'verify-core',cmds,env,records)
  pan=load(stage/'site/edition/data/panorama-audit.json')

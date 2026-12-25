@@ -1,7 +1,7 @@
 import {BASE,makeBoard,clamp,uid,escapeHTML as esc,safeView,clusterPosition,withBoardPin} from './atlas/model.js';
 import {rich,sourceURL,sourceCard,label,chapterN,indexes,preferredEdges,kindOf,place,collides,pinTrail,pinToBoardV2} from './atlas/deep-model.js';
 import {chapterDisplay,normalizeBibText,sourceBibLabel} from './source-labels.js';
-import {boardMenuHTML} from './atlas/board-menu.js?v=discoverability-1';
+import {boardMenuHTML} from './atlas/board-menu.js?v=neon-v5-1';
 const MARK=['unseen','learning','understood','review'],AR={left:'←',right:'→',below:'↓'},q=(s,root=document)=>root.querySelector(s);
 function button(act,text,extra=''){return '<button type="button" data-act="'+esc(act)+'" '+extra+'>'+text+'</button>'}
 const btag=(n)=>n.kind==='section'?esc('Section §'+(n.number||'')): n.kind==='chapter'?esc('Chapter '+(n.number||n.chapterNumber||'')):esc(n.number?String(n.kind||'Statement').replaceAll('_',' ')+' '+n.number:n.kind||'Statement');

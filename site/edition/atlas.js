@@ -1,7 +1,7 @@
 import {BASE,makeBoard,clamp,uid,pathOrder,pathChapters,level,dimensions,center,escapeHTML as esc,chapterRange,safeView,pinToBoard as v1Pin} from './atlas/model.js';
 import {rich,sourceCard,sourceURL,indexes,preferredEdges,chapterN,label,pinTrail,pinToBoardV2,domainOf} from './atlas/deep-model.js';
 import {chapterDisplay,replaceBibTokens,normalizeBibText} from './source-labels.js';
-import {boardMenuHTML} from './atlas/board-menu.js?v=discoverability-1';
+import {boardMenuHTML} from './atlas/board-menu.js?v=neon-v5-1';
 export {pinTrail};
 const pinToBoard=(ctx,item)=>ctx.deep?pinToBoardV2(ctx,item):v1Pin(ctx,item);
 export {pinToBoard};

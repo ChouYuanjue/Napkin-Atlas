@@ -1,8 +1,8 @@
-import {clamp,rectHit,rectIntersects,ScreenGrid,lodOf,makeIndex,neighbors,searchItems} from './panorama-model.js?v=panorama-1';
+import {clamp,rectHit,rectIntersects,ScreenGrid,lodOf,makeIndex,neighbors,searchItems} from './panorama-model.js?v=neon-v5-1';
 import {escapeHTML as esc} from './atlas/model.js';
 import {rich,sourceCard,label as nodeLabel,chapterN,indexes,preferredEdges,kindOf} from './atlas/deep-model.js';
 import {sourceBibLabel,chapterDisplay,normalizeBibText,replaceBibTokens} from './source-labels.js';
-const CSS=new URL('./panorama.css?v=panorama-1', import.meta.url),KINDS={theorem:'Theorem',lemma:'Lemma',proposition:'Proposition',corollary:'Corollary',definition:'Definition',example:'Example',remark:'Remark',moral:'Moral',problem:'Problem',sproblem:'Problem ★',dproblem:'Problem †',ques:'Question',exercise:'Exercise',fact:'Fact',claim:'Claim',abuse:'Abuse',step:'Step','remark*':'Remark'};
+const CSS=new URL('./panorama.css?v=neon-v5-1', import.meta.url),KINDS={theorem:'Theorem',lemma:'Lemma',proposition:'Proposition',corollary:'Corollary',definition:'Definition',example:'Example',remark:'Remark',moral:'Moral',problem:'Problem',sproblem:'Problem ★',dproblem:'Problem †',ques:'Question',exercise:'Exercise',fact:'Fact',claim:'Claim',abuse:'Abuse',step:'Step','remark*':'Remark'};
 const label=p=>p.title||[KINDS[p.kind]||p.kind,p.number].filter(Boolean).join(' ')||p.id;
 const b=(act,text,extra='')=>'<button type="button" data-pan="'+esc(act)+'" '+extra+'>'+text+'</button>';
 const statusCycle=['unseen','learning','understood','review'];

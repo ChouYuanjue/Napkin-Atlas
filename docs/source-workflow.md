@@ -165,6 +165,8 @@ never described as locally compiled; no original chapter or mathematical
 figure is replaced by a guessed rendering. No bibliography/web resources
 are opened automatically.
 
+After semantic fragments are complete, S5b derives addressed section display titles from their actual MathML-aware headings, preserving all pre-existing PDF page/level addresses; modules without matching PDF sections keep their original entries. The generated search, notation and problem indexes preserve native MathML and retain TeX as non-displayed search metadata. The original semantic fragments and source anchors remain unchanged.
+
 For incremental re-runs, keep the same `--stage` and inputs, adding
 `--incremental`. The cache keeps hash-addressed Pandoc inputs and TeX render
 fragments, and writes a cache report; an unchanged, verified output can
