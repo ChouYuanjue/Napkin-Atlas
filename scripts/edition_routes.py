@@ -8,6 +8,8 @@ slugs=[('ch-00-sales-pitches' if c['n']==0 else 'ch-'+str(c['n']).zfill(2)+'-'+s
 from lab_registry import read_labs
 labs=[x['id'] for x in read_labs(root)]
 paths=['labs','problems','glossary','about','review','sources','canvas','panorama']+['read/'+s for s in slugs]+['labs/'+s for s in labs]
+from edition_release import freeze
+freeze(root)
 shell=(root/'index.html').read_bytes()
 for p in paths:
  d=root/p;d.mkdir(parents=True,exist_ok=True);(d/'index.html').write_bytes(shell)

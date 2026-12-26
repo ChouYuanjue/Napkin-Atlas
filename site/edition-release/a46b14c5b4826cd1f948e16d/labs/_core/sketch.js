@@ -1,0 +1,15 @@
+// Deterministic SVG mathematical motifs. All artwork uses the live edition tokens.
+const ink='var(--ink-primary)',line='var(--border-strong)',accent='var(--accent-plum)',blue='var(--thm-border)',ok='var(--rem-border)',fill='var(--bg-elevated)';
+const path=(d,stroke=ink,more='')=>'<path d="'+d+'" stroke="'+stroke+'" fill="none" stroke-width="1.6" '+more+'/>';
+const dot=(x,y,r=3,c=accent)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+const axes=()=>path('M13 44H147M80 9V79',line);
+function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+export function sketch(family,id){const seed=hash(id),n=4+seed%4,phase=(seed%53)/12,arr=Array.from({length:n},(_,i)=>i),grid=()=>Array.from({length:5},(_,i)=>path('M20 '+(15+i*14)+'H140M'+(20+i*30)+' 15V71',line)).join('');
+ if(family==='algebra-grid'||family==='matrix-table'){const cols=3+seed%3,rows=3;let s='';for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const marked=((seed>>>((x+y*cols)%32))&1)===1;s+='<rect x="'+(21+x*118/cols)+'" y="'+(14+y*20)+'" width="'+(118/cols-3)+'" height="17" rx="2" stroke="'+line+'" fill="'+(marked?blue:fill)+'"/>';if(!marked)s+=dot(21+x*118/cols+(118/cols-3)/2,22+y*20,(x+y)%2+1,accent)}return s}
+ if(family==='lattice'){let s=grid();for(let i=0;i<6;i++)for(let j=0;j<4;j++)s+=dot(18+i*(21+seed%3)+(j%2)*(seed%7),13+j*(17+(seed>>>4)%4),2.4,(i+j+seed)%3?ink:accent);return s+path('M42 72L'+(94+seed%22)+' 15L141 50Z',blue)}
+ if(family==='topo-loop'||family==='complex-plane'){const r=21+seed%15;return (family==='complex-plane'?axes():'')+'<ellipse cx="80" cy="44" rx="'+(r+16)+'" ry="'+r+'" fill="none" stroke="'+blue+'" stroke-width="1.8"/>'+path('M26 51Q47 '+(4+seed%24)+' 80 45T134 '+(34+seed%23),accent)+dot(80,44,4,ink)+dot(80+r,44,3.5,accent)}
+ if(family==='vector-plane'){const dx=18+seed%32,dy=19+seed%17;return axes()+path('M80 44L'+(80+dx)+' '+(44-dy)+'L'+(36+dx)+' '+(12+seed%11)+'L36 '+(12+seed%11)+'Z',blue)+path('M80 44L'+(80+dx)+' '+(44-dy)+'m-8 1 8-1-3 8M80 44L36 '+(12+seed%11),accent)+dot(80,44,3,ink)}
+ if(family==='graph-diagram'||family==='tree-order'){const pts=arr.map((_,i)=>[23+(i%3)*54+((seed>>>(i*4)%24)&7),13+Math.floor(i/3)*47+((seed>>>((i*4+3)%24))&7)]);let s='';for(let i=1;i<pts.length;i++)s+=path('M'+pts[Math.floor((i-1)/2)].join(' ')+'L'+pts[i].join(' '),line);return s+pts.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="6" stroke="'+(i===seed%pts.length?accent:blue)+'" stroke-width="1.7" fill="'+fill+'"/>').join('')}
+ if(family==='measure-slice'){const count=4+seed%7;return axes()+Array.from({length:count},(_,i)=>{const h=8+52*(0.5+0.5*Math.sin((i+phase)/count*4));return '<rect x="'+(18+i*124/count)+'" y="'+(77-h)+'" width="'+(124/count-1)+'" height="'+h+'" fill="'+(i%2?blue:accent)+'" opacity=".38" stroke="'+blue+'"/>'}).join('')}
+ return axes()+path(Array.from({length:65},(_,i)=>{const x=13+i*2.1,y=44+27*Math.sin(i/11+phase)*(0.4+0.6*i/64);return (i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}).join(''),accent)+dot(38+seed%70,44,3,ok)
+}

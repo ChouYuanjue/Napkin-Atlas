@@ -30,9 +30,14 @@ def dump(path,obj):
 def load(path):return json.loads(path.read_text(encoding='utf8'))
 def app_asset(rel):
  top=rel.split('/')[0]
- return top not in {'books','semantic','downloads',*GENERATED_ROUTES} and rel!='catalog.json' and not rel.startswith('edition/data/') and not rel.startswith('edition/reader-source/') and rel!='edition/atlas/graph.json'
+ return top not in {'books','semantic','downloads','edition-release',*GENERATED_ROUTES} and rel not in {'catalog.json','sw.js'} and not re.fullmatch(r'sw-[0-9a-f]{24}[.]js',rel) and not rel.startswith('edition/data/') and not rel.startswith('edition/reader-source/') and rel!='edition/atlas/graph.json'
 def app_fingerprint(root):
  items=hashes(root/'site',skip=lambda p:not app_asset(p))
+ # The input shell may already point to the last generated release. Its
+ # generated prefix/registration are outputs, not a new application input.
+ from edition_release import canonical_html
+ idx=root/'site/index.html'
+ if idx.is_file():items['index.html']=hashlib.sha256(canonical_html(idx.read_text(encoding='utf8')).encode()).hexdigest()
  for d in ('scripts','docs'):
   for k,v in hashes(root/d).items():items[d+'/'+k]=v
  for n in ('serve.py','README.md','LICENSE','Dockerfile','Dockerfile.builder','compose.yml','upstream.lock.json','.dockerignore','Dockerfile.builder.dockerignore'):

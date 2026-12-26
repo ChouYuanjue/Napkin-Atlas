@@ -1,0 +1,7 @@
+// Shared accessible controls built on the established Reader Lab kit.
+import {h,btn,sel,slider,layout,signalled,fmt} from '../reader-lab-kit.js';
+export {h,btn,sel,slider,layout,signalled,fmt};
+export function segmented(label,choices,value,change){const row=h('div','rl-toggle-row');row.setAttribute('role','group');row.setAttribute('aria-label',label);for(const [id,text] of choices){const b=btn(text,()=>{for(const x of row.children)x.setAttribute('aria-pressed',String(x===b));change(id)});b.setAttribute('aria-pressed',String(id===value));row.append(b)}return row}
+export function transport({play,step,reset}){const row=h('div','rl-tools rl-transport');for(const [text,fn] of [['Play / Pause',play],['Step',step],['Reset',reset]])if(fn)row.append(btn(text,fn));return row}
+export function matrixEditor(matrix,change,label='Matrix'){const table=h('table','rl-qtable'),body=h('tbody');table.setAttribute('aria-label',label);matrix.forEach((row,i)=>{const tr=h('tr');row.forEach((value,j)=>{const td=h('td'),input=h('input');input.type='number';input.step='any';input.value=value;input.setAttribute('aria-label',label+' row '+(i+1)+' column '+(j+1));input.onchange=()=>{if(Number.isFinite(+input.value))change(i,j,+input.value)};td.append(input);tr.append(td)});body.append(tr)});table.append(body);return table}
+export function split(host,description){const frame=layout(host,description);frame.w.classList.add('rl-split');return frame}

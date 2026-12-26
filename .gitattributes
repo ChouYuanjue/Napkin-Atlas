@@ -7,3 +7,6 @@
 *.html text eol=lf
 site/semantic/figures/source-pdf-*.svg text eol=lf
 site/edition/data/embedded-pdf-figures.json text eol=lf
+
+# The generated immutable release namespace is deployed byte-for-byte.
+site/edition-release/** -text !eol -diff linguist-generated=true

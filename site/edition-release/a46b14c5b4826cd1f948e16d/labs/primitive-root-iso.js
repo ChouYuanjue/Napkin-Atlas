@@ -1,0 +1,7 @@
+import {pane,C,circuit,range,mod} from './_core/book-foundations.js';
+export function cycle(p,g){let x=1,values=[];do{values.push(x);x=x*g%p}while(x!==1&&values.length<p);return values}
+export function mount(root,opts){const a=pane(root,opts,'Compare one additive step with multiplication by a candidate generator.',{p:7,g:3,k:0});const s=a.st;
+return a.init(()=>{a.choice('Prime p','p',[5,7,11,13],()=>{s.g=Math.min(s.g,s.p-1);s.k=0});a.slide('Candidate base g','g',1,s.p-1);a.slide('Exponent k','k',0,2*(s.p-1));},()=>{
+ const {p,g,k}=s,n=p-1,orbit=cycle(p,g),left=circuit(n,119,126,73),right=circuit(n,358,126,73),value=orbit[k%orbit.length];
+ a.label([119,21],'Add 1 modulo '+n);a.label([358,21],'Multiply by '+g+' modulo '+p);a.path([...left,left[0]],C[5]);for(let i=0;i<orbit.length;i++)a.line(right[orbit[i]-1],right[orbit[(i+1)%orbit.length]-1],C[1],2);for(let i=0;i<n;i++){for(const [q,l,active,seen] of [[left[i],i,i===k%n,true],[right[i],i+1,i+1===value,orbit.includes(i+1)]]){a.svg('circle',{cx:q[0],cy:q[1],r:12,fill:'var(--paper,var(--bg-surface))',stroke:active?C[0]:seen?C[1]:C[5],'stroke-width':active?3:1});a.label([q[0],q[1]+4],l)}}a.label([119,237],'k ≡ '+(k%n));a.label([358,237],g+'ᵏ ≡ '+value);a.read('1 → '+orbit.slice(1).concat(1).join(' → '),'Period '+orbit.length+' of '+n+'. '+(orbit.length===n?'Every nonzero residue appears: this correspondence is an isomorphism.':'The image is a proper subgroup, so the correspondence is not bijective.'))})}
+export default mount;

@@ -1,0 +1,11 @@
+import {pane,C,TAU,curve,plane,clamp,fmt,pt} from './_core/book-foundations.js';
+export function radial(t,s){const c=Math.cos(TAU*t),z=Math.sin(TAU*t),f=(1-s)/Math.max(Math.abs(c),Math.abs(z))+s;return [f*c,f*z]}
+export const unwrap=t=>((t%1)+1)%1;
+export function mount(root,opts){const a=pane(root,opts,'Move a test point through a map. Does its inverse move continuously too?',{map:'Square ↔ circle',t:.12,s:.45});const s=a.st;let inv=p=>p;
+a.drag((id,p)=>{const [x,y]=inv(p);s.t=s.map==='Open interval ↔ line'?clamp((x+1)/2,.005,.995):unwrap(Math.atan2(y,x)/TAU)});
+return a.init(()=>{a.choice('Map','map',['Square ↔ circle','Open interval ↔ line','Half-open interval → circle']);a.slide('Test position t','t',.001,.999,.001);if(s.map==='Square ↔ circle')a.slide('Morph square to circle','s',0,1,.01)},()=>{
+ const {P,Q}=plane(a,{x:240,y:138,u:s.map==='Open interval ↔ line'?120:80,v:s.map==='Open interval ↔ line'?20:80,grid:true});inv=Q;
+ if(s.map==='Square ↔ circle'){a.path(curve(x=>P(...radial(x,0)),0,1,128),C[5]);a.path(curve(x=>P(...radial(x,1)),0,1),C[5]);a.path(curve(x=>P(...radial(x,s.s)),0,1,160),C[1],2.5);a.handle('point',P(...radial(s.t,s.s)),'Drag test angle');a.read('Source on square: ('+pt(radial(s.t,0))+') → target on circle: ('+pt(radial(s.t,1))+').','Radial rescaling has a continuous inverse in every direction.')}
+ else if(s.map==='Open interval ↔ line'){let x=2*clamp(s.t,.001,.999)-1,y=Math.tan(Math.PI*x/2);a.path(curve(t=>P(t,clamp(Math.tan(Math.PI*t/2),-15,15)),-.99,.99,140),C[1]);a.handle('point',P(x,clamp(y,-5.8,5.8)),'Drag horizontal position');a.read('x = '+fmt(x,3)+'  →  tan(πx/2) = '+fmt(y,4),'Inverse: 2 arctan(y)/π = '+fmt(2*Math.atan(y)/Math.PI,3)+'. As x approaches either endpoint, the image escapes along the real line.')}
+ else {a.path(curve(t=>P(Math.cos(TAU*t),Math.sin(TAU*t)),0,1),C[1]);a.dot(P(1,0),C[3]);a.label(P(1.45,.05),'seam');let t=unwrap(s.t);a.handle('point',P(Math.cos(TAU*t),Math.sin(TAU*t)),'Drag around the seam');a.read('Inverse position t = '+fmt(t,4)+' in [0,1).','Approach the seam clockwise: t → 1. At (1,0), t = 0. The inverse has a jump of 1.') }})}
+export default mount;
