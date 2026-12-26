@@ -245,13 +245,19 @@ DESKTOP_LAYOUT = r"""host => {
     declaredSplit:grid.classList.contains('rl-split')};
   if(style.display!=='grid'||columns.length!==2)return {...basic,applicable:false,reason:'not an actual two-column standalone layout'};
   const details=groups.map(e=>{const nonempty=shown(e)&&([...e.children].some(shown)||!!(e.innerText||'').trim());
-    return {selector:e.classList.contains('rl-tools')?'rl-tools':'rl-sliders',visible:shown(e),nonempty,rect:box(e),gridArea:getComputedStyle(e).gridArea}});
-  const first=details.filter(x=>x.nonempty).sort((a,b)=>a.rect.top-b.rect.top)[0];
+    const actual=[...e.querySelectorAll('button,select,input:not([type=hidden]),textarea,[role=button]')]
+      .filter(x=>shown(x)&&!x.disabled&&x.getAttribute('aria-disabled')!=='true'&&!x.closest('svg,canvas'))
+      .map(x=>({tag:x.tagName,ariaLabel:x.getAttribute('aria-label'),label:x.getAttribute('aria-label')||x.innerText?.trim()||x.closest('label')?.innerText?.trim()||'',rect:box(x)}))
+      .sort((a,b)=>a.rect.top-b.rect.top);
+    return {selector:e.classList.contains('rl-tools')?'rl-tools':'rl-sliders',visible:shown(e),nonempty,rect:box(e),gridArea:getComputedStyle(e).gridArea,actualControls:actual}});
+  const firstGroup=details.filter(x=>x.nonempty).sort((a,b)=>a.rect.top-b.rect.top)[0];
+  const first=details.flatMap(g=>g.actualControls.map(c=>({...c,group:g.selector}))).sort((a,b)=>a.rect.top-b.rect.top)[0];
   const stageRect=box(stage),firstGraphic=[...(stage?.querySelectorAll('svg,canvas,table')||[])].find(shown);
-  const both=shown(stage)&&!!first;
-  const gap=both?Math.abs(stageRect.top-first.rect.top):null;
+  const both=shown(stage)&&!!first&&!!firstGroup;
+  const gap=both?Math.abs(stageRect.top-first.rect.top):null,groupGap=both?Math.abs(stageRect.top-firstGroup.rect.top):null;
   return {...basic,applicable:true,stageRect,firstGraphicRect:box(firstGraphic),
-    controls:details,firstControlGroup:first?.selector||null,firstControlRect:first?.rect||null,deltaCssPx:gap,
+    controls:details,firstControlGroup:first?.group||null,firstControlGroupRect:firstGroup?.rect||null,
+    firstControlRect:first?.rect||null,firstControlLabel:first?.label||null,groupDeltaCssPx:groupGap,deltaCssPx:gap,
     pass:both&&gap<=8};
 }"""
 
@@ -611,7 +617,7 @@ def main():
     audit["transparentRadiusOnlyRestorations"]=sum(r.get("visualRestoreEvidence",{}).get("mode")=="transparent-radius-only" and r.get("visibleResultRestored") for r in results)
     audit["actual375HitChecks"]=sum(x["targetCount"] for r in results if r["width"]==375 for x in r.get("hitTargetAudit",[]))
     audit["undersized375HitChecks"]=sum(len(x["tooSmall"]) for r in results if r["width"]==375 for x in r.get("hitTargetAudit",[]))
-    audit["desktopLayoutPolicy"]="V7-VIS-2: each actual 1280px standalone two-column Reader-Lab grid: |visual stage top - first nonempty visible control group top| <= 8 CSS px at initial, interacted and reloaded states. Unsplit/legacy layouts separately recorded, not counted as passes."
+    audit["desktopLayoutPolicy"]="V7-VIS-2: each actual 1280px standalone two-column Reader-Lab grid: |visual stage top - first actual visible actionable native control top| <= 8 CSS px at initial, interacted and reloaded states; first nonempty visible group rectangle separately recorded. Unsplit/legacy layouts separately recorded, not counted as passes."
     audit["desktopSplitChecks"]=sum(g["applicable"] for r in results for g in r.get("desktopLayout",{}).values())
     audit["desktopSplitFailures"]=sum(g["applicable"] and not g["pass"] for r in results for g in r.get("desktopLayout",{}).values())
     audit["desktopNonSplitChecks"]=sum(not g["applicable"] for r in results for g in r.get("desktopLayout",{}).values())
