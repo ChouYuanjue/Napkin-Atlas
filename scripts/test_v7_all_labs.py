@@ -229,6 +229,36 @@ def bad_hits(targets):
     return [t for t in targets if min(t["width"],t["height"])<44]
 
 
+
+# VIS-2 is a direct geometry gate, not an aesthetic guess. Only actual desktop
+# standalone grids with two nonzero columns are in its denominator.
+DESKTOP_LAYOUT = r"""host => {
+  const grid=host.querySelector('.rl-work');
+  const box=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height}};
+  const shown=e=>{if(!e)return false;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'};
+  if(!grid)return {applicable:false,reason:'no Reader-Lab work grid (legacy/custom layout)'};
+  const style=getComputedStyle(grid),columns=(style.gridTemplateColumns.match(/[\d.]+px/g)||[]).map(parseFloat).filter(x=>x>0);
+  const lead=grid.querySelector(':scope > .rl-description'),stage=grid.querySelector(':scope > .rl-viz'),
+    groups=[...grid.querySelectorAll(':scope > .rl-tools,:scope > .rl-sliders')];
+  const basic={columns,gridTemplateColumns:style.gridTemplateColumns,gridTemplateRows:style.gridTemplateRows,
+    gridTemplateAreas:style.gridTemplateAreas,gridRect:box(grid),leadHidden:!!lead&&!shown(lead),
+    declaredSplit:grid.classList.contains('rl-split')};
+  if(style.display!=='grid'||columns.length!==2)return {...basic,applicable:false,reason:'not an actual two-column standalone layout'};
+  const details=groups.map(e=>{const nonempty=shown(e)&&([...e.children].some(shown)||!!(e.innerText||'').trim());
+    return {selector:e.classList.contains('rl-tools')?'rl-tools':'rl-sliders',visible:shown(e),nonempty,rect:box(e),gridArea:getComputedStyle(e).gridArea}});
+  const first=details.filter(x=>x.nonempty).sort((a,b)=>a.rect.top-b.rect.top)[0];
+  const stageRect=box(stage),firstGraphic=[...(stage?.querySelectorAll('svg,canvas,table')||[])].find(shown);
+  const both=shown(stage)&&!!first;
+  const gap=both?Math.abs(stageRect.top-first.rect.top):null;
+  return {...basic,applicable:true,stageRect,firstGraphicRect:box(firstGraphic),
+    controls:details,firstControlGroup:first?.selector||null,firstControlRect:first?.rect||null,deltaCssPx:gap,
+    pass:both&&gap<=8};
+}"""
+
+def desktop_split_geometry(root):
+    return root.evaluate(DESKTOP_LAYOUT)
+
+
 def read_state(page, slug):
     return page.evaluate(STATE, slug)
 
@@ -385,6 +415,7 @@ def per_lab(page,task,base,out,events):
         host,description=open_route(page,url,slug,width)
         result["description"]=description
         result["pageInitial"]=snapshot(host)
+        if width==1280:result["desktopLayout"]={"initial":desktop_split_geometry(host)}
         result["initialWidth"]=page.evaluate("document.documentElement.scrollWidth")
         if result["initialWidth"]>width:issues.append(f"initial overflow {result['initialWidth']}>{width}")
         if page.evaluate("document.documentElement.dataset.theme")!=theme:issues.append("theme mismatch")
@@ -396,10 +427,15 @@ def per_lab(page,task,base,out,events):
         if result["mutatedWidth"]>width:issues.append(f"mutated overflow {result['mutatedWidth']}>{width}")
         final=read_state(page,slug)
         final_visual=snapshot(host)
+        if width==1280:result["desktopLayout"]["mutated"]=desktop_split_geometry(host)
         navigation_nonce=page.evaluate('window.__v7NavNonce')
         result["persistedBeforeReload"]=parsed(final)
         host,_=open_route(page,url,slug,width)
         again=read_state(page,slug);restored=snapshot(host)
+        if width==1280:
+            result["desktopLayout"]["reloaded"]=desktop_split_geometry(host)
+            for phase,g in result["desktopLayout"].items():
+                if g["applicable"] and not g["pass"]:issues.append(f"VIS-2 desktop split {phase}: stage/control top delta {g.get('deltaCssPx')} CSS px > 8 or missing visible group")
         result['freshDocumentReloaded']=page.evaluate('window.__v7NavNonce')!=navigation_nonce
         if not result['freshDocumentReloaded']:issues.append('route did not produce a fresh document')
         result["persistedAfterReload"]=parsed(again)
@@ -575,6 +611,10 @@ def main():
     audit["transparentRadiusOnlyRestorations"]=sum(r.get("visualRestoreEvidence",{}).get("mode")=="transparent-radius-only" and r.get("visibleResultRestored") for r in results)
     audit["actual375HitChecks"]=sum(x["targetCount"] for r in results if r["width"]==375 for x in r.get("hitTargetAudit",[]))
     audit["undersized375HitChecks"]=sum(len(x["tooSmall"]) for r in results if r["width"]==375 for x in r.get("hitTargetAudit",[]))
+    audit["desktopLayoutPolicy"]="V7-VIS-2: each actual 1280px standalone two-column Reader-Lab grid: |visual stage top - first nonempty visible control group top| <= 8 CSS px at initial, interacted and reloaded states. Unsplit/legacy layouts separately recorded, not counted as passes."
+    audit["desktopSplitChecks"]=sum(g["applicable"] for r in results for g in r.get("desktopLayout",{}).values())
+    audit["desktopSplitFailures"]=sum(g["applicable"] and not g["pass"] for r in results for g in r.get("desktopLayout",{}).values())
+    audit["desktopNonSplitChecks"]=sum(not g["applicable"] for r in results for g in r.get("desktopLayout",{}).values())
     audit["descriptionIndex"]={r["id"]:r["description"] for r in results if r.get("description") and r["theme"]=="paper" and r["width"]==1280}
     audit["photoIndex"]=[{k:r[k] for k in ("id","width","height","theme","screenshot","screenshotSha256")} for r in results if "screenshot" in r]
     math_map={l["id"]:[r["script"] for r in math if l["id"] in r["moduleImports"] and r["status"]=="PASS"] for l in labs}
