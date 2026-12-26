@@ -1,0 +1,17 @@
+import {create,plot,S,line,table,blue,plum,green,hair} from './_core/linear-rep-kit.js';
+const data={
+'Spec ℤ[x]':[
+['(0)','ℚ(x)','ℚ(x)','Generic point',0,0],
+['(2)','𝔽₂(x)','ℤ[x]₍₂₎','Vertical fiber V(2)',0,1],
+['(3)','𝔽₃(x)','ℤ[x]₍₃₎','Vertical fiber V(3)',1,1],
+['(5)','𝔽₅(x)','ℤ[x]₍₅₎','Vertical fiber V(5)',2,1],
+['(x²+1)','ℚ(i)','ℤ[x]₍ₓ²₊₁₎','Horizontal curve V(x²+1)',1,2],
+['(3,x²+1)','𝔽₉','ℤ[x]₍₃,ₓ²₊₁₎','Closed intersection of V(3) and V(x²+1)',1,3],
+['(2,x+1)','𝔽₂','ℤ[x]₍₂,ₓ₊₁₎','Closed point with residue x=1',0,3],
+['(5,x−2)','𝔽₅','ℤ[x]₍₅,ₓ₋₂₎','Closed point with residue x=2',2,3],
+['(5,x+2)','𝔽₅','ℤ[x]₍₅,ₓ₊₂₎','Closed point with residue x=−2',3,3]],
+'Spec k[x]/(x³−5x²) (char 0)':[['(x)','k','k[ε]/ε²','Double point: local length 2; one tangent direction.'],['(x−5)','k','k','Simple point: local length 1; no tangent direction.']],
+'Spec ℤ/60':[['(2)','𝔽₂','ℤ/4','Nonreduced length-two local factor'],['(3)','𝔽₃','𝔽₃','Reduced point'],['(5)','𝔽₅','𝔽₅','Reduced point']],
+'Spec k[x,y]/(xy)':[['(x)','k(y)','k(y)','Generic point of y-axis'],['(y)','k(x)','k(x)','Generic point of x-axis'],['(x,y)','k','(k[x,y]/(xy))₍ₓ,ᵧ₎','Intersection: two tangent directions'],['(x,y−1)','k','k[y]₍ᵧ₋₁₎','Closed point on y-axis'],['(x−1,y)','k','k[x]₍ₓ₋₁₎','Closed point on x-axis']]};
+export {data};
+export function mount(host,opts={}){let keys=Object.keys(data),u=create(host,opts,{scheme:keys[0],p:5},'Mumford’s picture records prime specialization, not Euclidean distance. Choose a fiber, a horizontal curve, or a closed point and inspect its local ring.');let z=u.st;u.choose('Scheme',keys,'scheme',()=>({p:0}));let p=u.num('Prime index','p',0,8);u.draw(()=>{let r=data[z.scheme],i=Math.min(z.p,r.length-1),node=r[i],svg=plot('Spectrum with closed and generic points',500,260);p.querySelector('input').max=r.length-1;p.sync(i);const dot=(x,y,j)=>{const e=S('circle',{cx:x,cy:y,r:16,fill:i===j?green:blue,'fill-opacity':i===j?.65:.2,stroke:i===j?green:blue,tabindex:0,role:'button','aria-label':r[j][0]});e.onclick=()=>u.change({p:j});e.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();u.change({p:j})}};svg.append(e,S('text',{x:x-17,y:y+26},r[j][0]))};if(z.scheme===keys[0]){for(let x of [100,250,400])svg.append(line(x,51,x,231,blue,1.6));svg.append(S('path',{d:'M50 190 Q140 50 250 194 Q350 220 450 194',fill:'none',stroke:plum,'stroke-width':2}));dot(250,29,0);dot(100,80,1);dot(250,80,2);dot(400,80,3);dot(176,125,4);dot(250,194,5);dot(100,165,6);dot(400,194,7);dot(440,204,8)}else if(z.scheme===keys[3]){svg.append(line(250,20,250,240,blue,2),line(70,135,460,135,plum,2));dot(250,55,0);dot(390,135,1);dot(250,135,2);dot(250,208,3);dot(150,135,4)}else{for(let j=0;j<r.length;j++){const x=500*(j+1)/(r.length+1);if(j===0){svg.append(S('ellipse',{cx:x,cy:120,rx:39,ry:26,fill:plum,'fill-opacity':.13,stroke:plum,'stroke-dasharray':'4 3'}),line(x-41,120,x+41,120,plum,2))}dot(x,120,j)}}u.viz.replaceChildren(svg,table(['Prime','Residue field'],r.map(n=>[n[0],n[1]])));u.out.textContent='Selected '+node[0]+'\nκ(p) = '+node[1]+'\nLocal ring = '+node[2]+'\n'+node[3]+(z.scheme===keys[0]&&i===5?'\nx²+1 has no root in 𝔽₃, hence field 𝔽₃[x]/(x²+1) has 9 elements.':'')});return u.result()}export default mount;
