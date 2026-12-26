@@ -242,15 +242,30 @@ def offline(browser,base,v7,out,events,sample=False,diagnose=False):
     assert not (mains&all0),'Cold fixture unexpectedly visited Labs before full download'
     helperpaths={'/edition/labs/'+str(x.relative_to(v7/'edition/labs')).replace('\\','/') for x in (v7/'edition/labs').rglob('*') if x.is_file() and x.suffix in ('.js','.mjs','.css')} - mains
     assert helperpaths<=all0,sorted(helperpaths-all0)
-    settings(p);p.get_by_role('button',name='Download full offline edition',exact=True).click()
+    fontpath='/edition/fonts/jetbrains-mono-latin-wght-normal.woff2'
+    assert fontpath in all0,'JetBrains Mono not in SW CORE'
+    # V6 full-text cache could already contain a fragment but lack its source metadata.
+    fragment='/semantic/ch-1.fragment.html'
+    seeded=p.evaluate("""async path=>{const c=await caches.open('napkin-offline-text-v1');const r=await fetch(path,{headers:{'X-Napkin-Text-Cache':'1'}});await c.put(path,r.clone());return await r.text()}""",fragment)
+    settings(p);p.get_by_text('Cached 0 / 232 modules.',exact=True).wait_for()
+    assert not p.evaluate("async()=>!!(await(await caches.open('napkin-offline-text-v1')).match('/edition/reader-source/ch-1.json'))")
+    p.get_by_role('button',name='Download full offline edition',exact=True).click()
     p.get_by_text('Cached 232 / 232 modules. Full text and Labs are available on this device.',exact=True).wait_for(timeout=180000)
     p.screenshot(path=out/'v7-full-offline-download.png')
     paths=cache_urls(p);offline_set=set(paths.get('napkin-offline-text-v1',[]))
-    expected=set('/semantic/ch-'+str(x['n'])+'.fragment.html' for x in chapters)|mains
-    assert expected<=offline_set,sorted(expected-offline_set)
+    raw={'/edition/reader-source/ch-'+str(x['n'])+'.json' for x in chapters}
+    expected=set('/semantic/ch-'+str(x['n'])+'.fragment.html' for x in chapters)|mains|raw
+    assert len(expected)==361 and expected<=offline_set,sorted(expected-offline_set)
+    assert p.evaluate("async path=>(await(await (await caches.open('napkin-offline-text-v1')).match(path)).text())",fragment)==seeded,'cached V6 fragment was replaced'
+    raw_ok=p.evaluate("""async paths=>{const c=await caches.open('napkin-offline-text-v1');return (await Promise.all(paths.map(async path=>{const r=await c.match(path);return !!(await r.json())}))).every(Boolean)}""",sorted(raw))
+    assert raw_ok
     cut(server);c.set_offline(True)
     # New page (not JS module cache), same browser Cache Storage. Every route truly remounts offline.
     p.close();p=observed_page(c,base,events,'full-offline-remount');go(p,base,'/labs')
+    font=p.evaluate("""async path=>{const r=await fetch(path);return String.fromCharCode(...new Uint8Array(await r.arrayBuffer()).slice(0,4))}""",fontpath)
+    assert font=='wOF2',font
+    source=p.evaluate("fetch('/edition/reader-source/ch-1.json').then(r=>r.json())")
+    assert isinstance(source,dict) and source,'Chapter source metadata unavailable offline'
     checked=[]
     for slug in ('primitive-root-iso','surface-gluing-cw') if diagnose else reg if not sample else LEGACY+('primitive-root-iso','surface-gluing-cw','cayley-hamilton-wedge','cauchy-integral-boundary','lln-skeleton-st-petersburg'):
         spa(p,'/labs/'+slug,'.lab-interactive[data-lab="'+slug+'"]')
@@ -268,7 +283,7 @@ def offline(browser,base,v7,out,events,sample=False,diagnose=False):
     p.locator('.nr-chapter-head').wait_for();assert p.locator('.nr-chapter-head').inner_text()
     p.screenshot(path=out/'v7-offline-reader.png')
     c.close()
-    return {'serverListenerClosedBeforeEachOfflinePhase':True,'coldStartHadNoLabModules':True,'uncachedGracefulNotice':True,'fullOfflineCacheModules':len(expected),'cachedBookFragments':len(chapters),'cachedLabModules':len(reg),'preCachedHelpers':sorted(helperpaths),'offlineRemounted':checked,'offlineReader':True}
+    return {'serverListenerClosedBeforeEachOfflinePhase':True,'coldStartHadNoLabModules':True,'uncachedGracefulNotice':True,'fullOfflineCacheModules':len(chapters)+len(reg),'fullOfflineCacheResources':len(expected),'cachedRawReaderSources':len(raw),'allRawMetadataParseable':raw_ok,'jetBrainsMonoOfflineMagic':font,'v6PartialChapterRepairedWithoutReplacingFragment':True,'cachedBookFragments':len(chapters),'cachedLabModules':len(reg),'preCachedHelpers':sorted(helperpaths),'offlineRemounted':checked,'offlineReader':True}
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--v6-site',type=Path,default=ROOT/'.build-cache/v6-final/site')

@@ -50,15 +50,15 @@ async function exportNotes(ctx){
  download('napkin-notes.zip',zipSync(files),'application/zip')
 }
 function offlineControl(parent,ctx){
- group(parent,'Offline edition');const status=el('p','','muted');status.setAttribute('aria-live','polite');let active=false,paths=[...ctx.catalog.chapters.map(c=>'/semantic/ch-'+c.n+'.fragment.html'),...ctx.labs.map(l=>'/edition/labs/'+l.id+'.js')],total=paths.length;
+ group(parent,'Offline edition');const status=el('p','','muted');status.setAttribute('aria-live','polite');let active=false,paths=[...ctx.catalog.chapters.map(c=>['/semantic/ch-'+c.n+'.fragment.html','/edition/reader-source/ch-'+c.n+'.json']),...ctx.labs.map(l=>['/edition/labs/'+l.id+'.js'])],total=paths.length;
  const save=btn('Download full offline edition',async()=>{
   if(active)return;if(!navigator.onLine){ctx.toast('Reconnect to cache the book.');return}
   active=true;save.disabled=clear.disabled=true;let hits=0,failed=0;
-  try{const cache=await caches.open(OFFLINE_TEXT_CACHE);for(const path of paths){try{if(!await cache.match(path)){const r=await fetch(path,{headers:{'X-Napkin-Text-Cache':'1'}});if(!r.ok)throw Error(String(r.status));await cache.put(path,r.clone())}hits++}catch{failed++}status.textContent='Cached '+hits+' / '+total+' modules…'}status.textContent='Cached '+hits+' / '+total+' modules'+(failed?'. Reconnect to save the remaining modules.':'. Full text and Labs are available on this device.')}catch{status.textContent='Offline edition could not be cached on this device.'}finally{active=false;save.disabled=clear.disabled=false}
+  try{const cache=await caches.open(OFFLINE_TEXT_CACHE);for(const modulePaths of paths){try{for(const path of modulePaths){if(!await cache.match(path)){const r=await fetch(path,{headers:{'X-Napkin-Text-Cache':'1'}});if(!r.ok)throw Error(String(r.status));await cache.put(path,r.clone())}}hits++}catch{failed++}status.textContent='Cached '+hits+' / '+total+' modules…'}status.textContent='Cached '+hits+' / '+total+' modules'+(failed?'. Reconnect to save the remaining modules.':'. Full text and Labs are available on this device.')}catch{status.textContent='Offline edition could not be cached on this device.'}finally{active=false;save.disabled=clear.disabled=false}
  });
  const clear=btn('Clear offline edition cache',async()=>{if(active)return;await caches.delete(OFFLINE_TEXT_CACHE);status.textContent='Cached 0 / '+total+' modules.';ctx.toast('Saved full-edition cache cleared.')});parent.append(status);actions(parent,save,clear);
  if(!('caches'in window)){save.disabled=clear.disabled=true;status.textContent='Offline caching is unavailable in this browser.';return}
- caches.open(OFFLINE_TEXT_CACHE).then(async c=>{let hits=0;for(const path of paths)if(await c.match(path))hits++;if(!active)status.textContent='Cached '+hits+' / '+total+' modules.'}).catch(()=>{if(!active)status.textContent='Offline caching is unavailable in this browser.'})
+ caches.open(OFFLINE_TEXT_CACHE).then(async c=>{let hits=0;for(const modulePaths of paths){const entries=await Promise.all(modulePaths.map(path=>c.match(path)));if(entries.every(Boolean))hits++}if(!active)status.textContent='Cached '+hits+' / '+total+' modules.'}).catch(()=>{if(!active)status.textContent='Offline caching is unavailable in this browser.'})
 }
 
 export async function openTools(ctx,options,save){
