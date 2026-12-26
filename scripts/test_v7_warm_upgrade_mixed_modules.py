@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from http.server import ThreadingHTTPServer
 from urllib.parse import urlsplit
-import argparse, functools, hashlib, importlib.util, io, json, os, socket, threading, time
+import argparse, functools, hashlib, importlib.util, io, json, os, re, socket, threading, time
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('serve',ROOT/'serve.py')
@@ -70,6 +70,11 @@ def control(p):
 def wait_boot(p):
     p.wait_for_function("window.napkinReady===true || !!document.querySelector('.error-panel')",timeout=25000)
     return bool(p.evaluate('window.napkinReady===true'))
+def spa(p,route,selector):
+    p.evaluate("route=>{history.pushState(null,'',route);dispatchEvent(new PopStateEvent('popstate'))}",route)
+    p.locator(selector).first.wait_for(state='attached',timeout=25000)
+def cached_assets(p):
+    return p.evaluate("""async()=>Object.fromEntries(await Promise.all((await caches.keys()).map(async k=>[k,(await(await caches.open(k)).keys()).map(r=>new URL(r.url).pathname)])))""")
 def setup(ctx,base,oldver):
     p=ctx.new_page()
     open_page(p,base,'/labs/dihedral-cayley')
@@ -80,17 +85,24 @@ def setup(ctx,base,oldver):
     p.wait_for_function("""()=>new Promise(r=>{const q=indexedDB.open('napkin_workspace_v1',2);q.onsuccess=()=>{const db=q.result,t=db.transaction('settings'),f=t.objectStore('settings').get('lab:dihedral-cayley');t.oncomplete=()=>{db.close();r(!!f.result?.d)}}})""")
     lab=idb(p,'get','settings','lab:dihedral-cayley')
     idb(p,'put','annotations','repro-warm-note',NOTE)
-    open_page(p,base,'/')
+    # The first page can mount before SW claim; a true controlled reload caches the actual lab module.
+    open_page(p,base,'/labs/dihedral-cayley')
+    p.locator('.lab-interactive button[data-op="r"]').wait_for()
+    spa(p,'/read/ch-01-groups','.nr-chapter-head')
+    p.wait_for_function("performance.getEntriesByType('resource').some(e=>e.name.includes('reader-source/ch-1.json'))",timeout=15000)
+    spa(p,'/','.at-stage .at-field')
     keys=p.evaluate("caches.keys()")
     assert any(str(oldver) in x for x in keys),keys
     old_exports=p.evaluate("async()=>Object.keys(await import('/edition/labs.js'))")
-    return p,lab,keys,old_exports
+    return p,lab,keys,old_exports,cached_assets(p)
 def scenario(browser,old,new,mode,out,oldver=6,strict=False):
     server=Server(old,new,mode);t=threading.Thread(target=server.serve_forever,daemon=True);t.start();base=f'http://127.0.0.1:{server.server_port}'
     ctx=browser.new_context(viewport={'width':1280,'height':800});record={'mode':mode,'oldVersion':oldver};errs=[];responses=[];requests=[]
     try:
-        p,lab,keys,old_exports=setup(ctx,base,oldver)
-        record.update(oldLabState=lab,oldCacheKeys=keys,oldExports=old_exports)
+        p,lab,keys,old_exports,old_cached=setup(ctx,base,oldver)
+        old_warm=[x for urls in old_cached.values() for x in urls if x.endswith(('labs/dihedral-cayley.js','semantic/ch-1.fragment.html','reader-source/ch-1.json'))]
+        record.update(oldLabState=lab,oldCacheKeys=keys,oldExports=old_exports,oldWarmRepresentativeAssets=old_warm)
+        assert any(x.endswith('labs/dihedral-cayley.js') for x in old_warm) and any(x.endswith('reader-source/ch-1.json') for x in old_warm),old_warm
         p.on('pageerror',lambda e:errs.append({'type':'pageerror','text':str(e)}))
         p.on('console',lambda e:errs.append({'type':'console','text':e.text,'location':e.location}) if e.type=='error' else None)
         p.on('requestfailed',lambda r:requests.append({'url':r.url,'error':r.failure}))
@@ -107,7 +119,17 @@ def scenario(browser,old,new,mode,out,oldver=6,strict=False):
         record['exactError']=ERR in record['bodyExcerpt'] or any(ERR in e['text'] for e in errs)
         record['actualAtlas']=p.locator('.at-stage .at-field').count()==1 and p.locator('.at-islands [data-node]').count()>0
         record['actualAtlasNodes']=p.locator('.at-islands [data-node]').count()
+        record['legacyPoisonRequestsAfterSwitch']=[r for r in server.events if r['version']==7 and r['mode']!='normal']
         record['visibleErrorPanels']=p.locator('.error-panel:visible').count()
+        record['loadedReleaseModules']=p.evaluate("()=>performance.getEntriesByType('resource').map(x=>new URL(x.name).pathname).filter(x=>x.startsWith('/edition-release/')&&x.endsWith('.js'))")
+        record['loadedNamespace']=p.evaluate("()=>[...document.querySelectorAll('script[src]')].map(x=>x.getAttribute('src')).find(x=>x?.startsWith('/edition-release/')&&x.includes('shell.js')) || performance.getEntriesByType('resource').map(x=>new URL(x.name).pathname).find(x=>x.startsWith('/edition-release/')&&x.endsWith('/shell.js'))")
+        if strict:
+            expected=re.search(r'/edition-release/[a-f0-9]+/shell\.js',(new/'index.html').read_text(encoding='utf-8'))
+            assert expected and record['loadedNamespace'] and expected.group() in record['loadedNamespace'],(record['loadedNamespace'],expected)
+            ns=expected.group().rsplit('/',1)[0]+'/'
+            for name in ('shell.js','labs.js','atlas.js'):
+                assert ns+name in record['loadedReleaseModules'],(name,record['loadedReleaseModules'])
+            assert not record['legacyPoisonRequestsAfterSwitch'],record['legacyPoisonRequestsAfterSwitch']
         record['warmCacheKeys']=p.evaluate("caches.keys()")
         record['notesExact']=idb(p,'get','annotations','repro-warm-note')==NOTE
         record['labStateExact']=idb(p,'get','settings','lab:dihedral-cayley')==lab
@@ -126,9 +148,22 @@ def scenario(browser,old,new,mode,out,oldver=6,strict=False):
             p.screenshot(path=out/f'warm-{oldver}-{mode}-actual-canvas.png')
         # For successful regular upgrade, test an actual controlled full-offline warm reload after V7 activation.
         if mode=='normal' and record['ready']:
+            if strict:
+                spa(p,'/read/ch-01-groups','.nr-chapter-head')
+                p.wait_for_function("performance.getEntriesByType('resource').some(e=>e.name.includes('reader-source/ch-1.json'))",timeout=15000)
+                raw_url=p.evaluate("()=>performance.getEntriesByType('resource').map(e=>e.name).filter(x=>x.includes('reader-source/ch-1.json')).at(-1)")
+                raw_online=p.evaluate("u=>fetch(u).then(r=>r.json())",raw_url)
+                spa(p,'/labs/dihedral-cayley','.lab-interactive button[data-op="r"]')
+                assert idb(p,'get','settings','lab:dihedral-cayley')==lab
+                spa(p,'/','.at-stage .at-field')
+            root_html=(new/'index.html').read_text(encoding='utf-8')
+            worker=re.search(r'/sw-[A-Za-z0-9]+\.js',root_html)
+            if strict and worker:
+                p.wait_for_function("expected=>navigator.serviceWorker.controller?.scriptURL.endsWith(expected)",arg=worker.group(),timeout=45000)
+                record['activeReleaseWorker']=p.evaluate('navigator.serviceWorker.controller.scriptURL')
             p.evaluate("async()=>{await(await navigator.serviceWorker.getRegistration()).update()}")
             p.wait_for_function("navigator.serviceWorker.getRegistration().then(r=>!r.installing&&!r.waiting&&r.active?.state==='activated')",timeout=30000)
-            p.wait_for_function("caches.keys().then(k=>k.some(x=>x.includes('canvas-7')))",timeout=30000)
+            if not strict:p.wait_for_function("caches.keys().then(k=>k.some(x=>x.includes('canvas-7')))",timeout=30000)
             server.shutdown();server.server_close();ctx.set_offline(True)
             try:
                 open_page(p,base,'/',ready=False);record['fullOfflineWarmReady']=wait_boot(p)
@@ -137,6 +172,16 @@ def scenario(browser,old,new,mode,out,oldver=6,strict=False):
                 record['offlineNotesExact']=idb(p,'get','annotations','repro-warm-note')==NOTE
                 record['offlineLabStateExact']=idb(p,'get','settings','lab:dihedral-cayley')==lab
                 p.screenshot(path=out/f'warm-{oldver}-{mode}-offline.png')
+                if strict:
+                    spa(p,'/read/ch-01-groups','.nr-chapter-head')
+                    result=p.evaluate("u=>fetch(u).then(r=>r.json())",raw_url)
+                    record['offlineReaderSourceExact']=result==raw_online
+                    record['offlineReaderChapter']=p.locator('.nr-chapter-head').inner_text()[:120]
+                    p.screenshot(path=out/f'warm-{oldver}-offline-reader-source.png')
+                    spa(p,'/labs/dihedral-cayley','.lab-interactive button[data-op="r"]')
+                    record['offlineLabMounted']=p.locator('.lab-interactive svg').count()>0
+                    record['offlineLabStateExact']=idb(p,'get','settings','lab:dihedral-cayley')==lab
+                    p.screenshot(path=out/f'warm-{oldver}-offline-cached-lab.png')
             except Exception as e:record['offlineException']=repr(e)
         return record
     except Exception as e:
@@ -158,7 +203,7 @@ def run(old,new,out,modes,oldver,strict=False):
                 (out/'warm-upgrade-audit.json').write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
             b.close()
         if strict:
-            assert all(r.get('ready') and r.get('actualAtlas') and r.get('galleryCount')==103 and not r.get('visibleErrorPanels') and not r.get('exactError') and r.get('notesExact') and r.get('labStateExact') and not r.get('harnessException') and (r['mode']!='normal' or (r.get('fullOfflineWarmReady') and r.get('fullOfflineActualAtlas') and r.get('offlineNotesExact') and r.get('offlineLabStateExact') and not r.get('fullOfflineExactError'))) for r in data['scenarios']),data
+            assert all(r.get('ready') and r.get('actualAtlas') and r.get('galleryCount')==103 and not r.get('visibleErrorPanels') and not r.get('exactError') and r.get('notesExact') and r.get('labStateExact') and not r.get('harnessException') and (r['mode']!='normal' or (r.get('fullOfflineWarmReady') and r.get('fullOfflineActualAtlas') and r.get('offlineNotesExact') and r.get('offlineLabStateExact') and r.get('offlineReaderSourceExact') and r.get('offlineLabMounted') and not r.get('fullOfflineExactError'))) for r in data['scenarios']),data
     finally:(out/'warm-upgrade-audit.json').write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
 if __name__=='__main__':
     a=argparse.ArgumentParser()
