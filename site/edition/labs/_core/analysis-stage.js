@@ -15,7 +15,10 @@ export function rect(v,x,y,w,h,color=C.accent,opacity=.35){v.append(S('rect',{x,
 export function stage(host,opts,{state,description,title,controls,paint,drag,height=270}){
  const {w,tools,viz,sliders,out}=layout(host,description),v=plot(title,540,height);viz.append(v);v.style.overflow='hidden';out.setAttribute('aria-live','polite');w.dataset.mode=opts.mode||'page';let alive=true,bindings=[],dragId=null;
  const snap=()=>structuredClone(state);
- function targets(){const width=v.getBoundingClientRect().width;if(!width)return;for(const e of v.querySelectorAll('[data-drag]')){e.setAttribute('r',Math.max(23,44*540/width));v.append(e)}}const ro=typeof ResizeObserver==='function'?new ResizeObserver(targets):null;ro?.observe(v);function repaint(report=true,refresh=false){if(!alive)return;if(refresh)build();for(const b of bindings)b();v.replaceChildren();out.textContent=paint(v,state,change);targets();if(report)opts.onStateChange?.(snap())}
+ // The integrated mount owns CSS-size normalization; this stage declares a stable r=23.
+ // Standalone fixtures retain the same CTM-based 45 CSS-pixel target diameter.
+ const integrated=host.classList.contains('lab-interactive');
+ function targets(){const m=integrated?null:v.getScreenCTM(),scale=m?Math.min(Math.hypot(m.a,m.b),Math.hypot(m.c,m.d)):0;for(const e of v.querySelectorAll('[data-drag]')){if(!integrated&&Number.isFinite(scale)&&scale>0)e.setAttribute('r',String(Math.max(23,Math.ceil(22.5/scale))));v.append(e)}}const ro=!integrated&&typeof ResizeObserver==='function'?new ResizeObserver(targets):null;ro?.observe(v);function repaint(report=true,refresh=false){if(!alive)return;if(refresh)build();for(const b of bindings)b();v.replaceChildren();out.textContent=paint(v,state,change);targets();if(report)opts.onStateChange?.(snap())}
  function change(fn,refresh=false){fn();repaint(true,refresh)}
  function build(){const focused=w.ownerDocument.activeElement?.getAttribute('aria-label');tools.replaceChildren();sliders.replaceChildren();bindings=[];const ui={
  select:(name,items,value,set)=>{const a=sel(name,items.map(q=>Array.isArray(q)?q:[q,q]),value,z=>change(()=>set(z),true));const el=a.querySelector('select');el.style.minHeight='44px';el.style.maxWidth='100%';tools.append(a);return el},
