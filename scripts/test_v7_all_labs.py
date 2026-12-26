@@ -54,8 +54,18 @@ STATE = """async id => {
 RENDER = r"""root => {
   const vis=e=>e.getClientRects().length>0 && getComputedStyle(e).visibility!=='hidden';
   const norm=s=>String(s??'').replace(/\s+/g,' ').trim();
-  function markup(e){
+  const hitSelector='circle[fill="transparent"]:is([data-drag],[data-point],[data-pick])';
+  function exactInvisibleHit(e){
+    if(!e.matches(hitSelector))return false;
+    const cs=getComputedStyle(e),zero=c=>c==='none'||c==='transparent'||/^rgba\([^)]*,\s*0(?:\.0+)?\s*\)$/.test(c);
+    return (zero(cs.fill)||Number(cs.fillOpacity)===0) &&
+      (zero(cs.stroke)||Number(cs.strokeOpacity)===0||parseFloat(cs.strokeWidth)===0);
+  }
+  function markup(e,visibleOnly=false){
     const c=e.cloneNode(true);
+    if(visibleOnly){const actual=[e,...e.querySelectorAll('*')],copy=[c,...c.querySelectorAll('*')];
+      for(let i=0;i<actual.length;i++)if(exactInvisibleHit(actual[i]))copy[i].setAttribute('r','0')}
+
     const ids=new Map();
     for(const t of [c,...c.querySelectorAll('[id]')])if(t.id){ids.set(t.id,'v7id'+ids.size);t.id=ids.get(t.id)}
     for(const t of [c,...c.querySelectorAll('*')])for(const a of [...t.attributes]){
@@ -65,15 +75,22 @@ RENDER = r"""root => {
     }
     return c.outerHTML;
   }
-  let graphics=[...root.querySelectorAll('svg,canvas,table')].filter(vis).map(e=>
-    e.tagName.toLowerCase()==='canvas' ? ['canvas',e.width,e.height,e.toDataURL()] : ['markup',markup(e)]);
+  const graphicEls=[...root.querySelectorAll('svg,canvas,table')].filter(vis);
+  const getGraphic=(e,visibleOnly)=>e.tagName.toLowerCase()==='canvas'?['canvas',e.width,e.height,e.toDataURL()]:['markup',markup(e,visibleOnly)];
+  let graphics=graphicEls.map(e=>getGraphic(e,false)),normalizedGraphics=graphicEls.map(e=>getGraphic(e,true));
+  const targets=[...root.querySelectorAll(hitSelector)].filter(vis).map(e=>{
+    const box=e.getBoundingClientRect();
+    return {key:[e.getAttribute('data-drag'),e.getAttribute('data-point'),e.getAttribute('data-pick'),e.getAttribute('aria-label'),e.getAttribute('cx'),e.getAttribute('cy')],
+      r:Number(e.getAttribute('r')),width:box.width,height:box.height,invisible:exactInvisibleHit(e),
+      fill:getComputedStyle(e).fill,stroke:getComputedStyle(e).stroke};
+  });
   let outputs=[...root.querySelectorAll('.rl-output,.gl-readout,.lab-note,.rl-viz,pre,[role=status],output:not(.rl-slide output),.rl-result,.lab-result')].filter(vis).map(e=>norm(e.innerText||e.textContent));
   const controls=[...root.querySelectorAll('input,select,button,[role=button]')].filter(vis).map(e=>[
     e.tagName,e.getAttribute('aria-label')||norm(e.innerText||e.textContent),
     e.tagName==='BUTTON'?e.getAttribute('aria-pressed'):e.value??e.getAttribute('aria-pressed'),
     e.checked??null,e.disabled??null]);
   const direct=[...root.querySelectorAll('p,div,section')].filter(e=>vis(e)&&!e.closest('label,button,select,input,.rl-description,.gl-caption,.gl-controls,.rl-tools,.rl-sliders,.rl-toggle-row')&&!e.querySelector('svg,canvas,table,button,select,input,p,div,section')).map(e=>norm(e.innerText||e.textContent)).filter(Boolean);
-  return {graphics,outputs,direct,controls,visibleText:norm(root.innerText).slice(0,6000)};
+  return {graphics,normalizedGraphics,targets,outputs,direct,controls,visibleText:norm(root.innerText).slice(0,6000)};
 }"""
 CANDIDATES = r"""root => {
   const query='select,input[type=range],input[type=number],input[type=checkbox],input[type=radio],input:not([type]),input[type=text],button,svg [role=button],svg [data-drag],svg [data-point],svg [data-pick]';
@@ -171,13 +188,45 @@ def sem(s):
 
 
 def snapshot(root):
+    # Let the actual ResizeObserver/MutationObserver settle across two live
+    # animation frames, rather than sampling an intermediate layout.
+    root.evaluate("async e=>{await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))}")
     r = root.evaluate(RENDER)
     return {"resultHash": digest({k: r[k] for k in ("graphics", "outputs", "direct")}),
+            "visibleResultHash": digest({"graphics":r["normalizedGraphics"],"outputs":r["outputs"],"direct":r["direct"]}),
+            "transparentHitTargets": r["targets"],
             "controlsHash": digest(r["controls"]),
             "text": r["outputs"][:8] + r["direct"][:8],
             "visibleText": r["visibleText"],
             "graphicCount": len(r["graphics"]),
             "controlCount": len(r["controls"])}
+
+
+def compare_visible(before,after):
+    if before["resultHash"]==after["resultHash"]:
+        return {"mode":"exact-raw-geometry","pass":True}
+    # Neon ruling: permit ONLY an invisible hit circle radius difference
+    # of at most one SVG unit, with the centers and every visible element,
+    # state, controls and >=44 CSS px boxes independently verified.
+    a,b=before["transparentHitTargets"],after["transparentHitTargets"]
+    differences=[]
+    if before["visibleResultHash"]!=after["visibleResultHash"]:
+        return {"mode":"visible-math-difference","pass":False}
+    if len(a)!=len(b) or not a:
+        return {"mode":"target-count-mismatch","pass":False}
+    for first,second in zip(a,b):
+        if first["key"]!=second["key"] or not first["invisible"] or not second["invisible"]:
+            return {"mode":"nontransparent-or-center-difference","pass":False}
+        delta=abs(first["r"]-second["r"])
+        if delta>1 or min(first["width"],first["height"],second["width"],second["height"])<44:
+            return {"mode":"outside-neon-radius-or-hit-size-bound","pass":False,
+                    "before":first,"after":second,"radiusDelta":delta}
+        if delta:differences.append({"key":first["key"],"radiusBefore":first["r"],"radiusAfter":second["r"],"radiusDelta":delta,
+                "bboxBefore":[first["width"],first["height"]],"bboxAfter":[second["width"],second["height"]]})
+    return {"mode":"transparent-radius-only","pass":bool(differences),"differences":differences,
+            "visibleGeometryHash":before["visibleResultHash"]}
+def bad_hits(targets):
+    return [t for t in targets if min(t["width"],t["height"])<44]
 
 
 def read_state(page, slug):
@@ -270,16 +319,19 @@ def mutate_twice(page, root, slug):
             after=read_state(page,slug)
         current = snapshot(root)
         has_state = after is not None and sem(after)!=sem(before)
-        has_result = current["resultHash"]!=visual["resultHash"]
+        has_result = current["visibleResultHash"]!=visual["visibleResultHash"]
         if has_state and has_result:
             steps.append({"label":c["label"],"kind":c["kind"],
                           "previousState":parsed(before),"state":parsed(after),
                           "beforeResultHash":visual["resultHash"],"resultHash":current["resultHash"],
+                          "beforeVisibleResultHash":visual["visibleResultHash"],"visibleResultHash":current["visibleResultHash"],
+                          "hitsBefore":visual["transparentHitTargets"],"hitsAfter":current["transparentHitTargets"],
                           "observedOutput":current["text"][:4]})
             if len(steps)>=2:
                 return steps,attempts
         else:
-            attempts.append({"label":c["label"],"kind":c["kind"],"stateChanged":has_state,"observableResultChanged":has_result})
+            attempts.append({"label":c["label"],"kind":c["kind"],"stateChanged":has_state,"observableResultChanged":has_result,
+                             "hitsBefore":visual["transparentHitTargets"],"hitsAfter":current["transparentHitTargets"]})
     return steps,attempts
 
 
@@ -352,8 +404,25 @@ def per_lab(page,task,base,out,events):
         if not result['freshDocumentReloaded']:issues.append('route did not produce a fresh document')
         result["persistedAfterReload"]=parsed(again)
         result["stateRestored"]=final is not None and sem(again)==sem(final)
-        result["visibleResultRestored"]=restored["resultHash"]==final_visual["resultHash"]
         result["controlValuesRestored"]=restored["controlsHash"]==final_visual["controlsHash"]
+        result["rawResultRestored"]=restored["resultHash"]==final_visual["resultHash"]
+        result["visualRestoreEvidence"]=compare_visible(final_visual,restored)
+        result["visibleResultRestored"]=result["visualRestoreEvidence"]["pass"] and (result["visualRestoreEvidence"]["mode"]!="transparent-radius-only" or result["stateRestored"] and result["controlValuesRestored"])
+        result["restoredHitTargets"]=restored["transparentHitTargets"]
+        result["finalHitTargets"]=final_visual["transparentHitTargets"]
+        result["hitTargetAudit"]=[]
+        checks=[("initial",result["pageInitial"]["transparentHitTargets"]),("mutated",final_visual["transparentHitTargets"]),("reloaded",restored["transparentHitTargets"])]
+        for i,entry in enumerate([*steps,*attempts]):
+            for when in ("Before","After"):
+                if "hits"+when in entry:checks.append((f"interaction-{i+1}-{entry['label']}-{when.lower()}",entry["hits"+when]))
+        for label,targets in checks:
+            if not targets:continue
+            too_small=bad_hits(targets)
+            result["hitTargetAudit"].append({"stage":label,"targetCount":len(targets),
+                "minWidth":min(t["width"] for t in targets),"minHeight":min(t["height"] for t in targets),"tooSmall":too_small})
+        if width==375:
+            offending=[x for x in result["hitTargetAudit"] if x["tooSmall"]]
+            if offending:issues.append(f"transparent SVG hit targets under 44 CSS px in {len(offending)} actual state(s)")
         result["restoredOutput"]=restored["text"][:5]
         result["restoredWidth"]=page.evaluate("document.documentElement.scrollWidth")
         if not result["stateRestored"]:issues.append("real IndexedDB persisted state did not survive route reload")
@@ -488,7 +557,7 @@ def main():
             "plannedCases":len(tasks),"mode":"explicit debug subset" if args.only or args.primary_only or args.skip_math else "complete",
             "networkPolicy":"Service worker blocked for this network-observable runtime gate; offsite HTTP(S) requests trapped and recorded; real offline SW covered by gate 4.2(4).",
             "mathReceipts":math,"testScope":"Real routes, real browser input, exact IndexedDB reload, actual mountLab snapshot and resource probe. Detached subtree-local handlers are recorded but are not external live subscriptions.",
-            "results":[]}
+            "hitTargetPolicy":"Neon acceptance-edge ruling: actual 375px transparent hit circles measured upon load, every attempted and accepted control interaction, and reload; CSS width and height >=44. Only verified invisible hit-circle radius deltas <=1 SVG unit may be excluded from visible-output equality; all centers, other SVG markup, visible math, controls and persisted state must match.", "results":[]}
     output=out/"v7-all-103-labs-audit.json"
     def save():
         temp=output.with_suffix(".json.tmp");temp.write_text(json.dumps(audit,ensure_ascii=False,indent=2),encoding="utf8");temp.replace(output)
@@ -503,6 +572,9 @@ def main():
     audit["passedCases"]=sum(r["status"]=="PASS" for r in results)
     audit["failedCases"]=len(results)-audit["passedCases"]
     audit["genuineControlMutations"]=sum(len(r.get("controlMutations",[])) for r in results)
+    audit["transparentRadiusOnlyRestorations"]=sum(r.get("visualRestoreEvidence",{}).get("mode")=="transparent-radius-only" and r.get("visibleResultRestored") for r in results)
+    audit["actual375HitChecks"]=sum(x["targetCount"] for r in results if r["width"]==375 for x in r.get("hitTargetAudit",[]))
+    audit["undersized375HitChecks"]=sum(len(x["tooSmall"]) for r in results if r["width"]==375 for x in r.get("hitTargetAudit",[]))
     audit["descriptionIndex"]={r["id"]:r["description"] for r in results if r.get("description") and r["theme"]=="paper" and r["width"]==1280}
     audit["photoIndex"]=[{k:r[k] for k in ("id","width","height","theme","screenshot","screenshotSha256")} for r in results if "screenshot" in r]
     math_map={l["id"]:[r["script"] for r in math if l["id"] in r["moduleImports"] and r["status"]=="PASS"] for l in labs}
