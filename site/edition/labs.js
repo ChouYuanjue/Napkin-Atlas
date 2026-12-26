@@ -1,5 +1,6 @@
 import {labs,labById} from './labs/registry.js';
 import {labSketch} from './lab-sketches.js';
+import {normalizeHitTargets} from './labs/_core/plot.js';
 export {labs,labById};
 const el=(t,text,c)=>{const n=document.createElement(t);if(text!=null)n.textContent=text;if(c)n.className=c;return n},
  link=(t,url,c)=>{const x=el('a',t,c);x.href=url;return x},
@@ -11,15 +12,15 @@ export const domainGroups=['Foundations','Algebra & Groups','Quantum','Analysis 
 export const domainLabel=g=>({Foundations:'Foundations (I–III)','Algebra & Groups':'Algebra & Groups (IV–VI)',Quantum:'Quantum (VII)','Analysis & Measure':'Analysis & Measure (VIII–XI)','Geometry & Riemann':'Geometry & Riemann (XII–XIII)','Number Theory':'Number Theory (XIV–XV)','Topology & Categories':'Topology & Categories (XVI–XVIII)','Algebraic Geometry':'Algebraic Geometry (XIX–XX)','Set Theory & Logic':'Set Theory & Logic (XXI–XXII, App. E)'}[g]||g);
 export const sectionURL=(ctx,l)=>ctx.chapterURL(l.chapters[0],l.sectionAnchor||'');
 export function mountLab(root,id,opts={}){
- let disposed=false,clean;const lab=labById(id);if(!lab){root.replaceChildren(el('p','Laboratory not found.'));return()=>{}}
+ let disposed=false,clean,stopHitTargets;const lab=labById(id);if(!lab){root.replaceChildren(el('p','Laboratory not found.'));return()=>{}}
  root.classList.add('napkin-lab');const host=el('div',null,'lab-interactive');root.replaceChildren(host);host.dataset.lab=id;host.dataset.mode=opts.mode==='inline'?'inline':['board','widget','canvas'].includes(opts.mode)?'board':'page';host.setAttribute('aria-label',lab.title);
  // Legacy modules keep their own ABI; new named modules receive the V7 ABI.
- import('./labs/'+id+'.js').then(m=>{if(disposed)return;const mount=m.mount||m.default;let mounting=true;const onStateChange=value=>{if(!disposed&&!mounting)opts.onStateChange?.(value)};clean=mount(host,m.mount?{...opts,mode:host.dataset.mode,onStateChange}:{...opts,onStateChange});if(m.mount)host.querySelector('.rl-work')?.classList.add('rl-split');mounting=false}).catch(err=>{
+ import('./labs/'+id+'.js').then(m=>{if(disposed)return;const mount=m.mount||m.default;let mounting=true;const onStateChange=value=>{if(!disposed&&!mounting)opts.onStateChange?.(value)};clean=mount(host,m.mount?{...opts,mode:host.dataset.mode,onStateChange}:{...opts,onStateChange});if(m.mount)host.querySelector('.rl-work')?.classList.add('rl-split');mounting=false;stopHitTargets=normalizeHitTargets(host)}).catch(err=>{
   if(disposed)return;
   if(!navigator.onLine||/fetch|network|load failed|importing a module/i.test(String(err?.message))){const notice=el('div',null,'lab-offline');notice.append(el('strong',"This lab hasn't been cached offline yet."),el('p','Reconnect or use Settings → Download full offline edition.'));host.replaceChildren(notice)}
   else {host.replaceChildren(el('p','The laboratory could not load.'));console.error(err)}
  });
- const dispose=()=>{if(disposed)return;disposed=true;if(typeof clean==='function')clean();else clean?.dispose?.()};dispose.snapshot=()=>typeof clean?.snapshot==='function'?clean.snapshot():null;return dispose
+ const dispose=()=>{if(disposed)return;disposed=true;stopHitTargets?.();if(typeof clean==='function')clean();else clean?.dispose?.()};dispose.snapshot=()=>typeof clean?.snapshot==='function'?clean.snapshot():null;return dispose
 }
 function galleryCard(ctx,l,saved){const card=el('article',null,'lab-card');const head=el('div',null,'lab-card-head');head.append(el('small',chapterRange(l)+' · '+l.bookRef,'lab-ref'));if(saved.has(l.id))head.append(el('span','Saved','lab-saved'));card.append(labSketch(l.id,'lab-card-thumb'),head,el('h2',l.title),el('p',l.tagline));const foot=el('div',null,'lab-card-footer');foot.append(link('Open Lab','/labs/'+l.id,'lab-go'),link('Read '+chapterRange(l),sectionURL(ctx,l)));card.append(foot);return card}
 export async function mountGallery(root,ctx){
