@@ -344,7 +344,7 @@ export const labs = [
         "anchor": "completeness"
       }
     },
-    "bookRef": "§6.2 · Prob. 6.5",
+    "bookRef": "§6.2 · Problem 6A",
     "tagline": "Compare a complete contraction space with a Cauchy sequence whose limit is missing.",
     "description": "Compare a complete contraction space with a Cauchy sequence whose limit is missing.",
     "keywords": [
@@ -367,7 +367,8 @@ export const labs = [
       "sequence",
       "whose",
       "limit",
-      "missing"
+      "missing",
+      "§6.2 · Problem 6A"
     ],
     "sketchFamily": "curve-plot",
     "legacy": false,
@@ -694,7 +695,7 @@ export const labs = [
         "anchor": "dual-space"
       }
     },
-    "bookRef": "§11.1–11.3",
+    "bookRef": "§11.1–11.4",
     "tagline": "Read a vector through a functional, then test what changes when the basis changes.",
     "description": "Read a vector through a functional, then test what changes when the basis changes.",
     "keywords": [
@@ -715,7 +716,8 @@ export const labs = [
       "through",
       "functional",
       "changes",
-      "basis"
+      "basis",
+      "§11.1–11.4"
     ],
     "sketchFamily": "vector-plane",
     "legacy": false,
@@ -3456,7 +3458,7 @@ export const labs = [
         "anchor": "fusing-paths-together"
       }
     },
-    "bookRef": "§65.1–65.2 · Prob. 65.4",
+    "bookRef": "§65.1–65.2 · Problem 65D",
     "tagline": "Read a loop as a word around the nails; removing a nail kills its generator.",
     "description": "Read a loop as a word around the nails; removing a nail kills its generator.",
     "keywords": [
@@ -3479,7 +3481,8 @@ export const labs = [
       "nails",
       "removing",
       "kills",
-      "generator"
+      "generator",
+      "§65.1–65.2 · Problem 65D"
     ],
     "sketchFamily": "topo-loop",
     "legacy": false,
@@ -3630,7 +3633,7 @@ export const labs = [
         "anchor": "optional-natural-transformations"
       }
     },
-    "bookRef": "§68.6–68.7 · Prob. 68.2",
+    "bookRef": "§68.6–68.7 · Problems 68B and 68C",
     "tagline": "Follow both routes around a naturality square, then generate a natural transformation by…",
     "description": "Follow both routes around a naturality square, then generate a natural transformation by choosing just one seed.",
     "keywords": [
@@ -3652,7 +3655,8 @@ export const labs = [
       "around",
       "square",
       "generate",
-      "choosing"
+      "choosing",
+      "§68.6–68.7 · Problems 68B and 68C"
     ],
     "sketchFamily": "graph-diagram",
     "legacy": false,
@@ -3678,7 +3682,7 @@ export const labs = [
         "anchor": "sec:exact_sequences"
       }
     },
-    "bookRef": "§70.3–70.4 · Prob. 70.3",
+    "bookRef": "§70.3–70.4 · Problem 70C",
     "tagline": "Use exact rows to lift a kernel element, then see which part survives the quotient.",
     "description": "Use exact rows to lift a kernel element, then see which part survives the quotient.",
     "keywords": [
@@ -3707,7 +3711,8 @@ export const labs = [
       "element",
       "which",
       "survives",
-      "quotient"
+      "quotient",
+      "§70.3–70.4 · Problem 70C"
     ],
     "sketchFamily": "graph-diagram",
     "legacy": false,
@@ -4617,7 +4622,7 @@ export const labs = [
         "anchor": "lets-construct-a-monster"
       }
     },
-    "bookRef": "§88.1; §88.4–88.5 · Prob. 88.1",
+    "bookRef": "§88.1; §88.4–88.5 · Problem 88A",
     "tagline": "A Hamel-basis assignment extends ℚ-linearly, producing additive maps that need not be…",
     "description": "A Hamel-basis assignment extends ℚ-linearly, producing additive maps that need not be continuous. Compare with the upper-bound hypothesis in Zorn’s lemma.",
     "keywords": [
@@ -4646,7 +4651,8 @@ export const labs = [
       "Compare",
       "upper-bound",
       "hypothesis",
-      "lemma"
+      "lemma",
+      "§88.1; §88.4–88.5 · Problem 88A"
     ],
     "sketchFamily": "curve-plot",
     "legacy": false,
@@ -4780,7 +4786,7 @@ export const labs = [
         "anchor": "a-few-harder-problems-to-think-about"
       }
     },
-    "bookRef": "Prob. 90.3",
+    "bookRef": "Problem 90C",
     "tagline": "Replace every occurrence of the base recursively, including the exponents, then subtract one.",
     "description": "Replace every occurrence of the base recursively, including the exponents, then subtract one. The finite number can rise dramatically while its ordinal shadow strictly falls.",
     "keywords": [
@@ -4811,7 +4817,8 @@ export const labs = [
       "dramatically",
       "while",
       "strictly",
-      "falls"
+      "falls",
+      "Problem 90C"
     ],
     "sketchFamily": "tree-order",
     "legacy": false,
