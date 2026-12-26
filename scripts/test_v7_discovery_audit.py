@@ -1,7 +1,7 @@
 """Production-route browser audit for V7 discovery. Creates only fresh ephemeral browser profiles.
 Run with a candidate base URL and an evidence directory; all evidence is marked draft or frozen.
 """
-import argparse,json,os,re,time,traceback,urllib.parse
+import argparse,hashlib,json,os,re,time,traceback,urllib.parse
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 
@@ -241,10 +241,18 @@ def global_search(pg,r):
         evidence[q]=links(pg.locator('.palette-list a[href^="/labs/"]'));snap(pg,'global-search-'+re.sub(r'[^a-zA-Z0-9]','',q))
     box.fill('Yoneda');pg.locator('.palette-list a[href="/labs/naturality-yoneda-lab"]').click();pg.wait_for_url('**/labs/naturality-yoneda-lab')
     return evidence
+def fingerprint(req):
+    paths=['/edition/labs/registry.js','/edition/labs.js','/edition/reader.js','/edition/atlas.js','/edition/deep-web.js','/edition/panorama.js','/edition/tools.js','/edition/labs.css','/edition/data/pipeline-manifest.json']
+    out={}
+    for p in paths:
+        r=req.get(BASE+p)
+        out[p]={'status':r.status,'sha256':hashlib.sha256(r.body()).hexdigest()}
+    return out
 def main():
     exe=os.environ.get('CHROMIUM_PATH')
     with sync_playwright() as pw:
         br=pw.chromium.launch(headless=True,executable_path=exe or pw.chromium.executable_path)
+        req=pw.request.new_context();before=fingerprint(req);report['candidateAssets']=before
         for name,fn in [('gallery',gallery),('reader',reader),('topicMap',map_audit),('web',web),('panorama',panorama),('globalSearch',global_search)]:
             if args.only and name not in args.only:continue
             cx=br.new_context(viewport={'width':1280,'height':900},device_scale_factor=1,reduced_motion='reduce',service_workers='block')
@@ -262,9 +270,9 @@ def main():
             if errors or outside:rec['status']='fail'
             report['checks'].append(rec);print(name,rec['status'],str(rec.get('failure',''))[:220],flush=True)
             cx.close()
-        br.close()
+        report['candidateAssetsStable']=before==fingerprint(req);req.dispose();br.close()
     report['finished']=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())
-    report['status']='pass' if all(c['status']=='pass' for c in report['checks']) else 'fail'
+    report['status']='pass' if all(c['status']=='pass' for c in report['checks']) and (not args.frozen or report['candidateAssetsStable']) else 'fail'
     (args.out/'v7-discovery-audit.json').write_text(json.dumps(report,indent=2,ensure_ascii=False,default=str),encoding='utf8')
     print(report['status'],len(report['checks']),'suites; evidence',str(args.out),flush=True)
     return int(report['status']!='pass')
