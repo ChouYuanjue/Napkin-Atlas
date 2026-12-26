@@ -4,7 +4,7 @@ Only isolated Chromium contexts and explicitly named localhost servers; no user 
 from pathlib import Path
 from urllib.parse import urlsplit, urlencode
 from http.server import ThreadingHTTPServer
-import argparse, functools, hashlib, importlib.util, json, os, re, sys, threading, time
+import argparse, base64, functools, hashlib, importlib.util, json, os, re, sys, threading, time
 from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY = ('dihedral-cayley','metric-balls','quotient-normal','linear-map-2d','discrete-fourier','orbit-stabilizer','quantum-circuit','epsilon-delta','complex-contour','covering-helix','commutative-chaser','spec-explorer')
@@ -211,7 +211,7 @@ def observed_page(ctx,base,events,phase):
     p.on('console',lambda e:events.append(dict(phase=phase,type='console-error',text=e.text,location=e.location,route=p.url)) if e.type=='error' else None)
     p.on('requestfailed',lambda r:events.append(dict(phase=phase,type='requestfailed',url=r.url,resourceType=r.resource_type,failure=r.failure,route=p.url)))
     return p
-def offline(browser,base,v7,out,events,sample=False,diagnose=False):
+def offline(browser,base,v7,out,events,sample=False,diagnose=False,v6=None):
     def start_cuttable():
         server=BurstServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(v7)))
         threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -244,11 +244,19 @@ def offline(browser,base,v7,out,events,sample=False,diagnose=False):
     assert helperpaths<=all0,sorted(helperpaths-all0)
     fontpath='/edition/fonts/jetbrains-mono-latin-wght-normal.woff2'
     assert fontpath in all0,'JetBrains Mono not in SW CORE'
+    # Create old runtime BEFORE the explicit offline cache, exactly the cache order causing global caches.match to prefer stale V6 bytes.
+    legacy_path='/edition/labs/discrete-fourier.js'
+    legacy_bytes=(v6/'edition/labs/discrete-fourier.js').read_bytes()
+    expected_sha=hashlib.sha256((v7/'edition/labs/discrete-fourier.js').read_bytes()).hexdigest()
+    old_sha=hashlib.sha256(legacy_bytes).hexdigest();assert expected_sha!=old_sha
+    encoded=base64.b64encode(legacy_bytes).decode('ascii')
+    p.evaluate("""async ([path,data])=>{const c=await caches.open('napkin-edition-read-canvas-6');await c.put(path,new Response(Uint8Array.from(atob(data),c=>c.charCodeAt(0)),{headers:{'Content-Type':'text/javascript'}}))}""",[legacy_path,encoded])
     # V6 full-text cache could already contain a fragment but lack its source metadata.
     fragment='/semantic/ch-1.fragment.html'
     seeded=p.evaluate("""async path=>{const c=await caches.open('napkin-offline-text-v1');const r=await fetch(path,{headers:{'X-Napkin-Text-Cache':'1'}});await c.put(path,r.clone());return await r.text()}""",fragment)
     settings(p);p.get_by_text('Cached 0 / 232 modules.',exact=True).wait_for()
     assert not p.evaluate("async()=>!!(await(await caches.open('napkin-offline-text-v1')).match('/edition/reader-source/ch-1.json'))")
+    p.evaluate("""async ([path,data])=>{const c=await caches.open('napkin-offline-text-v1');await c.put(path,new Response(Uint8Array.from(atob(data),c=>c.charCodeAt(0)),{headers:{'Content-Type':'text/javascript'}}))}""",[legacy_path,encoded])
     p.get_by_role('button',name='Download full offline edition',exact=True).click()
     p.get_by_text('Cached 232 / 232 modules. Full text and Labs are available on this device.',exact=True).wait_for(timeout=180000)
     p.screenshot(path=out/'v7-full-offline-download.png')
@@ -266,6 +274,8 @@ def offline(browser,base,v7,out,events,sample=False,diagnose=False):
     assert font=='wOF2',font
     source=p.evaluate("fetch('/edition/reader-source/ch-1.json').then(r=>r.json())")
     assert isinstance(source,dict) and source,'Chapter source metadata unavailable offline'
+    offline_sha=p.evaluate("""async path=>{const r=await fetch(path);const bytes=await r.arrayBuffer();return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(v=>v.toString(16).padStart(2,'0')).join('')}""",legacy_path)
+    assert offline_sha==expected_sha,(offline_sha,expected_sha,old_sha,'stale V6 lab code selected offline')
     checked=[]
     for slug in ('primitive-root-iso','surface-gluing-cw') if diagnose else reg if not sample else LEGACY+('primitive-root-iso','surface-gluing-cw','cayley-hamilton-wedge','cauchy-integral-boundary','lln-skeleton-st-petersburg'):
         spa(p,'/labs/'+slug,'.lab-interactive[data-lab="'+slug+'"]')
@@ -283,7 +293,7 @@ def offline(browser,base,v7,out,events,sample=False,diagnose=False):
     p.locator('.nr-chapter-head').wait_for();assert p.locator('.nr-chapter-head').inner_text()
     p.screenshot(path=out/'v7-offline-reader.png')
     c.close()
-    return {'serverListenerClosedBeforeEachOfflinePhase':True,'coldStartHadNoLabModules':True,'uncachedGracefulNotice':True,'fullOfflineCacheModules':len(chapters)+len(reg),'fullOfflineCacheResources':len(expected),'cachedRawReaderSources':len(raw),'allRawMetadataParseable':raw_ok,'jetBrainsMonoOfflineMagic':font,'v6PartialChapterRepairedWithoutReplacingFragment':True,'cachedBookFragments':len(chapters),'cachedLabModules':len(reg),'preCachedHelpers':sorted(helperpaths),'offlineRemounted':checked,'offlineReader':True}
+    return {'serverListenerClosedBeforeEachOfflinePhase':True,'coldStartHadNoLabModules':True,'uncachedGracefulNotice':True,'fullOfflineCacheModules':len(chapters)+len(reg),'fullOfflineCacheResources':len(expected),'cachedRawReaderSources':len(raw),'v6CachedLabSha256':old_sha,'v7CurrentLabSha256':expected_sha,'offlineLabSelectedSha256':offline_sha,'allRawMetadataParseable':raw_ok,'jetBrainsMonoOfflineMagic':font,'v6PartialChapterRepairedWithoutReplacingFragment':True,'cachedBookFragments':len(chapters),'cachedLabModules':len(reg),'preCachedHelpers':sorted(helperpaths),'offlineRemounted':checked,'offlineReader':True}
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--v6-site',type=Path,default=ROOT/'.build-cache/v6-final/site')
@@ -301,7 +311,7 @@ def main():
             exe=os.getenv('CHROMIUM_PATH') or None
             b=pw.chromium.launch(executable_path=exe)
             if a.suite in ('upgrade','all'):result['upgrade']=upgrade(b,a.v6_site.resolve(),a.v7_site.resolve(),out,events,a.v6_backup)
-            if a.suite in ('offline','all'):result['offline']=offline(b,a.base,a.v7_site.resolve(),out,events,a.sample,a.diagnose_offline)
+            if a.suite in ('offline','all'):result['offline']=offline(b,a.base,a.v7_site.resolve(),out,events,a.sample,a.diagnose_offline,a.v6_site.resolve())
             b.close()
         fatal=[e for e in events if e['type'] in ('pageerror','offsite') or (e['type']=='console-error' and e['phase']!='expected-uncached' and 'ERR_INTERNET_DISCONNECTED' not in e['text'] and 'ERR_CONNECTION_REFUSED' not in e['text'])]
         assert not fatal,fatal
