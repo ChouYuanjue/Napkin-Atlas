@@ -31,3 +31,55 @@
 @media(max-width:767px){.np-minimap,.np-zoom a{display:none!important}.np-census{padding:5px 7px}.np-census-full,.np-census-legend{display:none}.np-census-compact{display:flex;align-items:center;gap:6px;white-space:nowrap;min-width:0}.np-census-compact strong{flex:1}.np-census-compact button{font-size:10px;padding:3px 6px;flex:none}}
 
 .np-legend-census{display:none}@media(max-width:767px){.np-legend-census{display:block}}
+
+/* Full Napkin: keep the overview visible, with details on demand. */
+.np-stage .np-top-left{padding:3px;z-index:5}
+.np-stage .at-lenses{display:flex;align-items:center;margin:0;height:auto;gap:1px;border:0;background:transparent;padding:0}
+.np-stage .at-lenses a{display:inline-flex;padding:7px 11px;font:600 12px/1.4 'IBM Plex Sans',sans-serif;color:var(--np-ink);white-space:nowrap;border-radius:6px}
+.np-stage .at-lenses .active,.np-stage button[aria-pressed=true]{background:var(--np-purple);color:var(--np-paper)}
+.np-stage .np-controls{display:flex;flex-flow:row nowrap;position:absolute;left:max(324px,calc(50% - 180px));right:auto;top:12px;padding:3px 5px;gap:5px;transform:none;max-width:none;width:max-content;height:39px;z-index:8}
+.np-controls .np-search{min-width:0;max-width:none;flex:none;width:240px}
+.np-stage .np-filter-toggle{display:block;position:relative;top:auto;right:auto;box-shadow:none}
+.np-filter-toggle.changed:after{position:absolute;content:'';top:1px;right:1px;background:var(--np-purple);width:6px;height:6px;border-radius:50%}
+.np-controls .np-find{display:none}
+.np-flyout{position:absolute;right:0;top:calc(100% + 6px);width:min(382px,94vw);background:var(--np-paper);padding:15px;border:1px solid var(--np-border);border-radius:10px;box-shadow:0 6px 20px #18132020}
+.np-stage .np-layer{display:grid;grid-template-columns:1fr;justify-content:start;gap:9px;padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid var(--np-hair)}
+.np-stage .np-layer label{font-size:12px}
+.np-layer input{width:15px;height:15px;margin:0 5px 0 0}
+.np-flyout .np-spot{justify-content:flex-start}
+.np-stage .np-zoom{z-index:5}
+.np-stage .np-promoted{max-height:215px;padding:10px 12px;border-left:3px solid var(--np-card-accent)}
+.np-stage .np-promoted.selected{max-height:260px}
+.np-stage .np-promoted-body:not(.cut){mask-image:none}
+.np-promoted footer{height:27px}.np-promoted footer button+button{margin-left:0}
+.np-counts{display:block;color:var(--np-muted);margin:0 0 12px}
+.np-inspector .np-ins-math{max-height:31vh;overflow:auto}
+@media(min-width:768px){
+ .np-stage .np-inspector{top:64px;right:12px;bottom:60px;width:min(370px,calc(100% - 24px));max-height:none;z-index:6}
+ .np-stage.np-inspector-open .np-minimap{right:394px;bottom:14px}
+ .np-stage.np-inspector-open .np-census{max-width:calc(100% - 548px)}
+}
+@media(min-width:768px) and (max-width:1023px){
+ .np-stage.np-inspector-open .np-minimap{display:none}
+ .np-stage.np-inspector-open .np-census{max-width:calc(100% - 410px)}
+ .np-stage .np-controls{left:auto;right:10px}
+ .np-controls .np-search{width:205px}
+}
+@media(max-width:767px){
+ .np-stage .np-top-left{left:5px;top:6px;padding:1px}
+ .np-stage .at-lenses a{font-size:12px;padding:0 5px;min-height:40px}
+ .np-stage .np-controls{left:auto;top:6px;right:5px;height:auto;padding:1px;gap:2px}
+ .np-controls .np-find,.np-stage .np-filter-toggle{display:block;min-width:40px;height:40px;font-size:20px!important;padding:0!important}
+ .np-stage .np-filter-toggle span{display:none}
+ .np-stage .np-filter-toggle:before{content:"☷"}
+ .np-controls [data-pan=study]{font-size:11px;height:40px;padding:3px 5px}
+ .np-controls .np-search{display:none;position:absolute;top:49px;right:0;width:calc(100vw - 14px)}
+ .np-controls .np-search input{height:42px;font-size:14px}
+ .np-searching .np-controls .np-search{display:block}
+ .np-stage .np-inspector{max-height:54dvh;display:flex;flex-direction:column}
+ .np-stage .np-inspector>*{flex:none}
+ .np-inspector .np-ins-math{order:3;max-height:200px}
+ .np-inspector details{order:4}
+ .np-stage.np-inspector-open :is(.np-zoom,.np-census){visibility:hidden}
+ .np-stage .np-spot button{min-height:34px}
+}

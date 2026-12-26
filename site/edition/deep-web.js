@@ -1,7 +1,7 @@
 import {BASE,makeBoard,clamp,uid,escapeHTML as esc,safeView,clusterPosition,withBoardPin} from './atlas/model.js';
 import {rich,sourceURL,sourceCard,label,chapterN,indexes,preferredEdges,kindOf,place,collides,pinTrail,pinToBoardV2} from './atlas/deep-model.js';
 import {chapterDisplay,normalizeBibText,sourceBibLabel} from './source-labels.js';
-import {boardMenuHTML} from './atlas/board-menu.js?v=neon-v5-1';
+import {boardMenuHTML} from './atlas/board-menu.js?v=neon-v6-1';
 const MARK=['unseen','learning','understood','review'],AR={left:'←',right:'→',below:'↓'},q=(s,root=document)=>root.querySelector(s);
 function button(act,text,extra=''){return '<button type="button" data-act="'+esc(act)+'" '+extra+'>'+text+'</button>'}
 const shortChapter=n=>{const k=chapterN(n);return k==null?'':k<95?'Ch. '+k:chapterDisplay({n:k,title:n.chapterTitle||n.title}).split(' · ')[0]};
@@ -69,7 +69,7 @@ export async function mountWeb(root,ctx){
   if(external){ta=[A[0],a.y+a.h];tb=[B[0],b.y]}else if(Math.abs(dx)>=Math.abs(dy)*.5){ta=[dx>0?a.x+a.w:a.x,A[1]];tb=[dx>0?b.x:b.x+b.w,B[1]]}else{ta=[A[0],dy>0?a.y+a.h:a.y];tb=[B[0],dy>0?b.y:b.y+b.h]}
   let gap=Math.max(38,Math.abs(tb[0]-ta[0])*.38),sign=tb[0]>ta[0]?1:-1;
   let d=external?'M'+ta.join(' ')+' C'+ta[0]+' '+(ta[1]+55)+' '+tb[0]+' '+(tb[1]-55)+' '+tb.join(' '):'M'+ta.join(' ')+' C'+(ta[0]+gap*sign)+' '+ta[1]+' '+(tb[0]-gap*sign)+' '+tb[1]+' '+tb.join(' ');
-  const source=sources[ed.to]||sources[ed.from];const l=k==='concept'?'vocab match':k==='community'?'community':k==='external'?(source?.personal?'my bookmark':'cites '+sourceBibLabel(source)):ed.relation==='cites_in_proof'?'in proof':ed.relation==='cites_in_hint_sol'?'in hint':ed.relation==='cites_in_prose'?'in prose':'in statement';
+  const source=sources[ed.to]||sources[ed.from];const l=k==='concept'?'vocab match':k==='community'?'community':k==='external'?(source?.personal?'my bookmark':('cites '+sourceBibLabel(source)).replace(/^(.{23}).{2,}$/,'$1…')):ed.relation==='cites_in_proof'?'in proof':ed.relation==='cites_in_hint_sol'?'in hint':ed.relation==='cites_in_prose'?'in prose':'in statement';
   const midx=(ta[0]+tb[0])/2,midy=(ta[1]+tb[1])/2-9,lw=Math.max(32,l.length*5.6+9),direct=ed.from===seed||ed.to===seed||ed.from===focusId||ed.to===focusId;
   return '<g class="dw-link '+k+'" data-direct="'+direct+'" data-citing="'+esc(ed.from)+'" data-cited="'+esc(ed.to)+'" data-visual-from="'+esc(a.id)+'" data-visual-to="'+esc(b.id)+'" data-reciprocal="'+reciprocal+'"><title>'+esc((ed.contextQuote||l))+'</title><path d="'+d+'" marker-end="url(#dw-'+k+')" '+(reciprocal?'marker-start="url(#dw-'+k+')"':'')+'/><g class="dw-edge-pill"><rect x="'+(midx-lw/2)+'" y="'+(midy-11)+'" width="'+lw+'" height="15" rx="4"/><text x="'+midx+'" y="'+midy+'" text-anchor="middle">'+esc(l)+'</text></g></g>'
  }

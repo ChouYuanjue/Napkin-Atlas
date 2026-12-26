@@ -1,4 +1,4 @@
-import {db} from './storage.js?v=neon-v5-1';
+import {db} from './storage.js?v=neon-v6-1';
 import {plainMathText,rich} from './math-text.js';
 import {normalizeBibText,chapterDisplay} from './source-labels.js';
 

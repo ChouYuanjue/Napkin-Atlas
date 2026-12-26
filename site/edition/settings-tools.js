@@ -1,4 +1,4 @@
-import {db,stores,exportData,importData} from './storage.js?v=neon-v5-1';
+import {db,stores,exportData,importData} from './storage.js?v=neon-v6-1';
 
 export const OFFLINE_TEXT_CACHE='napkin-offline-text-v1';
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x};

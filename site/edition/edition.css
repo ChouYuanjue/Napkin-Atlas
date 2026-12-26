@@ -46,3 +46,11 @@
 .ed-offline-card .ed-offline-return{display:inline-block;margin-top:10px}
 @media(max-width:639px){.problem-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.problem-row{grid-template-columns:minmax(0,1fr);gap:7px}.problem-row-status{justify-self:start;margin:0}.problem-row-head{gap:5px}}
 @media(max-width:479px){#edition-header .ed-focus-header{display:none!important}}
+
+/* Three views share one accessible switch. */
+.at-full-home{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;margin:10px 0 14px;text-decoration:none;color:var(--accent-ink,var(--ink-primary));background:var(--bg-elevated);border:1px solid var(--border-strong);border-radius:10px}
+.at-full-home small{font-size:12px;color:var(--ink-secondary)}.at-full-home span{margin-left:auto}
+.at-lenses .lens-short{display:none}
+.nr-uri-chip{padding:.08em .4em;border-radius:.38em;border:1px solid var(--border-strong);background:var(--bg-elevated);font:500 .85em/1.5 var(--font-ui,sans-serif);overflow-wrap:anywhere;text-decoration:none!important;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.nr-uri-chip::after{content:' ↗';font-size:.8em}.nr-locate{display:inline-flex;align-items:center;min-height:34px;margin:4px 0}
+@media(max-width:767px){.at-lenses .lens-short{display:inline}.at-lenses > :is(a,button) > span:first-child{display:none}.at-lenses a,.at-lenses button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:40px!important}.at-lenses{height:auto!important}}

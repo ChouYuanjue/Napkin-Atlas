@@ -3,7 +3,7 @@ export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export const rectHit=(a,x,y)=>x>=a[0]&&y>=a[1]&&x<=a[0]+a[2]&&y<=a[1]+a[3];
 export const rectIntersects=(a,b)=>a[0]<=b[0]+b[2]&&a[0]+a[2]>=b[0]&&a[1]<=b[1]+b[3]&&a[1]+a[3]>=b[1];
 export const rectsOverlap=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
-export const lodOf=(z,old=0)=>z<.16?0:z<.45?1:z>=1.15||(old===3&&z>=1.10)?3:2;
+export const lodOf=z=>z<.22?0:z<.52?1:z<.92?2:3;
 export class Quadtree{
  constructor(bounds,points,depth=0){this.b=bounds;this.leaves=points;this.child=null;let [x,y,w,h]=bounds;
    if(points.length>18&&depth<13&&w>8&&h>8){let X=x+w/2,Y=y+h/2,groups=[[],[],[],[]];for(let p of points)groups[(p.x>=X?1:0)+(p.y>=Y?2:0)].push(p);
@@ -39,4 +39,66 @@ export function searchItems(idx,layout,q,limit=12){
  for(let p of idx.points){let t=searchText([p.title,p.number,p.kind,p.id,p.authors,p.citation,'Ch. '+(p.chapter??'')].join(' ')),score=words.every(w=>t.includes(w))?(searchText(p.title)===q?100:searchText(p.id)===q?95:searchText(p.title).startsWith(q)?80:t.includes(q)?40:10)+(p.type==='statement'?4:p.type==='source'?3:0):0;if(score)out.push({p,score})}
  for(const ch of layout.chapters){let title=(ch.n<95?'Ch. '+ch.n+' · ':'')+ch.title,t=searchText(title);if(words.every(w=>t.includes(w)))out.push({p:{id:'plate:'+ch.n,title,x:ch.rect[0]+ch.rect[2]/2,y:ch.rect[1]+ch.rect[3]/2,chapter:ch.n,type:'chapter',plate:ch},score:t===q?120:t.includes(q)?50:15})}
  return out.sort((a,b)=>b.score-a.score||a.p.id.localeCompare(b.p.id)).slice(0,limit).map(a=>a.p)
+}
+
+// Layout edges already point from a cited result to the result that uses it.
+export function cartography(idx, layout) {
+  const totals=[0,0,0,0], rivers=new Map(), counts=new Map();
+  for (const p of idx.points) {
+    p.domain=idx.plates.get(p.chapter)?.domain;
+    p.inMath=p.outMath=0;
+  }
+  for (const item of idx.edges) {
+    const {a,b,e}=item;
+    item.layer=e[6] || (a.chapter<95 && b.chapter<95 ? 0 : 3);
+    totals[item.layer]++;
+    if (item.layer!==0) continue;
+    a.outMath++; b.inMath++;
+    const from=layout.domains[a.domain], to=layout.domains[b.domain];
+    if (!from || !to || from===to) continue;
+    const key=from.id+'>'+to.id;
+    if(!rivers.has(key))rivers.set(key,{from,to,k:0});
+    item.river=rivers.get(key);item.river.k++;
+    for (const d of [from,to]) counts.set(d,(counts.get(d)||0)+1);
+  }
+  const nominees=[];
+  for (const p of idx.primary) {
+    const star=!!(p.flags&1);
+    p.score = 2 * p.outMath + p.inMath + (star ? 3 : 0);
+    if (p.chapter<95 && layout.domains[p.domain] && (star||p.inMath+p.outMath>=3)) nominees.push(p);
+  }
+  const landmarks=[],byDomain=new Map();
+  for (const p of nominees.sort((a,b)=>b.score-a.score || (a.id<b.id?-1:1))) {
+    const n=byDomain.get(p.domain)||0;
+    if(n===2) continue;
+    byDomain.set(p.domain,n+1);p.landmark=true;landmarks.push(p);
+    if(landmarks.length===24)break;
+  }
+  return {totals,landmarks,counts,rivers:[...rivers.values()]};
+}
+export function traceCone(idx, focus, mode) {
+  const all=new Set(),up=new Set(),down=new Set(),direct=new Set(),arcs=new Map();
+  if(focus?.i==null)return {all,up,down,direct,arcs};
+  const depth=mode==='ancestor'?Infinity:Number(mode);
+  all.add(focus.i);
+  const queue=[[focus.i,0,0]];
+  for(let i=0;i<queue.length;i++){
+    const [id,dir,level]=queue[i];
+    if(level>=depth) continue;
+    for(const sign of (dir?[dir]:[-1,1])){
+      const side=sign<0?up:down;
+      for(const e of (sign<0?idx.incoming:idx.outgoing).get(id)||[]){
+        if(e[6]!==0)continue;
+        const next=e[sign<0?0:1],appendix=idx.points[id].chapter>=95||idx.points[next].chapter>=95;
+        if(appendix && level>0)continue;
+        if(!all.has(next)&&all.size>=180)continue;
+        if(!arcs.has(e))arcs.set(e,appendix?3:sign);
+        if(level===0)direct.add(next);
+        if(next===focus.i||side.has(next))continue;
+        all.add(next);
+        if(!appendix){side.add(next);queue.push([next,sign,level+1])}
+      }
+    }
+  }
+  return {all,up,down,direct,arcs};
 }
