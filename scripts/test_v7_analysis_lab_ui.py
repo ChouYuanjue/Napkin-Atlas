@@ -24,7 +24,7 @@ def run():
                 if i==3:select('Experiment','Mean value / Rolle');select('Function','|x|');assert 'does not apply' in out()
                 if i==4:select('Function','Flat function');move('Degree');assert 'smooth does not imply analytic' in out()
                 if i==5:btn('Bisect active interval');select('Function','Dirichlet 𝟙ℚ');select('Tag rule','Irrational interior');assert 'tagged sum 0' in out()
-                if i==6:select('Holomorphic function','exp(z)');select('Boundary samples','8');move('Re(a) / R');assert 'Discrete contour integral' in out() and page.evaluate('ctx.snapshot().u')>.8
+                if i==6:select('Holomorphic function','exp(z)');select('Boundary samples','8');move('Re(a) / R');assert 'Discrete contour integral' in out() and 'Near contour boundary' in out() and '|a|/R' in out() and page.evaluate('ctx.snapshot().u')>.8
                 if i==7:select('Editing','Pole');move('Real coordinate');assert 'Z − P = 1' in out()
                 if i==8:select('Function','√(z(z−1))');select('Loop','Around both');assert 'sheet shift = 2 modulo 2' in out()
                 if i==9:btn('Run commutator');page.wait_for_function("ctx.snapshot().t>=4",timeout=10000);assert 'phase returns to 1' in out()

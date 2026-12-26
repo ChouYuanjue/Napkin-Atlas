@@ -15,7 +15,7 @@ let checks=0;const eq=(a,b)=>{checks++;assert.deepEqual(a,b)}, ok=(v)=>{checks++
 for(const n of [2,3]){const N=2**n;for(let m=0;m<2**N;m++){const truth=oracle(n,'Custom balanced',m),ones=truth.reduce((a,b)=>a+b);if(ones&&ones!==N&&ones!==N/2)continue;
  for(let step=0;step<=4;step++){const a=amplitudes(truth,step);near(a.reduce((s,x)=>s+x*x,0),1);if(step>=3)near(a[0]**2,ones===N/2?0:1)}
 }}
-for(const target of [-2,-.1,.5,1,1.5,3]){const a=rearrange(target,50000);let last=Infinity;for(const k of a.crossings){ok(Math.abs(k.sum-target)<=Math.abs(k.term)+1e-11);last=Math.abs(k.sum-target)}ok(last<.03);near(a.values.at(-1),target,.03)}near(sequence('Alternating tail',100),1.01);near(sequence('Alternating tail',101),-1+1/101);
+for(const target of [-2,-.1,.5,1,1.5,3]){const a=rearrange(target,50000);let last=Infinity;for(const k of a.crossings){ok(Math.abs(k.sum-target)<=Math.abs(k.term)+1e-11);last=Math.abs(k.sum-target)}for(let i=0;i<a.envelope.length;i++)if(a.envelope[i]!=null)ok(Math.abs(a.values[i]-target)<=a.envelope[i]+1e-11);ok(last<.03);near(a.values.at(-1),target,.03)}eq(rearrange(1.5,7).crossings[0].i,3);near(rearrange(1.5,7).values[3],23/15);near(sequence('Alternating tail',100),1.01);near(sequence('Alternating tail',101),-1+1/101);
 for(const p of [2,3,5,7])for(let a=-12;a<=12;a++)for(let b=1;b<12;b++){const q=expansion(a,b,p,5);if(!a){eq(q.norm,0);continue}let A=a,B=b;while(A%p===0)A/=p;while(B%p===0)B/=p;
  eq(((q.unit*B-A)%p**5+p**5)%p**5,0);ok(q.digits.every(d=>Number.isInteger(d)&&d>=0&&d<p));}
 eq(expansion(-1,2,3,5).digits,[1,1,1,1,1]);eq(expansion(1,3,3,5).v,-1);
@@ -25,6 +25,7 @@ eq(coefficients('1/(1+x²)',0,4).map(x=>x||0),[1,0,-1,0,1]);
 for(const n of [2,5,16]){const cuts=Array.from({length:n+1},(_,i)=>i/n);for(const k of ['x²','sin(πx)','Jump at ½','Dirichlet 𝟙ℚ'])for(const rule of ['Left','Right','Upper','Lower','Midpoint','Drag tags','Irrational interior']){const q=partition(k,cuts,rule);ok(q.L<=q.sum+1e-12&&q.sum<=q.U+1e-12);near(q.mesh,1/n);if(k==='Dirichlet 𝟙ℚ'){near(q.U-q.L,1);near(q.sum,rule==='Lower'||rule==='Irrational interior'?0:1)}}near(partition('x²',cuts,'Midpoint').sum,1/3-1/(12*n*n))}
 for(const k of ['z²','exp(z)','1/(z−2.5)'])for(const R of [.6,1,2])for(const a of [[0,0],[R*.4,R*.1]]){const x=evaluate(k,a),q=integral(k,a,R,256);near(Math.hypot(q[0]-x[0],q[1]-x[1]),0,1e-10)}
 ok(Math.abs(integral('exp(z)',[.96,0],1,8)[0]-Math.exp(.96))>.01);
+for(const k of ['z²','exp(z)','1/(z−2.5)'])for(const R of [.6,1,1.8,1.9])for(const a of [[R*.65,0],[0,R*.65],[R*.5,R*.4]]){const z=evaluate(k,a),err=M=>{const q=integral(k,a,R,M);return Math.hypot(q[0]-z[0],q[1]-z[1])};ok(err(64)<1e-4);ok(err(64)<err(16))}
 const w=pts=>{let t=0;for(let i=1;i<pts.length;i++){const [a,b]=pts[i-1],[c,d]=pts[i];t+=Math.atan2(a*d-b*c,a*c+b*d)}return t/(2*Math.PI)};
 for(const [zeros,pole,expect] of [[[[0,0],[.4,0]],[2,0],2],[[[0,0],[2,0]],[.5,0],0],[[[1.5,.2],[1.8,-.2]],[.2,.1],-1],[[[0,0],[2,0]],[0,0],0]]){eq(argCount(zeros,pole,[0,0],1).w,expect);near(w(imageLoop(zeros,pole,[0,0],1)),expect)}
 eq(argCount([[1,0],[2,0]],[0,0],[0,0],1).boundary,true);
