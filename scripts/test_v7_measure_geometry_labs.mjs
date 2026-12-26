@@ -3,7 +3,7 @@ import {cover} from '../site/edition/labs/outer-measure-cover.js';
 import {sums} from '../site/edition/labs/lebesgue-horizontal-slicing.js';
 import {integrals,sequence} from '../site/edition/labs/fatou-dct-witch-hat.js';
 import {character,sum} from '../site/edition/labs/pontryagin-dual-compass.js';
-import {sample} from '../site/edition/labs/lln-skeleton-st-petersburg.js';
+import {sample,zeroMissTail} from '../site/edition/labs/lln-skeleton-st-petersburg.js';
 import {law,conditional} from '../site/edition/labs/martingale-optional-stopping.js';
 import {probe} from '../site/edition/labs/total-derivative-tangent.js';
 import {circulation} from '../site/edition/labs/angle-form-closed-exact.js';
@@ -18,6 +18,7 @@ for(const k of [1,3,10,50]){assert.deepEqual(integrals('Witch’s hat',k),[1,0])
 near(integrals('Dominated sine',50)[0],2/3,.0001);
 for(let i=0;i<6;i++)for(let j=0;j<24;j++){let x=i<3?j%[8,6,7][i]:i===5?j-10:.07*j,y=i<3?2:i===5?3:.15,k=i<4?2:.314;let c=character(i,sum(i,x,y),k),a=character(i,x,k),b=character(i,y,k);near(c[0],a[0]*b[0]-a[1]*b[1]);near(c[1],a[0]*b[1]+a[1]*b[0]);cases++}
 for(const name of ['Biased coin (p = 0.6)','Immortal skeleton','St. Petersburg variation']){const z=sample(name,5000,7391);assert.deepEqual(z.xs,sample(name,5000,7391).xs);near(z.means.at(-1),z.xs.reduce((a,b)=>a+b,0)/5000);if(name.startsWith('Immortal'))assert.equal(z.xs[0],1);if(name.startsWith('Biased'))near(z.means.at(-1),.6,.04);if(name.startsWith('St.'))assert.ok(z.xs.every(x=>Number.isInteger(Math.log2(Math.abs(x)))));cases++}
+for(let N=1;N<=5000;N+=137){for(let k0 of [1,Math.max(1,Math.floor(N/2)),N]){let pr=1;for(let k=k0;k<=N;k++)pr*=1-1/k;near(zeroMissTail(k0,N),pr);cases++}}
 for(let cap of [100,1000,Infinity])for(let k=1;k<=6;k++)for(let f of [1,2]){let z=law(cap,k,f);near(z.reduce((t,o)=>t+o.prob,0),1);let m=z.reduce((t,o)=>t+o.prob*o.value,0);if(f===1)near(m,0);else assert.ok(m<0);cases++}
 const leaves=[3,5,-2,6,11,3,-8,8];const c=conditional(leaves,2),b=conditional(leaves,1);near((c[0]+c[1])/2,b[0]);near((c[2]+c[3])/2,b[1]);near(conditional(leaves,0)[0],leaves.reduce((a,b)=>a+b)/8);
 for(let k=0;k<3;k++)for(let h of [1,.1,.01,.0001]){let z=probe(k,0,0,Math.PI/4,h);if(k===2)near(z.err,.5/h);else if(k===0)near(z.err,h);cases++}
