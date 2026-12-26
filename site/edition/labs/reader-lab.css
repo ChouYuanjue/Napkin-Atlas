@@ -4,3 +4,17 @@
 @container(max-width:379px){.lab-interactive[data-mode=board] .rl-secondary,.lab-interactive[data-mode=board] .rl-presets{display:none}}
 
 @container(max-width:759px){.rl-work.rl-split>.rl-description{order:0}.rl-work.rl-split>.rl-viz{order:1}.rl-work.rl-split>.rl-tools{order:2}.rl-work.rl-split>.rl-sliders{order:3}.rl-work.rl-split>.rl-output{order:4}}
+
+/* V7-VIS-2: when the duplicate lead is suppressed, the visual stage and
+   right-hand controls share the first grid row rather than leaving a void. */
+@container(min-width:760px){
+ .lab-interactive[data-mode=page] .rl-work.rl-split:has(>.rl-description[hidden]){grid-template-areas:"viz tools" "viz sliders" "out out";grid-template-rows:min-content auto auto;align-items:start;align-content:start}
+ .lab-interactive[data-mode=page] .rl-work.rl-split:has(>.rl-description[hidden])>.rl-viz{grid-area:viz;align-self:start}
+ .lab-interactive[data-mode=page] .rl-work.rl-split:has(>.rl-description[hidden])>.rl-tools{grid-area:tools;align-self:start}
+ .lab-interactive[data-mode=page] .rl-work.rl-split:has(>.rl-description[hidden])>.rl-sliders{grid-area:sliders;align-self:start}
+ .lab-interactive[data-mode=page] .rl-work.rl-split:has(>.rl-description[hidden])>.rl-output{grid-area:out}
+ .lab-interactive[data-mode=page] .rl-work.rl-split:has(>.rl-description[hidden]):has(>.rl-sliders:empty){grid-template-areas:"viz tools" "out out";grid-template-rows:auto auto}
+ .lab-interactive[data-mode=page] .rl-work.rl-split:has(>.rl-description[hidden])>.rl-sliders:empty{display:none}
+ .lab-interactive[data-mode=page] .rl-work.rl-split:has(>.rl-description[hidden]):has(>.rl-tools:empty){grid-template-areas:"viz sliders" "out out";grid-template-rows:auto auto}
+ .lab-interactive[data-mode=page] .rl-work.rl-split:has(>.rl-description[hidden])>.rl-tools:empty{display:none}
+}
