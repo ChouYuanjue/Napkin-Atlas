@@ -1,5 +1,5 @@
 {
-  "appFingerprint": "847c804854618be5a21eff8b6c52cef265f9573c58e5bb36d3ee8af8a8bf1ece",
+  "appFingerprint": "991fdc604ca24f0c85276cc22fc19e08555358b9312ba587c3b92559b0873ad2",
   "artifactOrigins": {
     "asymptoteOrigin": "verified_author_matching_pdfs",
     "graphsOrigin": "compiled_locally_from_verified_source_fragments",
@@ -475,7 +475,7 @@
     "canvas.html": "a0dad14049f767aff14653f9233296c5ab6959abbd782ebc508cf66a1f73bd10",
     "canvas.js": "23d6b0bd0b9404c71edfe5e3afa7f6b352e3e5a0326d343f65ab9d7c7775e882",
     "canvas/index.html": "e7151f59cd1169275b6fa9692ac41be5a910406e682c44260232f1a70177e2d6",
-    "catalog.json": "7fd8513229b783e89c767076fa6f989102dbe3ff05e99d37a4a976184883650b",
+    "catalog.json": "db337017106c5c5ee41514c6e97e8ca638d6d3ffbe7c05436fd3e82c41904f26",
     "compactness.html": "727f747bb853382b6c4f90821286c83773a10cf014139ee6d31683a530b1a3d7",
     "edition/about-page.js": "1f056189731dcb22fae02f84a5b0dda5c6fad5ecc1695bb59e9f81fbc7153c16",
     "edition/atlas.css": "691cecf8bcef341326de64be666f57216774964a50de0cc17ed3d172d1320d8f",
@@ -602,7 +602,7 @@
     "edition/labs/ramification-efg-tower.js": "9db676039dbb7edbdb371d1aa0f4490b3fb7e0b28ed32263a3c867220c0145fc",
     "edition/labs/ray-class-artin-map.js": "30373098922e86e4b543131b6c09a36a0a5d3cb4b91bf1329a73de452d620a6f",
     "edition/labs/reader-lab-kit.js": "c718ee63b654a6740482f943ffaf031ed44962db913f7d17bff38c0ab23d653b",
-    "edition/labs/reader-lab.css": "be8a50a6a3b4481137f799813bff7b8a30b93f0812f94a5174398d25cd77a939",
+    "edition/labs/reader-lab.css": "bf8f5cfeae367c0db907ec5e3646c498f3ac4ac32cbff896ea8c6162c39a3a0d",
     "edition/labs/registry.js": "a2a0ceca9341815f78457e207f698b9b2f478e52c8f3bea72a9dd133f04fcd2a",
     "edition/labs/riemann-rearrangement-limsup.js": "74102d529eee6ac75719fefb0927af9f3502cc6544de465b76bdd835564ab038",
     "edition/labs/riemann-roch-divisor-lab.js": "63b28532773101a378228d00308132d5bc2834510dcdabcd92762102fafb6edc",
@@ -1625,7 +1625,7 @@
     "semantic/figures/weierstrass-pubdomain.png": "0bf0317157e0c6f651655a8d9ee08045a68e74b674f2edf5e01bf6bd5cec88ae",
     "semantic/figures/xkcd-rolles.png": "fa5f18ba684b8e5ad82381b769b1056e0085c86498ff7beb4df6bf8ea73516b6",
     "semantic/figures/zornaholic.png": "b6c7e89d16ec744b9e34975a3e6f498df16994e8556d1b8cd09c15d24b5f3d31",
-    "semantic/render-report.json": "b9c1a73ffc5aa77e590728f23d9406f738b44e9dcbc8a234f89a9742d87e3bc6",
+    "semantic/render-report.json": "129183eab48c825dfba73148f608c3c0dfc36a8673c57ace0ddb6d830d59ffb7",
     "semantic/report.json": "f02ba342f7825370b412a23e5e16e04ef4a0217addd8067265ee6cc4277eea4f",
     "sources/index.html": "e7151f59cd1169275b6fa9692ac41be5a910406e682c44260232f1a70177e2d6",
     "studies.html": "c6efbd0b80f902f211414ba0972285f457df2a4e276ae7214d8377584e32d7fa",
@@ -1638,7 +1638,7 @@
   },
   "pageAddressAudit": {
     "baselineValidation": {
-      "catalogSha256": "25474c09e3cb339dc949abac24633e536e61074b601d50d8f345596919ab4bba",
+      "catalogSha256": "7fd8513229b783e89c767076fa6f989102dbe3ff05e99d37a4a976184883650b",
       "compare": "exact text, printed labels and 0.5x raster; module start/end and identity",
       "mode": "explicit_previous_site",
       "modulesChecked": 129,
@@ -1974,10 +1974,10 @@
       9600
     ]
   },
-  "seconds": 156.332,
+  "seconds": 245.18,
   "semanticSourceEquivalence": {
     "baseline": {
-      "catalogSha256": "25474c09e3cb339dc949abac24633e536e61074b601d50d8f345596919ab4bba",
+      "catalogSha256": "7fd8513229b783e89c767076fa6f989102dbe3ff05e99d37a4a976184883650b",
       "chapterCount": 95,
       "edition": "v1.6.20261225",
       "fullPdfSha256": "1c163cd1bacc1f32cb2b64645ba3de48e70864b2ada85870421f938e6fa85966",
@@ -1992,7 +1992,7 @@
       "vectorDiagrams": 342
     },
     "candidate": {
-      "catalogSha256": "7fd8513229b783e89c767076fa6f989102dbe3ff05e99d37a4a976184883650b",
+      "catalogSha256": "db337017106c5c5ee41514c6e97e8ca638d6d3ffbe7c05436fd3e82c41904f26",
       "chapterCount": 95,
       "edition": "v1.6.20261225",
       "fullPdfSha256": "1c163cd1bacc1f32cb2b64645ba3de48e70864b2ada85870421f938e6fa85966",
@@ -4659,7 +4659,7 @@
       "path": "Napkin.pdf",
       "sha256": "1c163cd1bacc1f32cb2b64645ba3de48e70864b2ada85870421f938e6fa85966"
     },
-    "seconds": 0.127,
+    "seconds": 0.152,
     "status": "complete",
     "toolVersions": {}
   },
@@ -5096,67 +5096,67 @@
     {
       "log": "logs/S1-compile-pdf-and-asy.log",
       "name": "S1-compile-pdf-and-asy",
-      "seconds": 0.253,
+      "seconds": 0.298,
       "status": "passed"
     },
     {
       "log": "logs/S2-catalog.log",
       "name": "S2-catalog",
-      "seconds": 27.253,
+      "seconds": 29.544,
       "status": "passed"
     },
     {
       "log": "logs/S3-pandoc.log",
       "name": "S3-pandoc",
-      "seconds": 29.115,
+      "seconds": 104.018,
       "status": "passed"
     },
     {
       "log": "logs/S4-source-fragment-vectors.log",
       "name": "S4-source-fragment-vectors",
-      "seconds": 15.471,
+      "seconds": 23.156,
       "status": "passed"
     },
     {
       "log": "logs/S5-supplements-and-reader.log",
       "name": "S5-supplements-and-reader",
-      "seconds": 34.963,
+      "seconds": 35.694,
       "status": "passed"
     },
     {
       "log": "logs/S5b-source-section-titles.log",
       "name": "S5b-source-section-titles",
-      "seconds": 5.777,
+      "seconds": 5.886,
       "status": "passed"
     },
     {
       "log": "logs/S5c-embedded-source-figures.log",
       "name": "S5c-embedded-source-figures",
-      "seconds": 6.996,
+      "seconds": 7.49,
       "status": "passed"
     },
     {
       "log": "logs/S6-graphs-and-panorama.log",
       "name": "S6-graphs-and-panorama",
-      "seconds": 16.256,
+      "seconds": 16.544,
       "status": "passed"
     },
     {
       "log": "logs/S7-indexes-and-routes.log",
       "name": "S7-indexes-and-routes",
-      "seconds": 2.275,
+      "seconds": 2.51,
       "status": "passed"
     },
     {
       "log": "logs/S8-audit.log",
       "name": "S8-audit",
-      "seconds": 3.76,
+      "seconds": 3.724,
       "status": "passed"
     },
     {
       "log": "logs/S8b-source-identity-parity.log",
       "name": "S8b-source-identity-parity",
-      "seconds": 6.227,
+      "seconds": 6.382,
       "status": "passed"
     }
   ],
