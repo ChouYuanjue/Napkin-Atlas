@@ -208,9 +208,10 @@ def observed_page(ctx,base,events,phase):
     p=ctx.new_page();p.set_default_timeout(20000)
     p.on('pageerror',lambda e:events.append(dict(phase=phase,type='pageerror',text=str(e))))
     p.on('request',lambda r:events.append(dict(phase=phase,type='offsite',url=r.url)) if r.url.startswith(('http:','https:')) and not r.url.startswith(base+'/') else None)
-    p.on('console',lambda e:events.append(dict(phase=phase,type='console-error',text=e.text)) if e.type=='error' else None)
+    p.on('console',lambda e:events.append(dict(phase=phase,type='console-error',text=e.text,location=e.location,route=p.url)) if e.type=='error' else None)
+    p.on('requestfailed',lambda r:events.append(dict(phase=phase,type='requestfailed',url=r.url,resourceType=r.resource_type,failure=r.failure,route=p.url)))
     return p
-def offline(browser,base,v7,out,events,sample=False):
+def offline(browser,base,v7,out,events,sample=False,diagnose=False):
     def start_cuttable():
         server=BurstServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(v7)))
         threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -251,7 +252,7 @@ def offline(browser,base,v7,out,events,sample=False):
     # New page (not JS module cache), same browser Cache Storage. Every route truly remounts offline.
     p.close();p=observed_page(c,base,events,'full-offline-remount');go(p,base,'/labs')
     checked=[]
-    for slug in reg if not sample else LEGACY+('primitive-root-iso','surface-gluing-cw','cayley-hamilton-wedge','cauchy-integral-boundary','lln-skeleton-st-petersburg'):
+    for slug in ('primitive-root-iso','surface-gluing-cw') if diagnose else reg if not sample else LEGACY+('primitive-root-iso','surface-gluing-cw','cayley-hamilton-wedge','cauchy-integral-boundary','lln-skeleton-st-petersburg'):
         spa(p,'/labs/'+slug,'.lab-interactive[data-lab="'+slug+'"]')
         host=p.locator('.lab-interactive[data-lab="'+slug+'"]');ready(host)
         assert p.locator('.lab-offline').count()==0 and host.locator('p').filter(has_text='The laboratory could not load.').count()==0
@@ -276,15 +277,16 @@ def main():
     ap.add_argument('--output',type=Path,required=True)
     ap.add_argument('--suite',choices=['upgrade','offline','all'],default='all')
     ap.add_argument('--sample',action='store_true')
+    ap.add_argument('--diagnose-offline',action='store_true')
     ap.add_argument('--v6-backup',type=Path,help='Reuse a genuine V6 fixture UI export from a prior gate attempt')
     a=ap.parse_args();out=a.output;out.mkdir(parents=True,exist_ok=True)
-    events=[];result={'status':'INCOMPLETE','candidate':a.base,'v6LabsSha256':hashlib.sha256((a.v6_site/'edition/labs.js').read_bytes()).hexdigest(),'sample':a.sample}
+    events=[];result={'status':'INCOMPLETE','candidate':a.base,'v6LabsSha256':hashlib.sha256((a.v6_site/'edition/labs.js').read_bytes()).hexdigest(),'sample':a.sample,'diagnoseOffline':a.diagnose_offline}
     try:
         with sync_playwright() as pw:
             exe=os.getenv('CHROMIUM_PATH') or None
             b=pw.chromium.launch(executable_path=exe)
             if a.suite in ('upgrade','all'):result['upgrade']=upgrade(b,a.v6_site.resolve(),a.v7_site.resolve(),out,events,a.v6_backup)
-            if a.suite in ('offline','all'):result['offline']=offline(b,a.base,a.v7_site.resolve(),out,events,a.sample)
+            if a.suite in ('offline','all'):result['offline']=offline(b,a.base,a.v7_site.resolve(),out,events,a.sample,a.diagnose_offline)
             b.close()
         fatal=[e for e in events if e['type'] in ('pageerror','offsite') or (e['type']=='console-error' and e['phase']!='expected-uncached' and 'ERR_INTERNET_DISCONNECTED' not in e['text'] and 'ERR_CONNECTION_REFUSED' not in e['text'])]
         assert not fatal,fatal
