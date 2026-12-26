@@ -55,3 +55,5 @@
 .dw-panorama-entry{display:block;margin-top:12px;font-size:12px;text-align:center;color:var(--ink-secondary,#555c6e)!important}
 
 .dw-trails .dw-trail-badge{padding-right:18px}
+
+.dw-live header .dw-full-lab{margin-left:auto;color:var(--accent);display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;text-decoration:none}.dw-chapter-labs{display:grid;gap:8px}.dw-chapter-labs>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:8px;border:1px solid var(--line);border-radius:6px}.dw-chapter-labs strong,.dw-chapter-labs small{grid-column:1/-1;overflow-wrap:anywhere}.dw-chapter-labs small{color:var(--ink-2)}.dw-chapter-labs a,.dw-chapter-labs button{min-height:44px;display:inline-flex;align-items:center;justify-content:center}.dw-chapter-labs a{color:var(--accent)}

@@ -1,6 +1,7 @@
 """End-to-end module loading, interactive response and selected independent invariants."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
+from lab_registry import read_labs
 import sys,os,json
 base=(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:18561').rstrip('/')
 with sync_playwright() as pw:
@@ -8,7 +9,7 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(headless=True,**({'executable_path':ex} if ex else {}));results=[]
  for width in [1280,390]:
   ctx=b.new_context(viewport={'width':width,'height':800});p=ctx.new_page();errs=[];p.on('pageerror',lambda e:errs.append(str(e)))
-  p.goto(base+'/labs');p.wait_for_selector('.lab-card');urls=p.locator('.lab-card').evaluate_all('(xs)=>xs.map(x=>x.href)');assert len(urls)==12
+  p.goto(base+'/labs');p.wait_for_selector('.lab-card');urls=p.locator('.lab-card a.lab-go').evaluate_all('(xs)=>xs.map(x=>x.href)');assert len(urls)==len(read_labs(Path(__file__).resolve().parents[1]/'site'))
   for u in urls:
    p.goto(u);p.wait_for_selector('.lab-interactive button,.lab-interactive select,.lab-interactive input',timeout=25000);p.wait_for_timeout(130)
    t=p.evaluate("""()=>{let q=document.querySelector('.lab-interactive'),t=q.innerText,button=q.querySelector('button:not([disabled])'),r=q.querySelector('input[type=range]'),s=q.querySelector('select');if(r){r.value=+r.value<+r.max?+r.value+(+r.step||1):+r.min;r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new Event('change',{bubbles:true}))} else if(s&&s.options.length>1){s.selectedIndex=(s.selectedIndex+1)%s.options.length;s.dispatchEvent(new Event('change',{bubbles:true}))}else if(button)button.click();return{title:document.title,controls:q.querySelectorAll('button,select,input').length,width:document.documentElement.scrollWidth,svg:q.querySelectorAll('svg,canvas').length}}""")

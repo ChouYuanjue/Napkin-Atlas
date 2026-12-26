@@ -140,3 +140,6 @@
 .nr-drawer .nr-excerpt{margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--nr-accent);background:var(--nr-subtle);border-radius:0 6px 6px 0;font-style:italic}
 .nr-reader .nr-drawer .nr-btn[aria-label="Save margin note"]{background:var(--nr-accent);border-color:var(--nr-accent);color:var(--nr-surface);font-weight:600}
 .nr-reader .nr-drawer .nr-btn[aria-label="Delete"]{color:var(--accent-prototype);border-color:color-mix(in srgb,var(--accent-prototype) 35%,var(--nr-line));margin-left:auto}
+
+.nr-expandable-lab{border-color:var(--line);background:var(--paper-2);scroll-margin-top:82px}.nr-expandable-lab .nr-lab-copy h3{font:600 19px/1.25 var(--nr-serif);color:var(--ink);margin:4px 0}.nr-reader .nr-lab-ctas .nr-btn{min-height:44px}.nr-outline-labs{padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:9px}.nr-outline-labs h3{font-size:13px;margin:0 0 6px;color:var(--ink-2)}.nr-outline-labs .nr-toc{text-align:left;min-height:40px;overflow-wrap:anywhere}
+@media(max-width:767px){.nr-expandable-lab .nr-lab-copy h3{font-size:16px}}

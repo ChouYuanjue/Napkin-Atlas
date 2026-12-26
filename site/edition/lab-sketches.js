@@ -1,3 +1,5 @@
+import {labById} from './labs/registry.js';
+import {sketch} from './labs/_core/sketch.js';
 // Shared mathematical schematics, originally the 12 inline Reader lab thumbnails.
 const NS='http://www.w3.org/2000/svg';
 export const sketches={
@@ -15,5 +17,5 @@ export const sketches={
  'spec-explorer':'<path d="M68 18 25 67m43-49v49m0-49 43 49" stroke="var(--border-strong)" stroke-dasharray="3 3"/><circle cx="68" cy="18" r="6" fill="var(--accent-prototype)"/><g fill="var(--thm-border)"><circle cx="25" cy="67" r="5"/><circle cx="68" cy="67" r="5"/><circle cx="111" cy="67" r="5"/></g><circle cx="68" cy="67" r="10" stroke="var(--rem-border)" fill="none"/>'
 };
 export function labSketch(id,className=''){
- const thumb=document.createElementNS(NS,'svg');thumb.setAttribute('viewBox','0 0 140 90');thumb.setAttribute('aria-hidden','true');thumb.dataset.labSketch=id;if(className)thumb.classList.add(className);thumb.innerHTML=sketches[id]||'';return thumb;
+ const thumb=document.createElementNS(NS,'svg');thumb.setAttribute('viewBox',sketches[id]?'0 0 140 90':'0 0 160 88');thumb.setAttribute('aria-hidden','true');thumb.dataset.labSketch=id;if(className)thumb.classList.add(className);thumb.innerHTML=sketches[id]||sketch(labById(id)?.sketchFamily,id);return thumb;
 }

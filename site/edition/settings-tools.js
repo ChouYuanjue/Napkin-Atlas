@@ -1,4 +1,4 @@
-import {db,stores,exportData,importData} from './storage.js?v=neon-v6-1';
+import {db,stores,exportData,importData} from './storage.js?v=neon-v7-1';
 
 export const OFFLINE_TEXT_CACHE='napkin-offline-text-v1';
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x};
@@ -50,20 +50,17 @@ async function exportNotes(ctx){
  download('napkin-notes.zip',zipSync(files),'application/zip')
 }
 function offlineControl(parent,ctx){
- group(parent,'Offline text reading');const status=el('p','','muted');status.setAttribute('aria-live','polite');const total=ctx.catalog.chapters.length;
- let active=false;
- const save=btn('Cache all 95 chapters for offline text reading',async()=>{
+ group(parent,'Offline edition');const status=el('p','','muted');status.setAttribute('aria-live','polite');let active=false,paths=[...ctx.catalog.chapters.map(c=>'/semantic/ch-'+c.n+'.fragment.html'),...ctx.labs.map(l=>'/edition/labs/'+l.id+'.js')],total=paths.length;
+ const save=btn('Download full offline edition',async()=>{
   if(active)return;if(!navigator.onLine){ctx.toast('Reconnect to cache the book.');return}
   active=true;save.disabled=clear.disabled=true;let hits=0,failed=0;
-  try{const cache=await caches.open(OFFLINE_TEXT_CACHE);
-   for(const c of ctx.catalog.chapters){const path='/semantic/ch-'+c.n+'.fragment.html';try{if(!await cache.match(path)){const r=await fetch(path,{headers:{'X-Napkin-Text-Cache':'1'}});if(!r.ok)throw Error(String(r.status));await cache.put(path,r.clone())}hits++}catch{failed++}status.textContent='Cached '+hits+' / '+total+' modules…'}
-   status.textContent='Cached '+hits+' / '+total+' modules'+(failed?'. Reconnect to save the remaining modules.':'. Full text is available on this device.')
-  }catch{status.textContent='Offline text could not be cached on this device.'}finally{active=false;save.disabled=clear.disabled=false}
+  try{const cache=await caches.open(OFFLINE_TEXT_CACHE);for(const path of paths){try{if(!await cache.match(path)){const r=await fetch(path,{headers:{'X-Napkin-Text-Cache':'1'}});if(!r.ok)throw Error(String(r.status));await cache.put(path,r.clone())}hits++}catch{failed++}status.textContent='Cached '+hits+' / '+total+' modules…'}status.textContent='Cached '+hits+' / '+total+' modules'+(failed?'. Reconnect to save the remaining modules.':'. Full text and Labs are available on this device.')}catch{status.textContent='Offline edition could not be cached on this device.'}finally{active=false;save.disabled=clear.disabled=false}
  });
- const clear=btn('Clear offline text cache',async()=>{if(active)return;await caches.delete(OFFLINE_TEXT_CACHE);status.textContent='Cached 0 / '+total+' modules.';ctx.toast('Saved full-text cache cleared.')});
- parent.append(status);actions(parent,save,clear);if(!('caches'in window)){save.disabled=clear.disabled=true;status.textContent='Offline text caching is unavailable in this browser.';return}
- caches.open(OFFLINE_TEXT_CACHE).then(c=>c.keys()).then(keys=>{if(!active)status.textContent='Cached '+keys.length+' / '+total+' modules.'}).catch(()=>{if(!active)status.textContent='Offline text caching is unavailable in this browser.'})
+ const clear=btn('Clear offline edition cache',async()=>{if(active)return;await caches.delete(OFFLINE_TEXT_CACHE);status.textContent='Cached 0 / '+total+' modules.';ctx.toast('Saved full-edition cache cleared.')});parent.append(status);actions(parent,save,clear);
+ if(!('caches'in window)){save.disabled=clear.disabled=true;status.textContent='Offline caching is unavailable in this browser.';return}
+ caches.open(OFFLINE_TEXT_CACHE).then(async c=>{let hits=0;for(const path of paths)if(await c.match(path))hits++;if(!active)status.textContent='Cached '+hits+' / '+total+' modules.'}).catch(()=>{if(!active)status.textContent='Offline caching is unavailable in this browser.'})
 }
+
 export async function openTools(ctx,options,save){
  const p=ctx.showDialog('Tools & extensions'),tabbar=el('div',null,'ed-settings-tabs');tabbar.setAttribute('role','tablist');tabbar.setAttribute('aria-label','Tools and extensions sections');p.before(tabbar);
  const tabs=[],panes=[];let current=0;

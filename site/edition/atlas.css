@@ -106,3 +106,5 @@
 .at-snippet > :first-child{margin-top:0}
 .at-snippet > :last-child{margin-bottom:0}
 .at-snippet math[display="block"]{margin:4px 0}
+
+.at-domain-labs{padding:8px 0;border-top:1px solid var(--line)}.at-domain-labs summary{cursor:pointer;font-weight:600;min-height:37px}.at-domain-lab{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 7px;align-items:center;border-bottom:1px solid var(--line);padding:5px 0}.at-domain-lab span{grid-column:1/-1;font-size:13px;overflow-wrap:anywhere}.at-domain-lab a,.at-domain-lab button{min-height:44px;display:inline-flex;align-items:center;justify-content:center}.at-picker{max-width:min(350px,calc(100vw - 24px))}.at-picker .at-lab-search{width:100%;min-height:44px}.at-picker .at-lab-results{max-height:360px;overflow:auto}.at-lab-domain h4{margin:9px 0 3px;color:var(--ink-2);font-size:12px}.at-lab-domain button{display:flex;align-items:center;gap:6px;min-height:44px;width:100%;white-space:normal;text-align:left}.at-lab-domain button small{flex-shrink:0;color:var(--ink-2);font-size:11px}.at-picker [hidden]{display:none!important}

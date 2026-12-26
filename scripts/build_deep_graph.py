@@ -222,9 +222,10 @@ def main():
     domain={int(n):x['id'] for x in atlas['nodes'] for n in x['chapters']}
     anchor_index=load(SITE/'semantic/anchor-index.json')
     parts={v['part']:k for k,v in anchor_index.items() if 'part' in v and 'chapter' not in v}
-    lab_src=read(SITE/'edition/labs.js');lab_by_ch=defaultdict(list)
-    for i,ns in re.findall(r"\['([a-z0-9-]+)','[^']*',\[([0-9,]+)\]",lab_src):
-        for n in ns.split(','):lab_by_ch[int(n)].append(i)
+    from lab_registry import read_labs
+    lab_by_ch=defaultdict(list)
+    for lab in read_labs(SITE):
+        for n in lab['chapters']:lab_by_ch[int(n)].append(lab['id'])
     raw_voc=load(SITE/'edition/reader-source/vocabulary.json')
     source_labels=set()
     for f in sorted((upstream/'tex').rglob('*.tex')):
