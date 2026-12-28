@@ -12,11 +12,20 @@ def atomic(path,data):
  tmp=path.with_name(path.name+'.tmp');tmp.write_bytes(data);os.replace(tmp,path)
 def canon(svg):return svg.replace(b'\r\n',b'\n')
 def main():
- p=argparse.ArgumentParser(__doc__);p.add_argument('--upstream',type=Path,required=True);p.add_argument('--published-site',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--book-pdf',type=Path,required=True);p.add_argument('--jobs',type=int,default=4);a=p.parse_args()
+ p=argparse.ArgumentParser(__doc__);p.add_argument('--upstream',type=Path,required=True);p.add_argument('--published-site',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--book-pdf',type=Path,required=True);p.add_argument('--jobs',type=int,default=4);p.add_argument('--candidate-commit');p.add_argument('--candidate-pdf-sha256');p.add_argument('--candidate-last-modified')
+ a=p.parse_args()
  root=a.published_site.resolve();catalog=json.loads((root/'catalog.json').read_text(encoding='utf8'));bookhash=sha(read(a.book_pdf))
- if bookhash!=catalog['sourceHash']:raise RuntimeError('Pinned author full PDF does not match the verified release')
+ candidate=any(x is not None for x in (a.candidate_commit,a.candidate_pdf_sha256,a.candidate_last_modified))
+ if candidate:
+  import re
+  from napkin_pipeline import hashes,digest
+  if not re.fullmatch('[0-9a-f]{40}',a.candidate_commit or '') or not a.candidate_last_modified or a.candidate_pdf_sha256!=bookhash:
+   p.error('Candidate requires full commit, matching PDF SHA-256 and Last-Modified')
+  tree=digest(hashes(a.upstream.resolve()).items())
+  with fitz.open(a.book_pdf) as pdf:edition=re.search(r'v\d+\.\d+\.\d{8}',pdf[0].get_text()).group()
+ elif bookhash!=catalog['sourceHash']:raise RuntimeError('Pinned author full PDF does not match the verified release')
  out=a.output.resolve();out.mkdir(parents=True,exist_ok=True)
- jobs=asy_jobs(a.upstream.resolve());base='https://venhance.github.io/napkin/figures/'
+ jobs=asy_jobs(a.upstream.resolve());base='https://napkin.evanchen.cc/figures/' if candidate else 'https://venhance.github.io/napkin/figures/'
  def one(job):
   name,source_path,program=job;target=out/(name+'.pdf');published=root/'semantic'/'figures'/(name+'.svg');existing=read(published);url=base+name+'.pdf'
   def verify(b):
@@ -46,7 +55,12 @@ def main():
    if 'error' in row or len(records)%20==0:print(f"{len(records)}/{len(jobs)} {row['name']} {row.get('error',row.get('status'))}",flush=True)
  failures=[x for x in records if 'error' in x]
  manifest={'upstreamCommit':catalog['upstreamCommit'],'bookVersion':catalog['edition'],'bookPdfSha256':bookhash,'figureFixtureProvenance':'explicit_author_prebuilt_asy_pdfs','figures':[r for r in records if 'error' not in r],'failures':failures,'pymupdfVersion':fitz.__version__}
+ if candidate:
+  manifest.update(upstreamCommit=a.candidate_commit,bookVersion=edition,sourceTreeSha256=tree,officialLastModified=a.candidate_last_modified)
  atomic(out/'manifest.json',json.dumps(manifest,ensure_ascii=False,indent=2).encode('utf8'))
+ if candidate and not failures:
+  lock=dict(manifest,figures=[{k:v for k,v in r.items() if k!='status'} for r in records])
+  atomic(out/'candidate-lock.json',json.dumps(lock,ensure_ascii=False,indent=2).encode('utf8'))
  print(f'{len(records)-len(failures)}/{len(records)} exact author PDF fixtures validated; {len(failures)} failure(s)')
  if failures:raise SystemExit(1)
 if __name__=='__main__':main()

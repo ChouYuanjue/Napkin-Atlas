@@ -161,14 +161,35 @@ def diff_sites(old,new):
   f=s/'catalog.json';return load(f) if f.is_file() else {}
  a,b=catalog(old),catalog(new);aa={x['n']:x for x in a.get('chapters',[])};bb={x['n']:x for x in b.get('chapters',[])}
  changed=[{'chapter':k,'before':[aa[k].get('start'),aa[k].get('end')],'after':[bb[k].get('start'),bb[k].get('end')]} for k in sorted(aa.keys()&bb.keys()) if any(aa[k].get(x)!=bb[k].get(x) for x in ('start','end','title'))]
+ sections=[]
+ for k in sorted(aa.keys()&bb.keys()):
+  old_sections=aa[k].get('sections',[]);new_sections=bb[k].get('sections',[])
+  for i in range(max(len(old_sections),len(new_sections))):
+   left=old_sections[i] if i<len(old_sections) else None
+   right=new_sections[i] if i<len(new_sections) else None
+   if left!=right:sections.append(dict(module=k,index=i,before=left,after=right))
  def graph(s):
   f=s/'edition/data/graph-deep.json';return load(f) if f.is_file() else {}
  ag,bg=graph(old),graph(new);an=set(ag.get('statements',{}));bn=set(bg.get('statements',{}));ae={(e.get('from'),e.get('to'),e.get('provenance')) for e in ag.get('edges',[])};be={(e.get('from'),e.get('to'),e.get('provenance')) for e in bg.get('edges',[])}
+ def changes(fields):
+  result=[]
+  for key in sorted(an&bn):
+   left={f:ag['statements'][key].get(f) for f in fields}
+   right={f:bg['statements'][key].get(f) for f in fields}
+   if left!=right:result.append(dict(id=key,before=left,after=right))
+  return result
  def bib(s):
   f=s/'edition/data/sources.json';return {x.get('id') for k in ['authorReferences','imageAttributions','communityCompanions','inlineExternalUrls'] for x in load(f).get(k,[])} if f.is_file() else set()
  a_bib,b_bib=bib(old),bib(new)
  oldh,newh=generated_hashes(old),generated_hashes(new);changed_files=sorted(k for k in oldh.keys()&newh.keys() if oldh[k]!=newh[k])
- return {'addedChapters':sorted(bb.keys()-aa.keys()),'removedChapters':sorted(aa.keys()-bb.keys()),'changedChapterPagesOrTitles':changed,'statementIdsAdded':sorted(bn-an),'statementIdsRemoved':sorted(an-bn),'edgesAdded':len(be-ae),'edgesRemoved':len(ae-be),'sourceIdsAdded':sorted(b_bib-a_bib),'sourceIdsRemoved':sorted(a_bib-b_bib),'changedArtifacts':changed_files,'addedArtifacts':sorted(newh.keys()-oldh.keys()),'removedArtifacts':sorted(oldh.keys()-newh.keys())}
+ review={'changedSections':sections,
+         'changedStatementNumbers':changes(('kind','label','number')),
+         'changedStatementAnchors':changes(('chapterSlug','anchorId','domId')),
+         'changedLabBindings':changes(('labIds',)),
+         'aliasesChanged':ag.get('aliases')!=bg.get('aliases'),
+         'starterTrailsChanged':ag.get('starterTrails')!=bg.get('starterTrails'),
+         'changedLabAssets':sorted(k for k in oldh.keys()|newh.keys() if (k.startswith('edition/labs/') or k=='edition/labs.js') and oldh.get(k)!=newh.get(k))}
+ return {**review,'addedChapters':sorted(bb.keys()-aa.keys()),'removedChapters':sorted(aa.keys()-bb.keys()),'changedChapterPagesOrTitles':changed,'statementIdsAdded':sorted(bn-an),'statementIdsRemoved':sorted(an-bn),'edgesAdded':len(be-ae),'edgesRemoved':len(ae-be),'sourceIdsAdded':sorted(b_bib-a_bib),'sourceIdsRemoved':sorted(a_bib-b_bib),'changedArtifacts':changed_files,'addedArtifacts':sorted(newh.keys()-oldh.keys()),'removedArtifacts':sorted(oldh.keys()-newh.keys())}
 def stage_manifest(stage,manifest):
  dump(stage/'pipeline-manifest.json',manifest);dump(stage/'site/edition/data/pipeline-manifest.json',manifest)
 def publish(stage):
@@ -179,6 +200,20 @@ def publish(stage):
  except BaseException:
   os.replace(backup,target);raise
  print('Published local site. Previous local release retained at',backup)
+def candidate_inputs(args, source_hash, stage):
+ """Freeze an independently reviewed candidate manifest for offline S1."""
+ path=getattr(args,'candidate_asy_lock',None)
+ if not path:return None
+ if not args.dry_run or args.mode!='hybrid-source' or not args.commit:
+  raise RuntimeError('--candidate-asy-lock requires update --dry-run --mode hybrid-source --commit SHA')
+ data=load(path)
+ for key,value in [('upstreamCommit',args.commit),('sourceTreeSha256',source_hash),('bookPdfSha256',sha(Path(args.pdf)))]:
+  if data.get(key)!=value:raise RuntimeError('Candidate lock mismatch: '+key)
+ if not data.get('officialLastModified') or not data.get('bookVersion'):
+  raise RuntimeError('Candidate lock missing author PDF metadata')
+ dump(stage/'candidate-asy-lock.json',data)
+ return data
+
 def build(args):
  lock=load(LOCK);started=time.perf_counter()
  tools=preflight(args,lock)
@@ -187,14 +222,14 @@ def build(args):
  if not args.stage:CACHE.mkdir(exist_ok=True)
  if stage.is_dir():
   mf=stage/'pipeline-manifest.json'
-  if args.incremental and mf.is_file():
+  if args.incremental and not args.dry_run and mf.is_file():
    old=load(mf);input_path=Path(args.upstream).resolve()
    # Recompute exact input fingerprint; never trust declared identity alone.
    with tempfile.TemporaryDirectory(dir=CACHE if CACHE.exists() else None) as td:
     tmp=Path(td);_,_,h=source_snapshot(args,tmp,lock)
    toolset={k:version(v,args.wsl_distribution) for k,v in tools.items()}
    unchanged=old.get('sourceTreeSha256')==h and old.get('buildMode')==args.mode and old.get('appFingerprint')==app_fingerprint(ROOT) and old.get('inputPdfSha256')==(sha(Path(args.pdf)) if args.pdf else None) and old.get('authorFiguresSha256')==(digest(hashes(Path(args.asy_dir)).items()) if args.asy_dir else None) and old.get('toolchain')==toolset
-   if unchanged and old.get('verified') and old.get('outputSha256')==generated_hashes(stage/'site'):
+   if unchanged and not old.get('dryRun') and old.get('verified') and old.get('outputSha256')==generated_hashes(stage/'site'):
     # The package and public manifest are excluded from the output hash to avoid self-reference,
     # but independently validate them before returning a complete cached build.
     archive=stage/'site/downloads/napkin-atlas.zip';receipt=stage/'package-receipt.json'
@@ -221,16 +256,23 @@ def build(args):
  if args.mode=='hybrid-source':src_args.extend(['--pdf',Path(args.pdf).resolve(),'--asy-dir',Path(args.asy_dir).resolve()])
  for k in ('latexmk','biber','asy','pdflatex','gs'):
   if tools[k] and not str(tools[k]).startswith('wsl:'):src_args.extend(['--'+k,tools[k]])
- metadata={'upstreamCommit':computed_commit,'bookVersion':lock['bookVersion'],'buildMode':args.mode,'networkUsed':False,'networkEnforcement':'Python child sockets denied; standalone local TeX/Pandoc commands only; builder compose uses network_mode:none','sourceTreeSha256':source_hash,'sourceFiles':len(rows),'sourceFileHashes':rows,'appFingerprint':app_fingerprint(ROOT),'inputPdfSha256':sha(Path(args.pdf)) if args.pdf else None,'authorFiguresSha256':digest(hashes(Path(args.asy_dir)).items()) if args.asy_dir else None,'toolchain':{k:version(v,args.wsl_distribution) for k,v in tools.items()},'stages':records,'verified':False}
+ metadata={'dryRun':args.dry_run,'upstreamCommit':computed_commit,'bookVersion':lock['bookVersion'],'buildMode':args.mode,'networkUsed':False,'networkEnforcement':'Python child sockets denied; standalone local TeX/Pandoc commands only; builder compose uses network_mode:none','sourceTreeSha256':source_hash,'sourceFiles':len(rows),'sourceFileHashes':rows,'appFingerprint':app_fingerprint(ROOT),'inputPdfSha256':sha(Path(args.pdf)) if args.pdf else None,'authorFiguresSha256':digest(hashes(Path(args.asy_dir)).items()) if args.asy_dir else None,'toolchain':{k:version(v,args.wsl_distribution) for k,v in tools.items()},'stages':records,'verified':False}
  try:
+  candidate=candidate_inputs(args,source_hash,stage)
+  if args.dry_run and args.mode=='hybrid-source':
+   metadata['hybridReview']='candidate-lock' if candidate else ('pinned-control' if source_hash!=lock['sourceTree']['sha256'] else 'pinned')
+  if candidate:
+   src_args.extend(['--author-asy-lock',stage/'candidate-asy-lock.json'])
+   metadata['bookVersion']=candidate['bookVersion']
   stage_run('S1-compile-pdf-and-asy',sc('source_compile.py',*src_args))
   catalog_args=['--pdf',compiled/'Napkin.pdf',*common,'--upstream-commit',computed_commit]
   if (ROOT/'site/catalog.json').is_file():catalog_args.extend(['--baseline-site',ROOT/'site'])
   if (compiled/'Napkin.toc').is_file():catalog_args.extend(['--toc',compiled/'Napkin.toc'])
-  if args.mode=='hybrid-source':catalog_args.extend(['--official-last-modified',lock['authorPdf']['lastModified']])
+  if args.mode=='hybrid-source':catalog_args.extend(['--official-last-modified',candidate['officialLastModified'] if candidate else lock['authorPdf']['lastModified']])
   if args.dry_run:catalog_args.append('--allow-page-migration')
   stage_run('S2-catalog',sc('build_catalog.py',*catalog_args))
   cp=stage/'site/catalog.json';ca=load(cp)
+  if candidate and ca['edition']!=candidate['bookVersion']:raise RuntimeError('Candidate PDF edition mismatch')
   metadata['pageAddressAudit']={k:ca[k] for k in ('baselineValidation','legacyAddressChanges','legacyPageMismatchDetails','legacyPagesVerified') if k in ca}
   stage_run('S3-pandoc',sc('build_semantic.py',*common,'--pandoc',tools['pandoc'],'--figures',compiled/'figures','--cache',cache/'chapters','--workers',str(args.jobs)))
   report=load(stage/'site/semantic/report.json')
@@ -255,7 +297,7 @@ def build(args):
   # Keep local executable paths and commands in local logs, never publish workstation paths.
   metadata['sourceCompilation']={k:v for k,v in report.items() if k not in ('commands','tools','error')}
   metadata['sourceCompilation']['toolVersions']={k:v.get('version') for k,v in report.get('tools',{}).items()}
-  metadata['artifactOrigins']={'pdfOrigin':'pinned_author_official_pdf' if args.mode=='hybrid-source' else 'compiled_locally_latexmk','asymptoteOrigin':'verified_author_matching_pdfs' if args.mode=='hybrid-source' else 'compiled_locally_asy','semanticOrigin':'compiled_locally_pandoc','pendingTexOrigin':'compiled_locally_pdflatex' if tools['pdflatex'] else 'compiled_locally_tectonic','graphsOrigin':'compiled_locally_from_verified_source_fragments'}
+  metadata['artifactOrigins']={'pdfOrigin':'review_candidate_author_pdf' if candidate else 'pinned_author_official_pdf' if args.mode=='hybrid-source' else 'compiled_locally_latexmk','asymptoteOrigin':'verified_author_matching_pdfs' if args.mode=='hybrid-source' else 'compiled_locally_asy','semanticOrigin':'compiled_locally_pandoc','pendingTexOrigin':'compiled_locally_pdflatex' if tools['pdflatex'] else 'compiled_locally_tectonic','graphsOrigin':'compiled_locally_from_verified_source_fragments'}
   # Every gate runs against the staged content, not the currently checked-in site.
   if args.dry_run:
    ok=run_stage(stage,'S8-audit', [sc('check.py'),sc('check_semantic.py'),sc('check_deep_graph.py','--upstream',source)],env,records,allow_failure=True)
@@ -310,11 +352,18 @@ def update(args):
  if baseline:base_files=hashes(Path(baseline))
  elif (CACHE/'pinned-file-hashes.json').is_file():base_files=load(CACHE/'pinned-file-hashes.json')
  changes={'added':sorted(old.keys()-base_files.keys()),'removed':sorted(base_files.keys()-old.keys()),'changed':sorted(k for k in old.keys()&base_files.keys() if old[k]!=base_files[k])} if base_files else {'baselineTreeSha256':base_lock['sourceTree']['sha256'],'candidateTreeSha256':manifest['sourceTreeSha256'],'perFileBaselineAvailable':False}
- out={'sourceChanges':changes,'candidateBuildVerified':manifest.get('verified',False),'failure':manifest.get('failure'),'pandocCache':manifest.get('pandocCache',{}),'outputDiff':diff_sites(ROOT/'site',stage/'site'),'publishedSiteUnchanged':before==generated_hashes(ROOT/'site'),'stages':manifest['stages']};
+ out={'hybridReview':manifest.get('hybridReview'),'pageAddressAudit':manifest.get('pageAddressAudit'),'sourceChanges':changes,'candidateBuildVerified':manifest.get('verified',False),'failure':manifest.get('failure'),'pandocCache':manifest.get('pandocCache',{}),'outputDiff':diff_sites(ROOT/'site',stage/'site'),'publishedSiteUnchanged':before==generated_hashes(ROOT/'site'),'stages':manifest['stages']};
  if args.baseline_stage:out['baselineBuildDiff']=diff_sites(Path(args.baseline_stage).resolve()/'site',stage/'site')
  if not out['publishedSiteUnchanged']:raise RuntimeError('Live working site changed during dry-run')
  dump(stage/'update-diff.json',out)
  lines=['# Napkin upstream update — dry run','',f'Candidate source: {manifest["sourceTreeSha256"]}',f'Build verification passed: {out["candidateBuildVerified"]}',f'Existing site unchanged: {out["publishedSiteUnchanged"]}','', '## Changed source files']
+ if out['hybridReview']:
+  lines[3:3]=['Hybrid inputs: '+out['hybridReview']]
+  if out['hybridReview']=='pinned-control':
+   lines[4:4]=['Parser control only. The baseline PDF cannot verify candidate pagination or PDF links.']
+ if out['pageAddressAudit']:
+  audit=out['pageAddressAudit']
+  lines[3:3]=[f"Physical page mismatches against baseline: {len(audit.get('legacyPageMismatchDetails',[]))}"]
  for k,v in changes.items():lines.append(f'- {k}: {", ".join(v) if isinstance(v,list) else v}')
  lines += ['','## Output differences against existing working site']
  for k,v in out['outputDiff'].items():lines.append(f'- {k}: {len(v)} entries' if isinstance(v,list) and len(v)>25 else f'- {k}: {v}')
@@ -351,7 +400,7 @@ def common(p):
 def main():
  ap=argparse.ArgumentParser(description=__doc__);sub=ap.add_subparsers(dest='command',required=True)
  b=sub.add_parser('build');common(b);b.set_defaults(dry_run=False)
- u=sub.add_parser('update');common(u);u.add_argument('--dry-run',action='store_true',required=True);u.add_argument('--baseline-upstream',type=Path);u.add_argument('--baseline-stage',type=Path,help='Optional previously built stage for a second output diff independent of the deployed edition')
+ u=sub.add_parser('update');common(u);u.add_argument('--dry-run',action='store_true',required=True);u.add_argument('--candidate-asy-lock',type=Path,help='Reviewed candidate figure lock bound to source tree, commit and author PDF (hybrid dry-run only)');u.add_argument('--baseline-upstream',type=Path);u.add_argument('--baseline-stage',type=Path,help='Optional previously built stage for a second output diff independent of the deployed edition')
  v=sub.add_parser('verify');v.add_argument('--stage',type=Path);v.add_argument('--upstream',type=Path);v.add_argument('--with-browser',action='store_true')
  p=sub.add_parser('package');p.add_argument('--stage',type=Path)
  a=ap.parse_args()
