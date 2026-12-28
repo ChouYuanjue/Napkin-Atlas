@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id),
     if (txt !== undefined) e.textContent = txt;
     return e;
   };
-const catalog = await fetch("catalog.json?v=complete-2").then((r) => r.json()),
+const catalog = await fetch("catalog.json?v=f7c4918").then((r) => r.json()),
   parts = new Map(catalog.parts.map((x) => [x.n, x])),
   chs = new Map(catalog.chapters.map((x) => [x.n, x]));
 // Match the canonical interactive Reader route without mounting the SPA on the print desk.
@@ -18,11 +18,30 @@ function fluidReaderURL(c) {
 }
 const storage = "napkin-atlas-notebook-v1",
   blank = () => ({ v: 1, marks: [], progress: {}, notes: {} });
-let st = blank(),
+// Resume at the first printed content of the previous page, even if
+// only its heading moved. Keep page notes at their original coordinates.
+const movedStarts = new Set(["2:4","2:5","2:7","2:8","2:9","2:10","31:12","92:12"]);
+function migratePrint(book) {
+  if (book.pdfRevision || catalog.sourceHash !== 'dd4637674d8c89feff00cbe4929de26caf0167ea17764ac3615b4c908c20d3ee') return book;
+  for (const [n, pos] of Object.entries(book.progress || {})) {
+    if (Number.isInteger(pos?.p) && movedStarts.has(n + ":" + pos.p)) {
+      pos.previousPage = pos.p;
+      pos.p--;
+    }
+  }
+  book.pdfRevision = "f7c4918";
+  return book;
+}
+let st = migratePrint(blank()),
   saveBroken = false;
 try {
   const rec = JSON.parse(localStorage.getItem(storage));
-  if (rec?.v === 1) st = rec;
+  if (rec?.v === 1) {
+    st = migratePrint(rec);
+    if (Object.values(st.progress).some(pos => pos?.previousPage) &&
+        !localStorage.getItem(storage + "-before-f7c4918"))
+      localStorage.setItem(storage + "-before-f7c4918", localStorage.getItem(storage));
+  }
 } catch {}
 function toast(s) {
   $("toast").textContent = s;
@@ -627,6 +646,9 @@ function noteList() {
         "Last read: page " + (st.progress[n]?.p || 1) + " of " + c.pages,
       ),
     );
+    const previous = st.progress[n]?.previousPage;
+    if (Number.isInteger(previous) && movedStarts.has(n + ":" + previous))
+      g.append(item("", "Original page " + previous + " · before reflow", () => openChapter(n, previous), "↗"));
     for (let [key, val] of Object.entries(st.notes)) {
       let [cn, p] = key.split(":").map(Number);
       if (cn === n) {
@@ -672,6 +694,7 @@ $("import").onchange = async (e) => {
       !d.progress
     )
       throw Error();
+    migratePrint(d);
     let chk = (n, p) =>
       chs.has(n) && Number.isInteger(p) && p >= 1 && p <= chs.get(n).pages;
     const next = JSON.parse(JSON.stringify(st));
@@ -691,7 +714,7 @@ $("import").onchange = async (e) => {
         Number.isFinite(val.at) &&
         (!next.progress[k] || val.at > next.progress[k].at)
       )
-        next.progress[k] = { p: val.p, at: val.at };
+        next.progress[k] = { p: val.p, at: val.at, previousPage: val.previousPage };
     st = next;
     save();
     noteList();
@@ -716,6 +739,9 @@ function syncNote() {
   $("note").value = st.notes[key] || "";
   $("noteNum").textContent = current.pageLabels[pg-1];
   $("writeState").textContent = "";
+  const oldPage = pg + 1;
+  if (movedStarts.has(current.n + ":" + oldPage) && st.notes[current.n + ":" + oldPage])
+    $("writeState").append(item("", "Note on original page " + oldPage, () => openChapter(current.n, oldPage), "↗"));
 }
 $("note").oninput = () => {
   if (!current) return;
@@ -908,7 +934,8 @@ async function read(c, p) {
   }
   for (let z of c.sections)
     s.append(item(z.page, z.title, () => openChapter(c.n, z.page), "↗"));
-  st.progress[c.n] = { p: p, at: Date.now() };
+  const previousPage = st.progress[c.n]?.previousPage;
+  st.progress[c.n] = { p, at: Date.now(), previousPage };
   save();
   schedulePaint();
 }
