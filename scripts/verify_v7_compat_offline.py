@@ -74,7 +74,11 @@ def cache_urls(p):
     return p.evaluate("""async()=>Object.fromEntries(await Promise.all((await caches.keys()).map(async k=>[k,(await(await caches.open(k)).keys()).map(r=>new URL(r.url).pathname+new URL(r.url).search)])))""")
 def activate(p,ver):
     p.evaluate("async()=>{await navigator.serviceWorker.ready;await (await navigator.serviceWorker.getRegistration()).update()}")
-    p.wait_for_function(f"caches.keys().then(k=>k.some(x=>x==='napkin-shell-canvas-{ver}') && !!navigator.serviceWorker.controller)",timeout=30000)
+    # V7 hotfix and subsequent builds use a content-addressed worker.
+    release=re.search(r'/edition-release/([a-f0-9]{24})/',p.content()) if ver==7 else None
+    key='napkin-release-shell-'+release[1] if release else f'napkin-shell-canvas-{ver}'
+    worker='/sw-'+release[1]+'.js' if release else '/sw.js'
+    p.wait_for_function("([key,worker])=>caches.keys().then(k=>k.includes(key) && navigator.serviceWorker.controller?.scriptURL.endsWith(worker))",arg=[key,worker],timeout=30000)
     # A controller may claim the page immediately after cache creation, so also poll registration state.
     p.wait_for_function("navigator.serviceWorker.getRegistration().then(r=>!r.installing&&!r.waiting&&r.active?.state==='activated')",timeout=30000)
 def settings(p):

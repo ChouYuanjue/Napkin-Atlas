@@ -92,7 +92,9 @@ def setup(ctx,base,oldver):
     p.wait_for_function("performance.getEntriesByType('resource').some(e=>e.name.includes('reader-source/ch-1.json'))",timeout=15000)
     spa(p,'/','.at-stage .at-field')
     keys=p.evaluate("caches.keys()")
-    assert any(str(oldver) in x for x in keys),keys
+    release=re.search(r'/edition-release/([a-f0-9]{24})/',p.content())
+    key='napkin-release-shell-'+release[1] if release else f'napkin-shell-canvas-{oldver}'
+    assert key in keys,keys
     old_exports=p.evaluate("async()=>Object.keys(await import('/edition/labs.js'))")
     return p,lab,keys,old_exports,cached_assets(p)
 def scenario(browser,old,new,mode,out,oldver=6,strict=False):

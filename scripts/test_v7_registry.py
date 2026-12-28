@@ -32,9 +32,22 @@ for l in labs:
     assert l['sectionHeading']==l['sectionMap'][str(l['chapters'][0])]['heading']
 sw=(site/'sw.js').read_text(encoding='utf8')
 ids={l['id'] for l in labs};helpers=[]
+config=re.search(r'^const BUILD=(\{.*\});',sw,re.M)
+build=json.loads(config[1]) if config else None
+if build:
+    assert build['prefix']=='/edition-release/'+build['release']+'/'
+    assert (site/('sw-'+build['release']+'.js')).read_text(encoding='utf8')==sw
+    for asset in (site/'edition/labs').rglob('*'):
+        if asset.is_file() and asset.suffix in ('.js','.mjs','.css'):
+            rel=asset.relative_to(site/'edition').as_posix()
+            assert rel in build['core'] and rel in build['assets'],rel
+            frozen=site/build['prefix'].strip('/')/rel
+            assert frozen.read_bytes()==asset.read_bytes().replace(b'/edition/',build['prefix'].encode()),rel
 for p in (site/'edition/labs').rglob('*'):
     if p.is_file() and p.suffix in ('.js','.css') and not (p.parent.name=='labs' and p.stem in ids):
-        path='/'+p.relative_to(site).as_posix();assert "'"+path+"'" in sw or '"'+path+'"' in sw,path;helpers.append(path)
+        path='/'+p.relative_to(site).as_posix()
+        if not build:assert "'"+path+"'" in sw or '"'+path+'"' in sw,path
+        helpers.append(path)
 for path in [site/'edition/labs.js',site/'edition/atlas.js']:
     s=path.read_text(encoding='utf8');assert not re.search(r'12 Math Labs|Math Labs \(12\)|Twelve mathematical experiments|Search 12 Math Labs',s),path
 if not shutil.which('node'):raise RuntimeError('Node is required for Lab module import/syntax audit')
