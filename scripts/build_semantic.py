@@ -33,6 +33,10 @@ additional={101:'tex/frontmatter/preface',102:'tex/frontmatter/advice',300:'tex/
 for c in cat['chapters']:
     if c['n'] in additional:chapters[c['n']]=c
 source=a.source.resolve()
+# The shipped thmtools edition is a frozen semantic baseline. Keep its
+# historical display labels for exact rebuilds. Keytheorems uses the TeX
+# step counter below, independent of the statement's stable DOM ordinal.
+keytheorems=r'\usepackage{keytheorems}' in (source/'tex/preamble.tex').read_text(encoding='utf8')
 text=lambda p:p.read_text(encoding='utf8')
 def uncomment(s):
     # Only unescaped %, leaving escaped percent available to the LaTeX parser.
@@ -154,7 +158,7 @@ def preprocess(n,s):
         s=re.sub(r'(?:\\\[\s*)?\\begin\{'+env+r'\}.*?\\end\{'+env+r'\}(?:\s*\\\])?',diag,s,flags=re.S)
     # Retain optional statement headings that the default Pandoc reader discards.
     pat=re.compile(r'\\begin\{('+'|'.join(re.escape(k) for k in types)+r')\}')
-    pieces=[];j=0
+    pieces=[];j=0;step=0
     for m in pat.finditer(s):
         if m.start()<j:continue
         kind=m[1];i=skip(s,m.end());title=''
@@ -162,7 +166,11 @@ def preprocess(n,s):
             try:title,i=group(s,i,'[',']')
             except ValueError:i=m.end()
         else:i=m.end()
-        k=len(statements);statements.append((kind,title))
+        # Step has its own counter. Chapter 37 explicitly restarts it.
+        for reset in re.finditer(r'\\setcounter\s*\{step\}\s*\{(\d+)\}',s[j:m.start()]):
+            step=int(reset[1])
+        if kind=='step':step+=1
+        k=len(statements);statements.append((kind,title,step))
         pieces.append(s[j:m.end()]+'\n\\texttt{AtlasStmt%04d}'%k+(' \\textbf{'+title+'}' if title else '')+'\n\n')
         j=i
     pieces.append(s[j:]);return ''.join(pieces),statements,figures,other
@@ -238,7 +246,7 @@ def build(n):
                 tcount+=1;name+=f' {prefix+chr(46) if prefix else ""}{sec}.{tcount}'
             elif kind in ('problem','dproblem','sproblem'):
                 pc+=1;name+=f' {prefix}{letters(pc-1)}'+(' ★' if kind=='sproblem' else ' †' if kind=='dproblem' else '')
-            elif kind=='step':name+=f' {j+1}'
+            elif kind=='step':name+=f' {stm[j][2] if keytheorems else j+1}'
             id=f'ch-{n}-stmt-{j}';el['id']=id;el['data-title']=name
             el['class']=['statement',kind]
             head=soup.new_tag('strong',attrs={'class':'statement-heading'});head.string=name

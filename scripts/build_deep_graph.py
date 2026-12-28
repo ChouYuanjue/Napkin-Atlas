@@ -29,6 +29,28 @@ def safe_url(u):
         v=urlsplit(u)
         return bool(v.scheme in ('https','http') and v.netloc and not v.username and not v.password)
     except ValueError:return False
+def statement_name(kind, source):
+    # Only the outer environment owns the title. Nested lists may have
+    # unrelated options such as [(a)]. Respect TeX groups and inner brackets.
+    match=re.match(r'\s*\\begin\{'+re.escape(kind)+r'\}\s*\[',source)
+    if not match:return None
+    start=match.end()
+    braces=0
+    depth=1
+    for token in re.finditer(r'\\.|[{}\[\]]',source[start:]):
+        char=token[0]
+        if char=='{':braces+=1
+        elif char=='}':braces-=1
+        elif not braces and char=='[':depth+=1
+        elif not braces and char==']':
+            depth-=1
+            if not depth:
+                name=source[start:start+token.start()].strip()
+                if not re.match(r'[a-zA-Z]+\s*=',name):
+                    return plain_tex(name)
+                return None
+    return None
+
 def plain_tex(s):
     s=s.replace(r'\"{a}','ä').replace(r'{\"a}','ä').replace(r'\"{o}','ö').replace(r'{\"o}','ö').replace(r'\"{u}','ü').replace(r'{\"u}','ü').replace(r'\&','&').replace('~',' ')
     return ' '.join(s.replace('{','').replace('}','').split())
@@ -246,11 +268,11 @@ def main():
         else:aliases[a]=key
     def add(n,el,key,k,label,dom,sec,si,raw_block='',canonical=None):
         if key in all_nodes:key=slug(chapters[n])+'#'+key
-        c=chapters[n]; title=label; m=re.search(r'([0-9]+(?:\.[0-9]+)+|[0-9]+[A-Z]+)',label)
-        name=re.search(r'\\begin\{[^}]+\}\[([^]]+)\]',raw_block)
+        c=chapters[n]; title=label; m=re.search(r'(?:[A-Z]\.)?[0-9]+(?:\.[0-9]+)+|[0-9]+[A-Z]+',label)
+        name=statement_name(k,raw_block)
         x=dict(id=key,domId=dom,anchorId=canonical or dom,chapterSlug=slug(c),chapterNumber=str(n),chapterTitle=c['title'],partId=parts.get(c['part'],f'part:{c["part"]}'),atlasNodeId=domain.get(n,''),sectionId=sec,kind=k,label=label,title=title,importance=('starred' if k=='sproblem' else 'daggered' if k=='dproblem' else 'normal'),chili=next((j for lex,j in [('threechili',3),('twochili',2),('onechili',1)] if '\\'+lex in raw_block),0),mathmlSnippetHtml=snippet(el) if el is not None else '',labIds=list(lab_by_ch[n]) if k not in AUX else [],definesVocab=[],inExplicit=[],outExplicit=[],inVocab=[],outVocab=[],externalEdgeIds=[])
         if m:x['number']=m[0]
-        if name and not re.fullmatch(r"[a-zA-Z]+\s*=.*",name[1]):x['name']=plain_tex(name[1])
+        if name:x['name']=name
         if x["labIds"]:x["labAssociation"]="chapter"
         if k not in ('section','chapter','part','book'):statements[key]=x
         else:contexts[key]=x
