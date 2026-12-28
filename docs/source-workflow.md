@@ -207,6 +207,119 @@ application-curated labs/starter trails. External reference and image
 attributions are preserved rather than fabricated. Update the source pin and
 review the upstream TeX dependency lock when the book edition genuinely changes.
 
+## Keytheorems review for #365 and #366
+
+The distributed edition remains pinned to `905d550`. The builder combines the
+36 packages in the new upstream list with `thmtools` for the 35-package
+legacy list and the renderer additions. Run `check_builder_contract.py`
+against each checkout. Docker provisioning also resolves all three style files.
+
+The upstream HTML target uses make4ht, its own temporary TeX tree and
+postprocessing. Atlas continues to build Pandoc fragments, MathML, diagrams,
+the graph, reader anchors, offline assets and Lab routes from source. In
+particular, #366 moves the cellular homology macro into shared macros.
+
+### Reproduce the candidate review
+
+Use clean LF checkouts of the two revisions. The official PDF and figures
+are mutable downloads. Obtain the matching PDF from the author's
+[distribution](https://napkin.evanchen.cc/Napkin.pdf) or a verified local
+archive. For the December 25 capture the PDF has 8,961,831 bytes. The following
+acquisition verifies the supplied PDF digest and compares every rendered
+Asymptote SVG with the baseline. Prepopulate the output directory with the
+corresponding 219 author PDFs to use a local capture. The helper fetches
+missing figures online. Review the resulting lock separately from the inputs
+before the offline run. A changed drawing needs a new review.
+
+```sh
+commit=f7c49189ea15eba131e8b97f14f5d98abefd2887
+pdf=.build-cache/official-366.pdf
+fig=.build-cache/asy-366
+stage=.build-cache/review-keytheorems
+python scripts/acquire_author_asy.py --upstream .candidate --published-site site \
+  --book-pdf "$pdf" --output "$fig" --jobs 1 --candidate-commit "$commit" \
+  --candidate-pdf-sha256 dd4637674d8c89feff00cbe4929de26caf0167ea17764ac3615b4c908c20d3ee \
+  --candidate-last-modified "Fri, 25 Dec 2026 20:33:13 GMT"
+```
+
+For this capture the source tree digest is
+`912bb8cd54e2c02aa7d1a55491c81f8d0c45d427f8394eabd26c47a4ec19d56c`.
+The SHA-256 of `candidate-lock.json` with PyMuPDF 1.26.4 is
+`58dc3f42c7bafaa649a919c34b1ba1c150819acf6b00056a49364396fce6fba2`.
+The PDF was published after #366. Later upstream website commits through
+`e518818` have identical book TeX and figure sources. The PDF itself does
+not attest a Git revision.
+
+```sh
+python scripts/napkin_pipeline.py update --dry-run --mode hybrid-source \
+  --upstream .candidate --commit "$commit" --baseline-upstream .upstream \
+  --pdf "$pdf" --asy-dir "$fig" --candidate-asy-lock "$fig/candidate-lock.json" \
+  --stage "$stage" --jobs 1
+python scripts/napkin_pipeline.py verify --stage "$stage" --upstream "$stage/source"
+python scripts/check_keytheorems.py --stage "$stage"
+python scripts/test_upstream_review.py
+python scripts/test_v7_registry.py --site "$stage/site"
+python scripts/test_keytheorems_notes.py --new "$stage/site"
+python scripts/test_v7_warm_upgrade_mixed_modules.py --old site --old-ver 7 \
+  --new "$stage/site" --output .build-cache/warm-review --strict
+```
+
+Use the actual stage path printed by the CLI. Repeating a review with the
+same name creates a sibling directory. The candidate lock is accepted only
+for hybrid dry runs. The source commit, tree digest, full PDF digest and
+edition must agree. S1 checks the canonical manifest and each source program
+and figure digest. A dry run with the pinned inputs and new TeX is labelled
+`pinned-control` and only exercises the parser. The #365 control used
+`da814fdf27d34eaaf96536b940468fa00cf94740` with the pinned inputs.
+
+### Review results
+
+| Check | #366 hybrid candidate |
+| --- | --- |
+| Structure | 95 numbered chapters, 129 modules, 1,056 pages. All module boundaries retained |
+| Graph | 2,705 primary statements, 650 attached blocks, 4,486 indexed anchors. No lost or added statement IDs, edges or aliases |
+| Numbering | 2,554 destinations compared by environment, number and chapter range. Eight Step headings match two printed runs of 1–4. Twenty appendix E index numbers regained their prefix |
+| Links | 1,218 reader references retain the same chapter, target and text. 2,432 named PDF annotations resolve. Problem 8F, Theorem 9.7.6 and Lemma 22.1.2 point to physical pages 133, 152 and 265 |
+| Figures | 219 matching Asymptote renderings, 163 TeX fragments, zero unrendered. All 406 figure digests match as a multiset after SVG newline normalization. 401 inline uses retain order and content. The 12 embedded-PDF mappings match |
+| Labs | 103 module imports, 109 chapter and heading bindings, 278 browser cases and 556 control changes |
+| Persistence | Isolated Chromium profiles. Ten stores round-tripped, 12 legacy Labs and 13 pins retained. Warm V7 upgrade exercised normal responses, stale 200, conditional 304 and connection failure. Normal upgrade also reopened a reader chapter and Lab offline |
+
+The source update changes 479 physical pages under the catalog comparison.
+On 50 pages extracted text differs. Another 429 pages differ at raster level.
+The chapter-relative destination for **Closed sets** in chapter 2 moves from
+10 to 9. In chapter 92 **A few harder problems to think about** moves from
+12 to 11. Check `outputDiff.changedSections` and `pageAddressAudit` before
+promoting a new book. A stored PDF page may now display a different passage.
+No blanket page migration was applied. The author PDF, pinned figure manifest
+and deployed release remain unchanged. The strict full-TeX image was checked
+statically only. Browser tests used synthetic data in isolated profiles.
+
+All eight former Step titles were also tested as exact stored highlights
+alongside the grouped theorem title in chapter 15. The reader displays the
+corrected Step number and keeps the original quote in IndexedDB. All nine
+records, annotation buttons and marks survived the switch. The Lab browser
+run used the same immutable release `e3eb7d50055c2df38f540b65` and identical
+Lab entry points as the final dry run. The cellular homology diagram in
+chapter 74 was compiled again with an empty fragment cache. Its existing
+repair path produced an identical SVG. The pinned hybrid rebuild passed
+source parity and semantic equivalence and produced a portable archive.
+
+For the full browser checks, point `CHROMIUM_PATH` at a compatible Chromium
+binary if Playwright has no matching default installation. Serve the
+candidate stage with its own `serve.py --port 18966` for the Lab test.
+The upgrade tests create their own loopback servers.
+
+```sh
+python scripts/test_v7_all_labs.py --base http://127.0.0.1:18966 \
+  --output .build-cache/review-labs
+python scripts/verify_v7_compat_offline.py --suite upgrade \
+  --v6-site .build-cache/v6-final/site --v7-site "$stage/site" \
+  --output .build-cache/review-workspace
+```
+
+The last command requires an archived V6 build. Keep test workspaces outside
+the distributed edition.
+
 ## 4. Verify and package
 
 ```sh
@@ -238,8 +351,8 @@ any TeX packages.
 
 ## 5. Toolchain pin and verification evidence
 
-The Docker builder recipe mirrors the upstream `flake.nix` combined TeX
-package list and native `buildInputs`, with additional `standalone` and
+The Docker builder recipe covers both upstream `flake.nix` TeX package
+lists and native `buildInputs`, with additional `standalone` and
 `derivative` support for the website's TeX renderer, Pandoc, and a Python 3.12
 environment with PyMuPDF, lxml, BeautifulSoup4 and Pillow.
 
