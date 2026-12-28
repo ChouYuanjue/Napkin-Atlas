@@ -7,7 +7,7 @@ services:
 
   builder:
     profiles: ["build"]
-    image: napkin-atlas-builder:upstream-905d550
+    image: napkin-atlas-builder:upstream-f7c4918
     # Provision explicitly with `docker compose --profile build build builder`.
     # Never acquire an image during an offline build execution.
     pull_policy: never

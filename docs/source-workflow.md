@@ -22,13 +22,13 @@ does not read or migrate your private browser workspace.
 
 ### Acquire inputs once, separately from compilation
 
-The canonical source is **`905d550127c20da701c079abf5a248a77bfa6235`**,
+The canonical source is **`f7c49189ea15eba131e8b97f14f5d98abefd2887`**,
 edition `v1.6.20261225`. The lock contains the source-file tree hash, expected
 counts, and the exact author PDF digest used by this edition.
 
 ```sh
 git -c core.autocrlf=false clone --no-checkout https://github.com/vEnhance/napkin.git .upstream
-git -C .upstream -c core.autocrlf=false checkout --detach 905d550127c20da701c079abf5a248a77bfa6235
+git -C .upstream -c core.autocrlf=false checkout --detach f7c49189ea15eba131e8b97f14f5d98abefd2887
 ```
 
 Alternatively supply a local archive or checked-out copy of that exact source.
@@ -50,7 +50,7 @@ export NAPKIN_UPSTREAM="$(cd .upstream && pwd)"
 export NAPKIN_UID="$(id -u)"
 export NAPKIN_GID="$(id -g)"
 docker compose --profile build build builder
-docker image inspect napkin-atlas-builder:upstream-905d550
+docker image inspect napkin-atlas-builder:upstream-f7c4918
 ```
 
 On PowerShell, create the cache directory and specify the source path using
@@ -121,8 +121,8 @@ available. It is not a full TeX build.
 The full-book **author PDF** and every **author Asymptote PDF** must be acquired
 and validated before building. For the currently pinned edition, the author
 PDF has SHA-256
-`1c163cd1bacc1f32cb2b64645ba3de48e70864b2ada85870421f938e6fa85966`
-(8,958,615 bytes). The input acquisition utility checks the PDF hash and
+`dd4637674d8c89feff00cbe4929de26caf0167ea17764ac3615b4c908c20d3ee`
+(8,961,831 bytes). The input acquisition utility checks the PDF hash and
 locally converts each author figure PDF to SVG, matching the verified
 published SVG for its identifier. It writes a figure manifest with provenance
 and file hashes. This acquisition step is explicitly online:
@@ -133,7 +133,7 @@ mkdir -p .build-cache/author-fixtures
 # If downloading, check its SHA-256 against upstream.lock.json before using it.
 python scripts/acquire_author_asy.py --upstream .upstream --published-site site \
   --book-pdf .build-cache/author-fixtures/Napkin.pdf \
-  --output .build-cache/author-fixtures/905d550-asy --jobs 1
+  --output .build-cache/author-fixtures/f7c4918-asy --jobs 1
 ```
 
 With those matching inputs present, the actual rebuild is offline:
@@ -141,7 +141,7 @@ With those matching inputs present, the actual rebuild is offline:
 ```sh
 python scripts/napkin_pipeline.py build --mode hybrid-source \
   --upstream .upstream --pdf .build-cache/author-fixtures/Napkin.pdf \
-  --asy-dir .build-cache/author-fixtures/905d550-asy \
+  --asy-dir .build-cache/author-fixtures/f7c4918-asy \
   --stage .build-cache/hybrid-stage --jobs 1
 ```
 
@@ -151,7 +151,7 @@ real local Pandoc executable if it is not on PATH:
 ```powershell
 python scripts/napkin_pipeline.py build --mode hybrid-source --upstream .upstream `
   --pdf .build-cache/author-fixtures/Napkin.pdf `
-  --asy-dir .build-cache/author-fixtures/905d550-asy `
+  --asy-dir .build-cache/author-fixtures/f7c4918-asy `
   --pandoc "C:/path/to/pandoc.exe" --wsl-distribution Ubuntu `
   --stage .build-cache/hybrid-stage --jobs 1
 ```
@@ -209,7 +209,7 @@ review the upstream TeX dependency lock when the book edition genuinely changes.
 
 ## Keytheorems review for #365 and #366
 
-The distributed edition remains pinned to `905d550`. The builder combines the
+The migration baseline was `905d550`. The builder combines the
 36 packages in the new upstream list with `thmtools` for the 35-package
 legacy list and the renderer additions. Run `check_builder_contract.py`
 against each checkout. Docker provisioning also resolves all three style files.
@@ -221,7 +221,7 @@ particular, #366 moves the cellular homology macro into shared macros.
 
 ### Reproduce the candidate review
 
-Use clean LF checkouts of the two revisions. The official PDF and figures
+Use a separate 905d550 Atlas baseline for the comparison commands below. Use clean LF checkouts of the two revisions. The official PDF and figures
 are mutable downloads. Obtain the matching PDF from the author's
 [distribution](https://napkin.evanchen.cc/Napkin.pdf) or a verified local
 archive. For the December 25 capture the PDF has 8,961,831 bytes. The following
@@ -252,7 +252,7 @@ not attest a Git revision.
 
 ```sh
 python scripts/napkin_pipeline.py update --dry-run --mode hybrid-source \
-  --upstream .candidate --commit "$commit" --baseline-upstream .upstream \
+  --upstream .candidate --commit "$commit" --baseline-upstream .old-905d550 \
   --pdf "$pdf" --asy-dir "$fig" --candidate-asy-lock "$fig/candidate-lock.json" \
   --stage "$stage" --jobs 1
 python scripts/napkin_pipeline.py verify --stage "$stage" --upstream "$stage/source"
@@ -290,8 +290,7 @@ The chapter-relative destination for **Closed sets** in chapter 2 moves from
 10 to 9. In chapter 92 **A few harder problems to think about** moves from
 12 to 11. Check `outputDiff.changedSections` and `pageAddressAudit` before
 promoting a new book. A stored PDF page may now display a different passage.
-No blanket page migration was applied. The author PDF, pinned figure manifest
-and deployed release remain unchanged. The strict full-TeX image was checked
+No blanket page migration was applied. The release uses the reviewed #366 PDF and figure manifest. The strict full-TeX image was checked
 statically only. Browser tests used synthetic data in isolated profiles.
 
 All eight former Step titles were also tested as exact stored highlights
@@ -319,6 +318,24 @@ python scripts/verify_v7_compat_offline.py --suite upgrade \
 
 The last command requires an archived V6 build. Keep test workspaces outside
 the distributed edition.
+
+## Print desk migration from 905d550
+
+The f7c4918 author PDF retains all chapter boundaries. On 50 pages across
+31 modules the extracted text changed. The full ordered chapter comparison
+matched after accounting for the two updated table-of-contents destinations
+(including part listings), line-break hyphens, running headers and a relocated
+footnote in chapter 31. Run `python scripts/check_pdf_reflow.py OLD.pdf
+site/books/Napkin.pdf site/catalog.json` with the original author PDF.
+
+The print notebook stores chapter-relative pages without a scroll offset.
+For old chapter 2 pages 4, 5, 7, 8, 9 and 10 and chapters 31 and 92 page 12,
+resume one page earlier to include the previous page opening. The desk keeps
+an original-page link and exposes the old page note from the earlier page.
+Notes retain their keys to avoid merging unrelated annotations. Imports and
+stored positions use the same revision marker. Explicit page URLs always
+address the current PDF. Run `python scripts/test_print_migration.py` with
+Playwright and Chromium to exercise the migration in a temporary profile.
 
 ## 4. Verify and package
 

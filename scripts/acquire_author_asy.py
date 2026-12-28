@@ -25,7 +25,7 @@ def main():
   with fitz.open(a.book_pdf) as pdf:edition=re.search(r'v\d+\.\d+\.\d{8}',pdf[0].get_text()).group()
  elif bookhash!=catalog['sourceHash']:raise RuntimeError('Pinned author full PDF does not match the verified release')
  out=a.output.resolve();out.mkdir(parents=True,exist_ok=True)
- jobs=asy_jobs(a.upstream.resolve());base='https://napkin.evanchen.cc/figures/' if candidate else 'https://venhance.github.io/napkin/figures/'
+ jobs=asy_jobs(a.upstream.resolve());base='https://napkin.evanchen.cc/figures/'
  def one(job):
   name,source_path,program=job;target=out/(name+'.pdf');published=root/'semantic'/'figures'/(name+'.svg');existing=read(published);url=base+name+'.pdf'
   def verify(b):
@@ -57,6 +57,9 @@ def main():
  manifest={'upstreamCommit':catalog['upstreamCommit'],'bookVersion':catalog['edition'],'bookPdfSha256':bookhash,'figureFixtureProvenance':'explicit_author_prebuilt_asy_pdfs','figures':[r for r in records if 'error' not in r],'failures':failures,'pymupdfVersion':fitz.__version__}
  if candidate:
   manifest.update(upstreamCommit=a.candidate_commit,bookVersion=edition,sourceTreeSha256=tree,officialLastModified=a.candidate_last_modified)
+ if not candidate:
+  from napkin_pipeline import hashes,digest
+  manifest.update(sourceTreeSha256=digest(hashes(a.upstream.resolve()).items()),officialLastModified=catalog['officialLastModified'])
  atomic(out/'manifest.json',json.dumps(manifest,ensure_ascii=False,indent=2).encode('utf8'))
  if candidate and not failures:
   lock=dict(manifest,figures=[{k:v for k,v in r.items() if k!='status'} for r in records])

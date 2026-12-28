@@ -21,7 +21,7 @@ def main():
     source_entries=[s for group in sources.values() for s in group]
     X={s['id']:s for s in source_entries};assert len(X)==len(source_entries)
     E={e['id']:e for e in g['edges']};assert len(E)==len(g['edges'])
-    pinned=g['sourceCommit']=='905d550127c20da701c079abf5a248a77bfa6235'
+    pinned=g['sourceCommit']=='f7c49189ea15eba131e8b97f14f5d98abefd2887'
     assert len(S)==a['primaryStatementNodes']
     assert sum(len(n.get('attachedBlocks',[])) for n in N.values())==a['attachedProofAndAnswerBlocks']
     if pinned:assert len(S)==2705 and a['attachedProofAndAnswerBlocks']==650

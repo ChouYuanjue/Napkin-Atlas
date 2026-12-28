@@ -8,7 +8,7 @@ Read Evan Chen’s *An Infinitely Large Napkin* as a connected book, a prerequis
 |---|---|---|
 | Explore 19 subjects connected by the author’s prerequisite diagram. Select an island to open a chapter or trace its prerequisites. On your own board, pin statements, connect them, add notes or draw with ink. | Read the full book with native mathematical notation and source figures, open definitions without losing your place, unfold hints, and keep a local scratchpad. | Interactive mathematical experiments span the book, from algebra and topology to analysis, geometry, number theory, and set theory. Search by theorem or chapter, open Labs inline at their source sections, or pin them to a personal board. |
 
-The print and semantic editions share the same pinned source: [vEnhance/napkin at `905d550`](https://github.com/vEnhance/napkin/tree/905d550127c20da701c079abf5a248a77bfa6235). There are **95 numbered chapters, 129 addressable book modules and 1,056 original PDF pages**. The original [print desk](https://napkin.runnelzhang.com/reader.html) and any notebook stored there remain available.
+The print and semantic editions share the same pinned source: [vEnhance/napkin at `f7c4918`](https://github.com/vEnhance/napkin/tree/f7c49189ea15eba131e8b97f14f5d98abefd2887). There are **95 numbered chapters, 129 addressable book modules and 1,056 original PDF pages**. The original [print desk](https://napkin.runnelzhang.com/reader.html) and any notebook stored there remain available.
 
 ## The living mathematical web
 
