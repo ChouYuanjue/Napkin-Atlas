@@ -6,4 +6,4 @@
 * There is no contributor license agreement, as discussed in [issue #77](https://github.com/vEnhance/napkin/issues/77).
 
 
-Source: https://github.com/vEnhance/napkin/tree/905d550127c20da701c079abf5a248a77bfa6235
+Source: https://github.com/vEnhance/napkin/tree/f7c49189ea15eba131e8b97f14f5d98abefd2887
