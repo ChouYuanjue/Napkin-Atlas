@@ -6,18 +6,20 @@ let
     sha256 = "sha256-WLxi1vfcykjq9Yb2umqBJs6lVM6MpV2tXfcrAjroxUk=";
   };
   pkgs = import nixpkgs {};
-  # Exact upstream original-book/flake.nix texlive.combine package list.
+  # Exact upstream flake.nix list from #365 onward.
   sourceTexPackages = [
     "amsmath" "answers" "asymptote" "biber" "biblatex" "braket"
-    "capt-of" "cleveref" "etoolbox" "hyperref" "latexmk" "mathtools"
+    "capt-of" "cleveref" "etoolbox" "hyperref" "keytheorems" "latexmk" "mathtools"
     "mdframed" "microtype" "minitoc" "multirow" "needspace" "pdfcol"
-    "prerex" "relsize" "scheme-medium" "stmaryrd" "tcolorbox" "thmtools"
-    "tikz-cd" "tikzfill" "tkz-graph" "todonotes" "ulem" "wasysym"
+    "prerex" "relsize" "scheme-medium" "stmaryrd" "tcolorbox"
+    "tikz-cd" "tikzfill" "tkz-graph" "todonotes" "translations" "ulem" "wasysym"
     "wrapfig" "xcolor" "xpatch" "xypic" "zref"
   ];
+  # Keep the pinned 905d550 edition reproducible in the same builder.
+  legacyTexPackages = [ "thmtools" ];
   # Additional packages used by the website's standalone TeX fragment compiler.
   rendererTexPackages = [ "standalone" "derivative" ];
-  packages = pkgs.lib.unique (sourceTexPackages ++ rendererTexPackages);
+  packages = pkgs.lib.unique (sourceTexPackages ++ legacyTexPackages ++ rendererTexPackages);
   tex = pkgs.texlive.combine (builtins.listToAttrs (map (name: {
     inherit name;
     value = builtins.getAttr name pkgs.texlive;

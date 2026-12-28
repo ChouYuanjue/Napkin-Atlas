@@ -12,6 +12,9 @@ RUN /opt/napkin-builder/toolchain/bin/napkin-builder python -c "import fitz,lxml
     && /opt/napkin-builder/toolchain/bin/napkin-builder asy --version \
     && /opt/napkin-builder/toolchain/bin/napkin-builder biber --version \
     && /opt/napkin-builder/toolchain/bin/napkin-builder gs --version \
+    && /opt/napkin-builder/toolchain/bin/napkin-builder kpsewhich keytheorems.sty \
+    && /opt/napkin-builder/toolchain/bin/napkin-builder kpsewhich translations.sty \
+    && /opt/napkin-builder/toolchain/bin/napkin-builder kpsewhich thmtools.sty \
     && /opt/napkin-builder/toolchain/bin/napkin-builder kpsewhich standalone.cls \
     && /opt/napkin-builder/toolchain/bin/napkin-builder kpsewhich derivative.sty \
     && /opt/napkin-builder/toolchain/bin/napkin-builder kpsewhich mathrsfs.sty \

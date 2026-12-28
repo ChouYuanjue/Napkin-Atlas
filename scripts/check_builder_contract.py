@@ -32,10 +32,17 @@ def main():
     assert source_list
     expected = set(match.group(1).split())
     actual = set(re.findall(r'"([^"]+)"', source_list.group(1)))
+    legacy = re.search(r"legacyTexPackages\s*=\s*\[([\s\S]+?)\];", recipe)
+    assert legacy and re.findall(r'"([^"]+)"', legacy.group(1)) == ["thmtools"]
+    assert "sourceTexPackages ++ legacyTexPackages ++ rendererTexPackages" in recipe
+    assert {"keytheorems", "translations"} <= actual and "thmtools" not in actual
+    if "thmtools" in expected:
+        actual = (actual - {"keytheorems", "translations"}) | {"thmtools"}
     assert actual == expected, (sorted(expected - actual), sorted(actual - expected))
     docker = text(ROOT / "Dockerfile.builder")
     assert re.search(r"^FROM nixos/nix:[\w.]+@sha256:[0-9a-f]{64}$", docker, re.M)
-    for required in ("pdflatex", "latexmk", "asy", "biber", "gs", "pandoc", "kpsewhich"):
+    for required in ("pdflatex", "latexmk", "asy", "biber", "gs", "pandoc", "kpsewhich keytheorems.sty",
+                     "kpsewhich translations.sty", "kpsewhich thmtools.sty"):
         assert required in docker, required
     compose = text(ROOT / "compose.yml")
     assert 'profiles: ["build"]' in compose and "network_mode: none" in compose
